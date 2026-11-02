@@ -13,94 +13,108 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
+    <link rel="stylesheet" href="{% static 'css/plusminusnumber.css' %}" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 fill=%22%23007bff%22><path d=%22M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z%22/></svg>"
+    />
     <title>{% block title %}BookTime{% endblock title %}</title>
+    {% block css %}{% endblock css %}
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
-      <a class="navbar-brand font-weight-bold" href="/">
-        <i class="bi bi-book mr-1"></i>BookTime
-      </a>
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-toggle="collapse"
-        data-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
+    <div class="container mt-2">
+      <nav class="navbar navbar-expand-lg navbar-light bg-white px-0 py-2">
+        <a class="navbar-brand text-dark font-weight-bold" href="/">
+          <i class="bi bi-book mr-1 text-primary"></i>BookTime
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
 
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <!-- Left Navigation Links -->
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item {% if request.path == '/' %}active{% endif %}">
-            <a class="nav-link" href="/"><i class="bi bi-house-door mr-1"></i>Home</a>
-          </li>
-          <li
-            class="nav-item {% if request.path == '/about-us/' %}active{% endif %}"
-          >
-            <a class="nav-link" href="/about-us/"><i class="bi bi-info-circle mr-1"></i>About us</a>
-          </li>
-          <li
-            class="nav-item {% if request.path == '/contact-us/' %}active{% endif %}"
-          >
-            <a class="nav-link" href="/contact-us/"><i class="bi bi-envelope mr-1"></i>Contact us</a>
-          </li>
-          <li
-            class="nav-item {% if '/products/' in request.path %}active{% endif %}"
-          >
-            <a class="nav-link" href="{% url 'products' 'all' %}"><i class="bi bi-grid mr-1"></i>Products</a>
-          </li>
-        </ul>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <!-- Left Navigation Links -->
+          <ul class="navbar-nav mr-auto">
+            <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+              <a class="nav-link" href="/">
+                <i class="bi bi-house-door mr-1"></i>Home
+              </a>
+            </li>
+            <li
+              class="nav-item {% if request.path == '/about-us/' %}active{% endif %}"
+            >
+              <a class="nav-link" href="/about-us/">
+                <i class="bi bi-info-circle mr-1"></i>About us
+              </a>
+            </li>
+            <li
+              class="nav-item {% if request.path == '/contact-us/' %}active{% endif %}"
+            >
+              <a class="nav-link" href="/contact-us/">
+                <i class="bi bi-envelope mr-1"></i>Contact us
+              </a>
+            </li>
+            <li
+              class="nav-item {% if '/products/' in request.path %}active{% endif %}"
+            >
+              <a class="nav-link" href="{% url 'products' 'all' %}">
+                <i class="bi bi-grid mr-1"></i>Products
+              </a>
+            </li>
+          </ul>
 
-        <!-- Right Navigation: Basket & User Auth -->
-        <ul class="navbar-nav ml-auto align-items-center">
-          {% if request.basket %}
-            <li class="nav-item mr-3">
-              <a class="nav-link font-weight-bold text-dark" href="#">
-                <i class="bi bi-cart3"></i> Basket
-                <span class="badge badge-pill badge-primary">
-                  {{ request.basket.count }}
+          <!-- Right Navigation: Basket & User Auth -->
+          <ul class="navbar-nav ml-auto align-items-center">
+            <li class="nav-item {% if request.path == '/basket/' %}active{% endif %} mr-2">
+              <a class="nav-link" href="{% url 'basket' %}">
+                <i class="bi bi-cart3 mr-1"></i>Basket
+                {% if request.basket and request.basket.count %}
+                  <span class="badge badge-pill badge-primary">
+                    {{ request.basket.count }}
+                  </span>
+                {% endif %}
+              </a>
+            </li>
+
+            {% if user.is_authenticated %}
+              <li class="nav-item mr-2">
+                <a class="nav-link" href="{% url 'address_list' %}">
+                  <i class="bi bi-geo-alt mr-1"></i>Addresses
+                </a>
+              </li>
+              <li class="nav-item mr-2">
+                <span class="navbar-text">
+                  <i class="bi bi-person-circle mr-1"></i>{{ user.email }}
                 </span>
-              </a>
-            </li>
-          {% endif %}
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-danger" href="{% url 'logout' %}">
+                  <i class="bi bi-box-arrow-right mr-1"></i>Log out
+                </a>
+              </li>
+            {% else %}
+              <li class="nav-item mr-2">
+                <a class="nav-link" href="{% url 'login' %}">
+                  <i class="bi bi-box-arrow-in-right mr-1"></i>Log in
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'signup' %}">
+                  <i class="bi bi-person-plus mr-1"></i>Sign up
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </nav>
 
-          {% if user.is_authenticated %}
-            <li class="nav-item mr-2">
-              <a class="nav-link" href="{% url 'address_list' %}">
-                <i class="bi bi-geo-alt mr-1"></i>Addresses
-              </a>
-            </li>
-            <li class="nav-item mr-2">
-              <span class="navbar-text text-muted">
-                <i class="bi bi-person-circle mr-1"></i>{{ user.email }}
-              </span>
-            </li>
-            <li class="nav-item">
-              <a class="btn btn-outline-danger btn-sm" href="{% url 'logout' %}">
-                <i class="bi bi-box-arrow-right mr-1"></i>Log out
-              </a>
-            </li>
-          {% else %}
-            <li class="nav-item mr-2">
-              <a class="btn btn-outline-primary btn-sm" href="{% url 'login' %}">
-                <i class="bi bi-box-arrow-in-right mr-1"></i>Log in
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="btn btn-primary btn-sm" href="{% url 'signup' %}">
-                <i class="bi bi-person-plus mr-1"></i>Sign up
-              </a>
-            </li>
-          {% endif %}
-        </ul>
-      </div>
-    </nav>
-
-    <div class="container mt-4">
       {% for message in messages %}
         <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
           {{ message }}
@@ -110,6 +124,12 @@
         </div>
       {% endfor %}
 
+      {% if request.basket %}
+        <div class="mb-1 text-dark">
+          <i class="bi bi-basket2 mr-1"></i>{{ request.basket.count }} items in basket
+        </div>
+      {% endif %}
+
       {% block content %}
       {% endblock content %}
     </div>
@@ -117,6 +137,7 @@
     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/popper.min.js' %}"></script>
     <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    {% block js %}{% endblock js %}
     {% block extra_js %}{% endblock extra_js %}
   </body>
 </html>
