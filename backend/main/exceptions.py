@@ -1,0 +1,3 @@
+class BasketException(Exception):
+    pass
+
