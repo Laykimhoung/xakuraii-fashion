@@ -1,0 +1,22 @@
+:root {
+  /* Official WEARSPACE Color Tokens */
+  --ws-ivory: #f4f3ef;
+  --ws-ivory-elevated: #faf9f6;
+  --ws-ivory-muted: #e9e7e0;
+
+  --ws-obsidian: #18191d;
+  --ws-obsidian-soft: #26282e;
+
+  --ws-titanium: #a9adb4;
+  --ws-titanium-dark: #5c6068;
+
+  --ws-ice: #bdeeff;
+  --ws-champagne: #e0c9a6;
+
+  /* Typography */
+  --ws-font-display: "Cormorant Garamond", Georgia, serif;
+  --ws-font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
