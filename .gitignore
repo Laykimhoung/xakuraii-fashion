@@ -42,7 +42,7 @@ local_settings.py
 db.sqlite3
 
 # Uploaded user media (keep seed fixtures in main/fixtures/)
-booktime/media/
+backend/media/
 media/
 
 # Static files collected in production
@@ -95,3 +95,8 @@ $RECYCLE.BIN/
 ._*
 .Spotlight-V100
 .Trashes
+
+# Frontend & Blender Previews
+frontend/node_modules/
+frontend/dist/
+scripts/blender/preview/
