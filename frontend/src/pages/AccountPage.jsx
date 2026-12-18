@@ -102,7 +102,7 @@ export function AccountPage() {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="max-w-[1120px] mx-auto px-4 py-16 text-sm text-[#5C6068]">
+      <div className="max-w-280 mx-auto px-4 py-16 text-sm text-titanium-dark">
         Loading account...
       </div>
     );
@@ -112,18 +112,18 @@ export function AccountPage() {
   const addresses = addressesQuery.data || [];
 
   return (
-    <div className="max-w-[1120px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-8">
-      <div className="border-b border-[#18191D]/12 pb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-280 mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-8">
+      <div className="border-b border-obsidian/12 pb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
             Client Account
           </p>
-          <h1 className="font-editorial text-4xl font-normal text-[#18191D] mt-1">
+          <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
             {user.first_name
               ? `${user.first_name} ${user.last_name}`.trim()
               : user.email}
           </h1>
-          <p className="text-xs text-[#5C6068] mt-1">{user.email}</p>
+          <p className="text-xs text-titanium-dark mt-1">{user.email}</p>
         </div>
 
         <Button
@@ -140,7 +140,7 @@ export function AccountPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#18191D]/12 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-obsidian/12 pb-3">
         {[
           { id: "orders", label: `Orders (${orders.length})` },
           { id: "addresses", label: `Addresses (${addresses.length})` },
@@ -153,8 +153,8 @@ export function AccountPage() {
             onClick={() => setTab(t.id)}
             className={`px-4 py-2 text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer ${
               tab === t.id
-                ? "bg-[#18191D] text-[#F4F3EF]"
-                : "text-[#5C6068] hover:text-[#18191D] hover:bg-[#E9E7E0]"
+                ? "bg-obsidian text-ivory"
+                : "text-titanium-dark hover:text-obsidian hover:bg-ivory-muted"
             }`}
           >
             {t.label}
@@ -177,26 +177,26 @@ export function AccountPage() {
               <Link
                 key={order.id}
                 to={`/orders/${order.id}`}
-                className="block border border-[#18191D]/12 bg-[#FAF9F6] p-5 hover:border-[#18191D] transition-colors"
+                className="block border border-obsidian/12 bg-ivory-elevated p-5 hover:border-obsidian transition-colors"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <Package className="w-5 h-5 text-[#5C6068]" />
+                    <Package className="w-5 h-5 text-titanium-dark" />
                     <div>
-                      <p className="text-sm font-semibold text-[#18191D]">
+                      <p className="text-sm font-semibold text-obsidian">
                         Order #{order.id} · {order.status_label}
                       </p>
-                      <p className="text-xs text-[#5C6068]">
+                      <p className="text-xs text-titanium-dark">
                         {new Date(order.date_added).toLocaleDateString()} ·{" "}
                         {order.item_count} pieces · {order.payment_method_label}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-[#18191D]">
+                    <p className="text-sm font-semibold text-obsidian">
                       ${order.total}
                     </p>
-                    <span className="text-[11px] uppercase tracking-[0.12em] text-[#5C6068]">
+                    <span className="text-[11px] uppercase tracking-[0.12em] text-titanium-dark">
                       View Details
                     </span>
                   </div>
@@ -225,7 +225,7 @@ export function AccountPage() {
                 e.preventDefault();
                 addAddressMutation.mutate(addrForm);
               }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-[#18191D]/12 bg-[#FAF9F6] p-5"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-obsidian/12 bg-ivory-elevated p-5"
             >
               <div className="sm:col-span-2">
                 <Input
@@ -274,7 +274,7 @@ export function AccountPage() {
                   onChange={(e) =>
                     setAddrForm({ ...addrForm, country: e.target.value })
                   }
-                  className="w-full bg-[#FAF9F6] border border-[#18191D]/20 px-3.5 py-2.5 text-sm"
+                  className="w-full bg-ivory-elevated border border-obsidian/20 px-3.5 py-2.5 text-sm"
                 >
                   <option value="cam">Cambodia</option>
                   <option value="uk">United Kingdom</option>
@@ -299,12 +299,12 @@ export function AccountPage() {
               {addresses.map((addr) => (
                 <div
                   key={addr.id}
-                  className="border border-[#18191D]/12 bg-[#FAF9F6] p-5 flex items-start justify-between gap-4"
+                  className="border border-obsidian/12 bg-ivory-elevated p-5 flex items-start justify-between gap-4"
                 >
                   <div className="text-sm">
-                    <p className="font-medium text-[#18191D]">{addr.name}</p>
-                    <p className="text-[#5C6068]">{addr.address1}</p>
-                    <p className="text-[#5C6068]">
+                    <p className="font-medium text-obsidian">{addr.name}</p>
+                    <p className="text-titanium-dark">{addr.address1}</p>
+                    <p className="text-titanium-dark">
                       {addr.city}, {addr.zip_code} · {addr.country_display}
                     </p>
                   </div>
@@ -312,7 +312,7 @@ export function AccountPage() {
                     type="button"
                     aria-label="Delete address"
                     onClick={() => deleteAddressMutation.mutate(addr.id)}
-                    className="text-[#5C6068] hover:text-red-700 cursor-pointer"
+                    className="text-titanium-dark hover:text-red-700 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -329,7 +329,7 @@ export function AccountPage() {
             e.preventDefault();
             await updateProfile({ first_name: firstName, last_name: lastName });
           }}
-          className="max-w-md space-y-4 border border-[#18191D]/12 bg-[#FAF9F6] p-6"
+          className="max-w-md space-y-4 border border-obsidian/12 bg-ivory-elevated p-6"
         >
           <Input
             id="prof-first"
@@ -356,7 +356,7 @@ export function AccountPage() {
             setPwError("");
             pwMutation.mutate(pwForm);
           }}
-          className="max-w-md space-y-4 border border-[#18191D]/12 bg-[#FAF9F6] p-6"
+          className="max-w-md space-y-4 border border-obsidian/12 bg-ivory-elevated p-6"
         >
           <Input
             id="pw-curr"

@@ -28,12 +28,12 @@ export function WishlistPage() {
   const loading = isLoading || (!isAuthenticated && guestProductsQuery.isLoading);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
-      <div className="border-b border-[#18191D]/12 pb-5 mb-8">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-12 sm:py-16">
+      <div className="border-b border-obsidian/12 pb-5 mb-8">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
           Saved Pieces
         </p>
-        <h1 className="font-editorial text-4xl font-normal text-[#18191D] mt-1">
+        <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
           Wishlist
         </h1>
       </div>

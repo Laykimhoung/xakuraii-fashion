@@ -9,7 +9,7 @@ export function ProductCard({ product }) {
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[3/4] bg-[#E9E7E0] overflow-hidden">
+      <div className="relative aspect-3/4 bg-ivory-muted overflow-hidden">
         <Link to={product.detail_url} className="block w-full h-full">
           {product.primary_image && (
             <img
@@ -34,7 +34,7 @@ export function ProductCard({ product }) {
           type="button"
           onClick={() => toggle(product.id)}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute top-3 right-3 p-2 bg-[#F4F3EF]/85 backdrop-blur-sm border border-[#18191D]/10 text-[#18191D] hover:bg-[#F4F3EF] transition-colors cursor-pointer"
+          className="absolute top-3 right-3 p-2 bg-ivory/85 backdrop-blur-sm border border-obsidian/10 text-obsidian hover:bg-ivory transition-colors cursor-pointer"
         >
           <Heart
             className="w-4 h-4"
@@ -48,9 +48,9 @@ export function ProductCard({ product }) {
           <Link
             to={`/?tryOn=${encodeURIComponent(product.studio_asset_id)}`}
             title="Preview in 3D Styling Studio"
-            className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2 py-1 bg-[#18191D]/85 text-[#F4F3EF] text-[10px] uppercase tracking-[0.12em] hover:bg-[#18191D] transition-colors"
+            className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2 py-1 bg-obsidian/85 text-ivory text-[10px] uppercase tracking-[0.12em] hover:bg-obsidian transition-colors"
           >
-            <Box className="w-3 h-3 text-[#BDEEFF]" />
+            <Box className="w-3 h-3 text-ice" />
             <span>3D</span>
           </Link>
         )}
@@ -61,12 +61,12 @@ export function ProductCard({ product }) {
           <div className="flex items-start justify-between gap-2">
             <Link
               to={product.detail_url}
-              className="text-sm font-medium text-[#18191D] hover:underline leading-snug"
+              className="text-sm font-medium text-obsidian hover:underline leading-snug"
             >
               {product.name}
             </Link>
           </div>
-          <p className="text-[11px] uppercase tracking-[0.1em] text-[#5C6068] mt-0.5">
+          <p className="text-[11px] uppercase tracking-widest text-titanium-dark mt-0.5">
             {product.collection || product.category}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function ProductCard({ product }) {
                 <span
                   key={c.name}
                   title={c.name}
-                  className="w-2.5 h-2.5 rounded-full border border-[#18191D]/25"
+                  className="w-2.5 h-2.5 rounded-full border border-obsidian/25"
                   style={{ backgroundColor: c.hex }}
                 />
               ))}

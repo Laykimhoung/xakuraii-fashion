@@ -102,7 +102,7 @@ export function CatalogPage({ fixedGender = null }) {
     <div className="space-y-6">
       {!fixedGender && (
         <div>
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
             Gender
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -118,8 +118,8 @@ export function CatalogPage({ fixedGender = null }) {
                 onClick={() => updateFilter("gender", opt.value)}
                 className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
                   gender === opt.value
-                    ? "bg-[#18191D] text-[#F4F3EF] border-[#18191D]"
-                    : "bg-[#FAF9F6] text-[#18191D] border-[#18191D]/15 hover:border-[#18191D]"
+                    ? "bg-obsidian text-ivory border-obsidian"
+                    : "bg-ivory-elevated text-obsidian border-obsidian/15 hover:border-obsidian"
                 }`}
               >
                 {opt.label}
@@ -130,7 +130,7 @@ export function CatalogPage({ fixedGender = null }) {
       )}
 
       <div>
-        <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+        <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
           Category
         </h3>
         <div className="space-y-1">
@@ -138,7 +138,7 @@ export function CatalogPage({ fixedGender = null }) {
             type="button"
             onClick={() => updateFilter("category", "")}
             className={`block w-full text-left text-sm py-1 cursor-pointer ${
-              !category ? "font-semibold text-[#18191D]" : "text-[#5C6068] hover:text-[#18191D]"
+              !category ? "font-semibold text-obsidian" : "text-titanium-dark hover:text-obsidian"
             }`}
           >
             All Categories
@@ -150,8 +150,8 @@ export function CatalogPage({ fixedGender = null }) {
               onClick={() => updateFilter("category", cat.value)}
               className={`block w-full text-left text-sm py-1 cursor-pointer ${
                 category === cat.value
-                  ? "font-semibold text-[#18191D]"
-                  : "text-[#5C6068] hover:text-[#18191D]"
+                  ? "font-semibold text-obsidian"
+                  : "text-titanium-dark hover:text-obsidian"
               }`}
             >
               {cat.label}
@@ -162,7 +162,7 @@ export function CatalogPage({ fixedGender = null }) {
 
       {facets.collections.length > 0 && (
         <div>
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
             Collection
           </h3>
           <div className="space-y-1">
@@ -170,7 +170,7 @@ export function CatalogPage({ fixedGender = null }) {
               type="button"
               onClick={() => updateFilter("collection", "")}
               className={`block w-full text-left text-sm py-1 cursor-pointer ${
-                !collection ? "font-semibold text-[#18191D]" : "text-[#5C6068] hover:text-[#18191D]"
+                !collection ? "font-semibold text-obsidian" : "text-titanium-dark hover:text-obsidian"
               }`}
             >
               All Capsules
@@ -182,8 +182,8 @@ export function CatalogPage({ fixedGender = null }) {
                 onClick={() => updateFilter("collection", col)}
                 className={`block w-full text-left text-sm py-1 cursor-pointer ${
                   collection.toLowerCase() === col.toLowerCase()
-                    ? "font-semibold text-[#18191D]"
-                    : "text-[#5C6068] hover:text-[#18191D]"
+                    ? "font-semibold text-obsidian"
+                    : "text-titanium-dark hover:text-obsidian"
                 }`}
               >
                 {col}
@@ -195,7 +195,7 @@ export function CatalogPage({ fixedGender = null }) {
 
       {facets.sizes.length > 0 && (
         <div>
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
             Size
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -204,10 +204,10 @@ export function CatalogPage({ fixedGender = null }) {
                 key={s}
                 type="button"
                 onClick={() => updateFilter("size", size === s ? "" : s)}
-                className={`min-w-[36px] px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
+                className={`min-w-9 px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
                   size === s
-                    ? "bg-[#18191D] text-[#F4F3EF] border-[#18191D]"
-                    : "bg-[#FAF9F6] text-[#18191D] border-[#18191D]/15 hover:border-[#18191D]"
+                    ? "bg-obsidian text-ivory border-obsidian"
+                    : "bg-ivory-elevated text-obsidian border-obsidian/15 hover:border-obsidian"
                 }`}
               >
                 {s}
@@ -219,7 +219,7 @@ export function CatalogPage({ fixedGender = null }) {
 
       {facets.colors.length > 0 && (
         <div>
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
             Color
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -233,12 +233,12 @@ export function CatalogPage({ fixedGender = null }) {
                   onClick={() => updateFilter("color", active ? "" : c.name)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer ${
                     active
-                      ? "border-[#18191D] bg-[#E0C9A6]/35 text-[#18191D]"
-                      : "border-[#18191D]/15 bg-[#FAF9F6] text-[#5C6068]"
+                      ? "border-obsidian bg-champagne/35 text-obsidian"
+                      : "border-obsidian/15 bg-ivory-elevated text-titanium-dark"
                   }`}
                 >
                   <span
-                    className="w-3 h-3 rounded-full border border-[#18191D]/25"
+                    className="w-3 h-3 rounded-full border border-obsidian/25"
                     style={{ backgroundColor: c.hex }}
                   />
                   <span>{c.name}</span>
@@ -250,7 +250,7 @@ export function CatalogPage({ fixedGender = null }) {
       )}
 
       <div>
-        <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2.5">
+        <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
           Price Range ($)
         </h3>
         <div className="grid grid-cols-2 gap-2">
@@ -260,7 +260,7 @@ export function CatalogPage({ fixedGender = null }) {
             placeholder="Min"
             value={minPrice}
             onChange={(e) => updateFilter("min_price", e.target.value)}
-            className="w-full bg-[#FAF9F6] border border-[#18191D]/20 px-2.5 py-1.5 text-xs"
+            className="w-full bg-ivory-elevated border border-obsidian/20 px-2.5 py-1.5 text-xs"
           />
           <input
             type="number"
@@ -268,13 +268,13 @@ export function CatalogPage({ fixedGender = null }) {
             placeholder="Max"
             value={maxPrice}
             onChange={(e) => updateFilter("max_price", e.target.value)}
-            className="w-full bg-[#FAF9F6] border border-[#18191D]/20 px-2.5 py-1.5 text-xs"
+            className="w-full bg-ivory-elevated border border-obsidian/20 px-2.5 py-1.5 text-xs"
           />
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-2 border-t border-[#18191D]/10">
-        <label className="flex items-center gap-2 text-xs text-[#18191D] cursor-pointer">
+      <div className="space-y-2.5 pt-2 border-t border-obsidian/10">
+        <label className="flex items-center gap-2 text-xs text-obsidian cursor-pointer">
           <input
             type="checkbox"
             checked={inStock}
@@ -282,7 +282,7 @@ export function CatalogPage({ fixedGender = null }) {
           />
           <span>In stock only</span>
         </label>
-        <label className="flex items-center gap-2 text-xs text-[#18191D] cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-obsidian cursor-pointer">
           <input
             type="checkbox"
             checked={has3D}
@@ -295,7 +295,7 @@ export function CatalogPage({ fixedGender = null }) {
       <button
         type="button"
         onClick={resetFilters}
-        className="text-xs uppercase tracking-[0.12em] text-[#5C6068] hover:text-[#18191D] underline underline-offset-4 cursor-pointer"
+        className="text-xs uppercase tracking-[0.12em] text-titanium-dark hover:text-obsidian underline underline-offset-4 cursor-pointer"
       >
         Reset all filters
       </button>
@@ -303,13 +303,13 @@ export function CatalogPage({ fixedGender = null }) {
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
-      <div className="border-b border-[#18191D]/12 pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14">
+      <div className="border-b border-obsidian/12 pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
             WEARSPACE Catalog
           </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#18191D] mt-1 capitalize">
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian mt-1 capitalize">
             {headingTitle}
           </h1>
         </div>
@@ -321,14 +321,14 @@ export function CatalogPage({ fixedGender = null }) {
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Filter by keyword..."
             aria-label="Filter products by keyword"
-            className="bg-[#FAF9F6] border border-[#18191D]/20 px-3.5 py-2 text-xs w-52 focus:border-[#18191D] outline-none"
+            className="bg-ivory-elevated border border-obsidian/20 px-3.5 py-2 text-xs w-52 focus:border-obsidian outline-none"
           />
 
           <select
             value={ordering}
             onChange={(e) => updateFilter("ordering", e.target.value)}
             aria-label="Sort products"
-            className="bg-[#FAF9F6] border border-[#18191D]/20 px-3 py-2 text-xs outline-none cursor-pointer"
+            className="bg-ivory-elevated border border-obsidian/20 px-3 py-2 text-xs outline-none cursor-pointer"
           >
             <option value="featured">Sort: Featured</option>
             <option value="newest">Sort: Newest</option>
@@ -340,7 +340,7 @@ export function CatalogPage({ fixedGender = null }) {
           <button
             type="button"
             onClick={() => setFiltersOpen(!filtersOpen)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-[#18191D]/20 bg-[#FAF9F6] text-xs uppercase tracking-[0.1em] cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-obsidian/20 bg-ivory-elevated text-xs uppercase tracking-widest cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
@@ -349,7 +349,7 @@ export function CatalogPage({ fixedGender = null }) {
       </div>
 
       {filtersOpen && (
-        <div className="lg:hidden mb-8 border border-[#18191D]/15 bg-[#FAF9F6] p-5">
+        <div className="lg:hidden mb-8 border border-obsidian/15 bg-ivory-elevated p-5">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-[0.14em] font-semibold">
               Refine Selection
@@ -367,12 +367,12 @@ export function CatalogPage({ fixedGender = null }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <aside className="hidden lg:block lg:col-span-3 pr-4 border-r border-[#18191D]/10">
+        <aside className="hidden lg:block lg:col-span-3 pr-4 border-r border-obsidian/10">
           {filterPanel}
         </aside>
 
         <div className="lg:col-span-9">
-          <div className="mb-5 flex items-center justify-between text-xs text-[#5C6068]">
+          <div className="mb-5 flex items-center justify-between text-xs text-titanium-dark">
             <span>
               Showing {products.length} of {totalCount} pieces
             </span>
@@ -415,7 +415,7 @@ export function CatalogPage({ fixedGender = null }) {
                   >
                     Previous
                   </Button>
-                  <span className="px-4 text-xs text-[#5C6068]">
+                  <span className="px-4 text-xs text-titanium-dark">
                     Page {page} of {totalPages}
                   </span>
                   <Button

@@ -81,17 +81,17 @@ export function StudioCanvas() {
     <StudioErrorBoundary>
       <div
         ref={containerRef}
-        className="relative w-full h-full min-h-[580px] sm:min-h-[680px] lg:min-h-[760px] bg-[#F4F3EF]"
+        className="relative w-full h-full min-h-145 sm:min-h-170 lg:min-h-190 bg-ivory"
       >
         {/* Lightweight studio poster while 3D models initialize */}
         {!studioReady && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F4F3EF]">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-ivory">
             <img
               src="/images/studio-poster.jpg"
               alt="Loading WEARSPACE 3D Studio"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
-            <div className="relative z-10 px-5 py-2.5 bg-[#18191D] text-[#F4F3EF] text-xs uppercase tracking-[0.16em]">
+            <div className="relative z-10 px-5 py-2.5 bg-obsidian text-ivory text-xs uppercase tracking-[0.16em]">
               Initializing 3D Styling Studio...
             </div>
           </div>

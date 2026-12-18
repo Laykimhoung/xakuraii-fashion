@@ -40,11 +40,11 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-40 transition-colors duration-300 border-b ${
         scrolled
-          ? "bg-[#F4F3EF]/95 backdrop-blur-md border-[#18191D]/12"
-          : "bg-[#F4F3EF]/90 backdrop-blur-sm border-[#18191D]/8"
+          ? "bg-ivory/95 backdrop-blur-md border-obsidian/12"
+          : "bg-ivory/90 backdrop-blur-sm border-obsidian/8"
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-360 mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         {/* Mobile menu trigger */}
         <div className="flex items-center lg:hidden">
           <button
@@ -52,7 +52,7 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
-            className="p-2 -ml-2 text-[#18191D] cursor-pointer"
+            className="p-2 -ml-2 text-obsidian cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -61,10 +61,10 @@ export function Navbar() {
         {/* Brand mark */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-[#18191D] tracking-[0.22em] text-sm sm:text-base font-semibold uppercase"
+          className="flex items-center gap-2.5 text-obsidian tracking-[0.22em] text-sm sm:text-base font-semibold uppercase"
         >
           <span
-            className="inline-block w-2.5 h-2.5 border border-[#18191D] bg-[#BDEEFF]/70 rotate-45"
+            className="inline-block w-2.5 h-2.5 border border-obsidian bg-ice/70 rotate-45"
             aria-hidden="true"
           />
           <span>WEARSPACE</span>
@@ -80,8 +80,8 @@ export function Navbar() {
               className={({ isActive }) =>
                 `relative py-1 text-xs uppercase tracking-[0.14em] transition-colors ${
                   isActive
-                    ? "text-[#18191D] font-semibold after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[1.5px] after:bg-[#18191D]"
-                    : "text-[#5C6068] hover:text-[#18191D]"
+                    ? "text-obsidian font-semibold after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[1.5px] after:bg-obsidian"
+                    : "text-titanium-dark hover:text-obsidian"
                 }`
               }
             >
@@ -96,19 +96,19 @@ export function Navbar() {
             type="button"
             onClick={openSearch}
             aria-label="Search products"
-            className="p-2 text-[#18191D] hover:bg-[#E9E7E0]/70 transition-colors cursor-pointer"
+            className="p-2 text-obsidian hover:bg-ivory-muted/70 transition-colors cursor-pointer"
           >
-            <Search className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            <Search className="w-4.5 h-4.5" strokeWidth={1.6} />
           </button>
 
           <Link
             to="/wishlist"
             aria-label={`Wishlist (${wishlistCount} items)`}
-            className="relative p-2 text-[#18191D] hover:bg-[#E9E7E0]/70 transition-colors"
+            className="relative p-2 text-obsidian hover:bg-ivory-muted/70 transition-colors"
           >
-            <Heart className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            <Heart className="w-4.5 h-4.5" strokeWidth={1.6} />
             {wishlistCount > 0 && (
-              <span className="absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#E0C9A6] text-[#18191D] text-[10px] font-semibold flex items-center justify-center">
+              <span className="absolute top-1 right-0.5 min-w-4 h-4 px-1 rounded-full bg-champagne text-obsidian text-[10px] font-semibold flex items-center justify-center">
                 {wishlistCount}
               </span>
             )}
@@ -118,11 +118,11 @@ export function Navbar() {
             type="button"
             onClick={openCart}
             aria-label={`Shopping bag (${cart.item_count} items)`}
-            className="relative p-2 text-[#18191D] hover:bg-[#E9E7E0]/70 transition-colors cursor-pointer"
+            className="relative p-2 text-obsidian hover:bg-ivory-muted/70 transition-colors cursor-pointer"
           >
-            <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.6} />
             {cart.item_count > 0 && (
-              <span className="absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#18191D] text-[#F4F3EF] text-[10px] font-semibold flex items-center justify-center">
+              <span className="absolute top-1 right-0.5 min-w-4 h-4 px-1 rounded-full bg-obsidian text-ivory text-[10px] font-semibold flex items-center justify-center">
                 {cart.item_count}
               </span>
             )}
@@ -131,9 +131,9 @@ export function Navbar() {
           <Link
             to={isAuthenticated ? "/account" : "/login"}
             aria-label={isAuthenticated ? "My account" : "Sign in"}
-            className="p-2 text-[#18191D] hover:bg-[#E9E7E0]/70 transition-colors flex items-center gap-1.5"
+            className="p-2 text-obsidian hover:bg-ivory-muted/70 transition-colors flex items-center gap-1.5"
           >
-            <User className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            <User className="w-4.5 h-4.5" strokeWidth={1.6} />
             <span className="hidden xl:inline text-[11px] uppercase tracking-[0.12em]">
               {isAuthenticated ? "Account" : "Sign in"}
             </span>
@@ -143,15 +143,15 @@ export function Navbar() {
 
       {/* Responsive mobile drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#18191D]/12 bg-[#F4F3EF] px-4 py-5 space-y-2">
+        <div className="lg:hidden border-t border-obsidian/12 bg-ivory px-4 py-5 space-y-2">
           {NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `block py-2.5 px-2 text-xs uppercase tracking-[0.14em] border-b border-[#18191D]/8 ${
-                  isActive ? "font-semibold text-[#18191D]" : "text-[#5C6068]"
+                `block py-2.5 px-2 text-xs uppercase tracking-[0.14em] border-b border-obsidian/8 ${
+                  isActive ? "font-semibold text-obsidian" : "text-titanium-dark"
                 }`
               }
             >
@@ -159,12 +159,12 @@ export function Navbar() {
             </NavLink>
           ))}
           <div className="pt-2 flex items-center justify-between text-xs uppercase tracking-[0.12em]">
-            <Link to="/wishlist" className="py-2 px-2 text-[#18191D]">
+            <Link to="/wishlist" className="py-2 px-2 text-obsidian">
               Wishlist ({wishlistCount})
             </Link>
             <Link
               to={isAuthenticated ? "/account" : "/login"}
-              className="py-2 px-2 text-[#18191D]"
+              className="py-2 px-2 text-obsidian"
             >
               {isAuthenticated ? "My Account" : "Sign In"}
             </Link>

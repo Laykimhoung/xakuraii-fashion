@@ -21,19 +21,19 @@ export function Modal({ open, onClose, title, children, maxWidth = "max-w-lg" })
       aria-label={title || "Dialog"}
     >
       <div
-        className="fixed inset-0 bg-[#18191D]/50 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-obsidian/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
-        className={`relative z-10 w-full ${maxWidth} bg-[#F4F3EF] border border-[#18191D]/15 shadow-2xl max-h-[85vh] flex flex-col`}
+        className={`relative z-10 w-full ${maxWidth} bg-ivory border border-obsidian/15 shadow-2xl max-h-[85vh] flex flex-col`}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#18191D]/12">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-obsidian/12">
           <h3 className="font-editorial text-2xl font-medium">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-[#18191D]/70 hover:text-[#18191D] cursor-pointer"
+            className="p-1.5 text-obsidian/70 hover:text-obsidian cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

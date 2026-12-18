@@ -41,7 +41,7 @@ export function StylingStudioHero() {
   return (
     <section
       aria-label="Interactive 3D Styling Studio"
-      className="relative w-full h-[84vh] min-h-[580px] max-h-[860px] bg-[#F4F3EF] border-b border-[#18191D]/12 overflow-hidden"
+      className="relative w-full h-[84vh] min-h-145 max-h-215 bg-ivory border-b border-obsidian/12 overflow-hidden"
     >
       <Suspense fallback={<StudioFallback reason="Loading 3D studio scene..." />}>
         <LazyStudioCanvas />

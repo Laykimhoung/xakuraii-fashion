@@ -117,8 +117,8 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
             </div>
           )}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-[#5C6068]">Outfit Total</span>
-            <span className="font-semibold text-[#18191D]">
+            <span className="text-titanium-dark">Outfit Total</span>
+            <span className="font-semibold text-obsidian">
               ${lookTotal.toFixed(2)}
             </span>
           </div>
@@ -133,7 +133,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
               ? "Adding Outfit..."
               : `Add ${purchasableEntries.length} Pieces to Bag`}
           </Button>
-          <p className="text-[11px] text-[#5C6068] text-center">
+          <p className="text-[11px] text-titanium-dark text-center">
             Select your preferred size for every garment before adding to bag.
           </p>
         </div>
@@ -151,28 +151,28 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
           return (
             <div
               key={assetId}
-              className="border border-[#18191D]/12 bg-[#FAF9F6] p-4 space-y-3"
+              className="border border-obsidian/12 bg-ivory-elevated p-4 space-y-3"
             >
               <div className="flex gap-3.5">
                 {product?.primary_image && (
                   <img
                     src={product.primary_image}
                     alt={product.name}
-                    className="w-16 h-20 object-cover bg-[#E9E7E0] shrink-0"
+                    className="w-16 h-20 object-cover bg-ivory-muted shrink-0"
                   />
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.14em] text-[#5C6068]">
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
                         {manifest?.slot} · {colorName}
                       </p>
-                      <h3 className="text-sm font-semibold text-[#18191D]">
+                      <h3 className="text-sm font-semibold text-obsidian">
                         {product ? product.name : manifest?.label}
                       </h3>
                     </div>
                     {product && (
-                      <span className="text-sm font-medium text-[#18191D]">
+                      <span className="text-sm font-medium text-obsidian">
                         ${product.price}
                       </span>
                     )}
@@ -182,7 +182,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
                     <Link
                       to={product.detail_url}
                       onClick={onClose}
-                      className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.1em] text-[#5C6068] hover:text-[#18191D] mt-1.5"
+                      className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest text-titanium-dark hover:text-obsidian mt-1.5"
                     >
                       <span>Product Details</span>
                       <ExternalLink className="w-3 h-3" />
@@ -197,7 +197,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
                 </p>
               ) : (
                 <div>
-                  <span className="block text-[10px] uppercase tracking-[0.12em] text-[#5C6068] mb-1.5">
+                  <span className="block text-[10px] uppercase tracking-[0.12em] text-titanium-dark mb-1.5">
                     Select Size {selectedSize ? `(${selectedSize})` : "(Required)"}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -216,10 +216,10 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
                               [product.id]: variant.size,
                             }));
                           }}
-                          className={`min-w-[38px] px-2.5 py-1.5 text-xs border transition-colors cursor-pointer disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed ${
+                          className={`min-w-9.5 px-2.5 py-1.5 text-xs border transition-colors cursor-pointer disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed ${
                             active
-                              ? "bg-[#18191D] text-[#F4F3EF] border-[#18191D]"
-                              : "bg-[#F4F3EF] text-[#18191D] border-[#18191D]/20 hover:border-[#18191D]"
+                              ? "bg-obsidian text-ivory border-obsidian"
+                              : "bg-ivory text-obsidian border-obsidian/20 hover:border-obsidian"
                           }`}
                         >
                           {variant.size}

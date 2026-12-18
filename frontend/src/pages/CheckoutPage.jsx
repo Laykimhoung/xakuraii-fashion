@@ -73,7 +73,7 @@ export function CheckoutPage() {
 
   if (authLoading) {
     return (
-      <div className="max-w-[1120px] mx-auto px-4 py-16 text-sm text-[#5C6068]">
+      <div className="max-w-280 mx-auto px-4 py-16 text-sm text-titanium-dark">
         Preparing checkout...
       </div>
     );
@@ -81,14 +81,14 @@ export function CheckoutPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="max-w-[760px] mx-auto px-4 sm:px-8 py-16 text-center space-y-6">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+      <div className="max-w-190 mx-auto px-4 sm:px-8 py-16 text-center space-y-6">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
           Client Verification
         </p>
-        <h1 className="font-editorial text-4xl text-[#18191D]">
+        <h1 className="font-editorial text-4xl text-obsidian">
           Sign in to complete your order
         </h1>
-        <p className="text-sm text-[#5C6068] max-w-md mx-auto">
+        <p className="text-sm text-titanium-dark max-w-md mx-auto">
           Your shopping bag items are preserved automatically when you sign in
           or create an account.
         </p>
@@ -110,7 +110,7 @@ export function CheckoutPage() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="max-w-[1120px] mx-auto px-4 py-16">
+      <div className="max-w-280 mx-auto px-4 py-16">
         <EmptyState
           title="Your bag is empty"
           description="Add pieces to your bag before checking out."
@@ -151,12 +151,12 @@ export function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
-      <div className="border-b border-[#18191D]/12 pb-5 mb-10">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
+      <div className="border-b border-obsidian/12 pb-5 mb-10">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
           WEARSPACE Atelier
         </p>
-        <h1 className="font-editorial text-4xl font-normal text-[#18191D] mt-1">
+        <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
           Checkout
         </h1>
       </div>
@@ -168,7 +168,7 @@ export function CheckoutPage() {
         <div className="lg:col-span-7 space-y-10">
           {/* 1. Shipping Address */}
           <section className="space-y-4">
-            <h2 className="font-editorial text-2xl text-[#18191D]">
+            <h2 className="font-editorial text-2xl text-obsidian">
               1. Shipping Address
             </h2>
 
@@ -186,21 +186,21 @@ export function CheckoutPage() {
                       }}
                       className={`w-full text-left p-4 border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         active
-                          ? "border-[#18191D] bg-[#FAF9F6]"
-                          : "border-[#18191D]/15 bg-transparent hover:border-[#18191D]/40"
+                          ? "border-obsidian bg-ivory-elevated"
+                          : "border-obsidian/15 bg-transparent hover:border-obsidian/40"
                       }`}
                     >
                       <div className="text-sm">
-                        <p className="font-medium text-[#18191D]">{addr.name}</p>
-                        <p className="text-[#5C6068]">
+                        <p className="font-medium text-obsidian">{addr.name}</p>
+                        <p className="text-titanium-dark">
                           {addr.address1}
                           {addr.address2 ? `, ${addr.address2}` : ""}
                         </p>
-                        <p className="text-[#5C6068]">
+                        <p className="text-titanium-dark">
                           {addr.city}, {addr.zip_code} · {addr.country_display}
                         </p>
                       </div>
-                      {active && <Check className="w-4 h-4 text-[#18191D]" />}
+                      {active && <Check className="w-4 h-4 text-obsidian" />}
                     </button>
                   );
                 })}
@@ -208,7 +208,7 @@ export function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setUseNewAddress(!useNewAddress)}
-                  className="text-xs uppercase tracking-[0.12em] text-[#18191D] underline underline-offset-4 cursor-pointer pt-1"
+                  className="text-xs uppercase tracking-[0.12em] text-obsidian underline underline-offset-4 cursor-pointer pt-1"
                 >
                   {useNewAddress ? "Use a saved address" : "+ Add a new address"}
                 </button>
@@ -216,7 +216,7 @@ export function CheckoutPage() {
             )}
 
             {useNewAddress && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF9F6] border border-[#18191D]/12 p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-ivory-elevated border border-obsidian/12 p-5">
                 <div className="sm:col-span-2">
                   <Input
                     id="ship-name"
@@ -270,7 +270,7 @@ export function CheckoutPage() {
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ship-country"
-                    className="block text-[11px] uppercase tracking-[0.12em] text-[#5C6068] mb-1.5 font-medium"
+                    className="block text-[11px] uppercase tracking-[0.12em] text-titanium-dark mb-1.5 font-medium"
                   >
                     Country
                   </label>
@@ -280,7 +280,7 @@ export function CheckoutPage() {
                     onChange={(e) =>
                       setNewAddress({ ...newAddress, country: e.target.value })
                     }
-                    className="w-full bg-[#FAF9F6] border border-[#18191D]/20 px-3.5 py-2.5 text-sm outline-none"
+                    className="w-full bg-ivory-elevated border border-obsidian/20 px-3.5 py-2.5 text-sm outline-none"
                   >
                     {COUNTRY_OPTIONS.map((c) => (
                       <option key={c.value} value={c.value}>
@@ -292,7 +292,7 @@ export function CheckoutPage() {
               </div>
             )}
 
-            <label className="flex items-center gap-2 text-xs text-[#18191D] cursor-pointer pt-1">
+            <label className="flex items-center gap-2 text-xs text-obsidian cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={billingSame}
@@ -302,7 +302,7 @@ export function CheckoutPage() {
             </label>
 
             {!billingSame && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF9F6] border border-[#18191D]/12 p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-ivory-elevated border border-obsidian/12 p-5">
                 <div className="sm:col-span-2">
                   <Input
                     id="bill-name"
@@ -359,7 +359,7 @@ export function CheckoutPage() {
                         country: e.target.value,
                       })
                     }
-                    className="w-full bg-[#FAF9F6] border border-[#18191D]/20 px-3.5 py-2.5 text-sm outline-none"
+                    className="w-full bg-ivory-elevated border border-obsidian/20 px-3.5 py-2.5 text-sm outline-none"
                   >
                     {COUNTRY_OPTIONS.map((c) => (
                       <option key={c.value} value={c.value}>
@@ -374,7 +374,7 @@ export function CheckoutPage() {
 
           {/* 2. Delivery Option */}
           <section className="space-y-3">
-            <h2 className="font-editorial text-2xl text-[#18191D]">
+            <h2 className="font-editorial text-2xl text-obsidian">
               2. Delivery Method
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -401,15 +401,15 @@ export function CheckoutPage() {
                   onClick={() => setDeliveryMethod(opt.id)}
                   className={`p-4 border text-left transition-colors cursor-pointer ${
                     deliveryMethod === opt.id
-                      ? "border-[#18191D] bg-[#FAF9F6]"
-                      : "border-[#18191D]/15"
+                      ? "border-obsidian bg-ivory-elevated"
+                      : "border-obsidian/15"
                   }`}
                 >
                   <div className="flex justify-between items-center text-sm font-medium">
                     <span>{opt.title}</span>
                     <span>{opt.cost}</span>
                   </div>
-                  <p className="text-xs text-[#5C6068] mt-1">{opt.desc}</p>
+                  <p className="text-xs text-titanium-dark mt-1">{opt.desc}</p>
                 </button>
               ))}
             </div>
@@ -417,7 +417,7 @@ export function CheckoutPage() {
 
           {/* 3. Payment Method (COD / Simulated Demo) */}
           <section className="space-y-3">
-            <h2 className="font-editorial text-2xl text-[#18191D]">
+            <h2 className="font-editorial text-2xl text-obsidian">
               3. Payment Method
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -439,12 +439,12 @@ export function CheckoutPage() {
                   onClick={() => setPaymentMethod(pm.id)}
                   className={`p-4 border text-left transition-colors cursor-pointer ${
                     paymentMethod === pm.id
-                      ? "border-[#18191D] bg-[#FAF9F6]"
-                      : "border-[#18191D]/15"
+                      ? "border-obsidian bg-ivory-elevated"
+                      : "border-obsidian/15"
                   }`}
                 >
-                  <p className="text-sm font-medium text-[#18191D]">{pm.title}</p>
-                  <p className="text-xs text-[#5C6068] mt-1">{pm.desc}</p>
+                  <p className="text-sm font-medium text-obsidian">{pm.title}</p>
+                  <p className="text-xs text-titanium-dark mt-1">{pm.desc}</p>
                 </button>
               ))}
             </div>
@@ -453,19 +453,19 @@ export function CheckoutPage() {
 
         {/* Summary Column */}
         <aside className="lg:col-span-5">
-          <div className="bg-[#FAF9F6] border border-[#18191D]/12 p-6 space-y-5 sticky top-24">
-            <h2 className="font-editorial text-2xl text-[#18191D]">
+          <div className="bg-ivory-elevated border border-obsidian/12 p-6 space-y-5 sticky top-24">
+            <h2 className="font-editorial text-2xl text-obsidian">
               Order Summary
             </h2>
 
-            <ul className="divide-y divide-[#18191D]/10 max-h-72 overflow-y-auto">
+            <ul className="divide-y divide-obsidian/10 max-h-72 overflow-y-auto">
               {cart.items.map((item) => (
                 <li key={item.id} className="py-3 flex justify-between gap-3 text-sm">
                   <div className="min-w-0">
-                    <p className="font-medium text-[#18191D] truncate">
+                    <p className="font-medium text-obsidian truncate">
                       {item.product_name} × {item.quantity}
                     </p>
-                    <p className="text-xs text-[#5C6068]">
+                    <p className="text-xs text-titanium-dark">
                       {item.color_name} {item.size ? `· Size ${item.size}` : ""}
                     </p>
                   </div>
@@ -474,12 +474,12 @@ export function CheckoutPage() {
               ))}
             </ul>
 
-            <div className="space-y-2 text-sm border-t border-[#18191D]/12 pt-4">
-              <div className="flex justify-between text-[#5C6068]">
+            <div className="space-y-2 text-sm border-t border-obsidian/12 pt-4">
+              <div className="flex justify-between text-titanium-dark">
                 <span>Subtotal</span>
                 <span>${cart.subtotal}</span>
               </div>
-              <div className="flex justify-between text-[#5C6068]">
+              <div className="flex justify-between text-titanium-dark">
                 <span>Shipping</span>
                 <span>
                   {shippingFee === 0
@@ -487,7 +487,7 @@ export function CheckoutPage() {
                     : `$${shippingFee.toFixed(2)}`}
                 </span>
               </div>
-              <div className="flex justify-between font-semibold text-base text-[#18191D] pt-2 border-t border-[#18191D]/12">
+              <div className="flex justify-between font-semibold text-base text-obsidian pt-2 border-t border-obsidian/12">
                 <span>Total (Authoritative)</span>
                 <span>${estimatedTotal.toFixed(2)}</span>
               </div>
@@ -511,7 +511,7 @@ export function CheckoutPage() {
                 : "Place Order"}
             </Button>
 
-            <div className="flex items-center gap-2 text-[11px] text-[#5C6068]">
+            <div className="flex items-center gap-2 text-[11px] text-titanium-dark">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
                 Final stock validation and order totals are verified securely by

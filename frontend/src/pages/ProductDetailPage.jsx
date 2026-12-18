@@ -59,8 +59,8 @@ export function ProductDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <Skeleton className="lg:col-span-7 aspect-[3/4]" />
+      <div className="max-w-360 mx-auto px-4 sm:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <Skeleton className="lg:col-span-7 aspect-3/4" />
         <div className="lg:col-span-5 space-y-4">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-6 w-1/4" />
@@ -72,7 +72,7 @@ export function ProductDetailPage() {
 
   if (isError || !product) {
     return (
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-16">
+      <div className="max-w-360 mx-auto px-4 sm:px-8 py-16">
         <ErrorState
           title="Garment not found"
           description="This piece may have been archived or moved."
@@ -124,27 +124,27 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-20">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-20">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="text-xs text-[#5C6068] flex gap-2">
-        <Link to="/" className="hover:text-[#18191D]">
+      <nav aria-label="Breadcrumb" className="text-xs text-titanium-dark flex gap-2">
+        <Link to="/" className="hover:text-obsidian">
           Home
         </Link>
         <span>/</span>
         <Link
           to={product.gender === "men" ? "/men" : product.gender === "women" ? "/women" : "/shop"}
-          className="hover:text-[#18191D] capitalize"
+          className="hover:text-obsidian capitalize"
         >
           {product.gender}
         </Link>
         <span>/</span>
-        <span className="text-[#18191D]">{product.name}</span>
+        <span className="text-obsidian">{product.name}</span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         {/* Image Gallery */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="aspect-[3/4] bg-[#E9E7E0] overflow-hidden">
+          <div className="aspect-3/4 bg-ivory-muted overflow-hidden">
             {currentImg?.image_url && (
               <img
                 src={currentImg.image_url}
@@ -160,9 +160,9 @@ export function ProductDetailPage() {
                   key={img.id || idx}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`aspect-[3/4] bg-[#E9E7E0] overflow-hidden border-2 cursor-pointer ${
+                  className={`aspect-3/4 bg-ivory-muted overflow-hidden border-2 cursor-pointer ${
                     idx === activeImageIdx
-                      ? "border-[#18191D]"
+                      ? "border-obsidian"
                       : "border-transparent opacity-75 hover:opacity-100"
                   }`}
                 >
@@ -179,11 +179,11 @@ export function ProductDetailPage() {
 
         {/* Product Info & Purchasing Controls */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="border-b border-[#18191D]/12 pb-5 space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-[#5C6068]">
+          <div className="border-b border-obsidian/12 pb-5 space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-titanium-dark">
               {product.collection || "WEARSPACE Atelier"} · {product.category}
             </p>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-[#18191D]">
+            <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian">
               {product.name}
             </h1>
             <PriceDisplay
@@ -194,15 +194,15 @@ export function ProductDetailPage() {
             />
           </div>
 
-          <p className="text-sm text-[#5C6068] leading-relaxed">
+          <p className="text-sm text-titanium-dark leading-relaxed">
             {product.description}
           </p>
 
           {/* Color Selector */}
           {product.available_colors?.length > 0 && (
             <div>
-              <span className="block text-[11px] uppercase tracking-[0.14em] text-[#5C6068] mb-2">
-                Color — <strong className="text-[#18191D]">{selectedColor}</strong>
+              <span className="block text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2">
+                Color — <strong className="text-obsidian">{selectedColor}</strong>
               </span>
               <div className="flex flex-wrap gap-2">
                 {product.available_colors.map((c) => {
@@ -219,12 +219,12 @@ export function ProductDetailPage() {
                       }}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border cursor-pointer ${
                         active
-                          ? "border-[#18191D] bg-[#FAF9F6] font-medium"
-                          : "border-[#18191D]/15 bg-transparent text-[#5C6068]"
+                          ? "border-obsidian bg-ivory-elevated font-medium"
+                          : "border-obsidian/15 bg-transparent text-titanium-dark"
                       }`}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-[#18191D]/25"
+                        className="w-3.5 h-3.5 rounded-full border border-obsidian/25"
                         style={{ backgroundColor: c.hex }}
                       />
                       <span>{c.name}</span>
@@ -239,13 +239,13 @@ export function ProductDetailPage() {
           {colorVariants.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-[#5C6068]">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-titanium-dark">
                   Size {selectedSize ? `— ${selectedSize}` : "(Select)"}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-[#18191D] underline underline-offset-4 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-obsidian underline underline-offset-4 cursor-pointer"
                 >
                   <Ruler className="w-3.5 h-3.5" />
                   <span>Size Guide</span>
@@ -265,10 +265,10 @@ export function ProductDetailPage() {
                         setQuantity(1);
                         setSelectionError("");
                       }}
-                      className={`min-w-[46px] px-3.5 py-2 text-xs border transition-colors cursor-pointer disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed ${
+                      className={`min-w-11.5 px-3.5 py-2 text-xs border transition-colors cursor-pointer disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed ${
                         active
-                          ? "bg-[#18191D] text-[#F4F3EF] border-[#18191D]"
-                          : "bg-[#FAF9F6] text-[#18191D] border-[#18191D]/20 hover:border-[#18191D]"
+                          ? "bg-obsidian text-ivory border-obsidian"
+                          : "bg-ivory-elevated text-obsidian border-obsidian/20 hover:border-obsidian"
                       }`}
                     >
                       {variant.size}
@@ -277,7 +277,7 @@ export function ProductDetailPage() {
                 })}
               </div>
               {selectedVariant && (
-                <p className="text-xs text-[#5C6068] mt-2">
+                <p className="text-xs text-titanium-dark mt-2">
                   {selectedVariant.stock_quantity > 0
                     ? `${selectedVariant.stock_quantity} available in stock`
                     : "Out of stock"}
@@ -295,12 +295,12 @@ export function ProductDetailPage() {
             )}
 
             <div className="flex items-stretch gap-3">
-              <div className="inline-flex items-center border border-[#18191D]/25 bg-[#FAF9F6]">
+              <div className="inline-flex items-center border border-obsidian/25 bg-ivory-elevated">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2.5 text-[#18191D] hover:bg-[#E9E7E0] cursor-pointer"
+                  className="px-3 py-2.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -310,7 +310,7 @@ export function ProductDetailPage() {
                   aria-label="Increase quantity"
                   disabled={quantity >= maxStock}
                   onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-                  className="px-3 py-2.5 text-[#18191D] hover:bg-[#E9E7E0] disabled:opacity-35 cursor-pointer"
+                  className="px-3 py-2.5 text-obsidian hover:bg-ivory-muted disabled:opacity-35 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -337,7 +337,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => toggle(product.id)}
                 aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                className="px-4 border border-[#18191D]/25 bg-[#FAF9F6] hover:border-[#18191D] transition-colors cursor-pointer"
+                className="px-4 border border-obsidian/25 bg-ivory-elevated hover:border-obsidian transition-colors cursor-pointer"
               >
                 <Heart
                   className="w-4 h-4"
@@ -368,21 +368,21 @@ export function ProductDetailPage() {
 
           {/* Material & Care Specifications */}
           {(product.material_info || product.care_info) && (
-            <div className="border-t border-[#18191D]/12 pt-5 space-y-3 text-xs">
+            <div className="border-t border-obsidian/12 pt-5 space-y-3 text-xs">
               {product.material_info && (
                 <div>
-                  <span className="uppercase tracking-[0.12em] text-[#5C6068] block mb-0.5">
+                  <span className="uppercase tracking-[0.12em] text-titanium-dark block mb-0.5">
                     Fabrication
                   </span>
-                  <p className="text-[#18191D]">{product.material_info}</p>
+                  <p className="text-obsidian">{product.material_info}</p>
                 </div>
               )}
               {product.care_info && (
                 <div>
-                  <span className="uppercase tracking-[0.12em] text-[#5C6068] block mb-0.5">
+                  <span className="uppercase tracking-[0.12em] text-titanium-dark block mb-0.5">
                     Care
                   </span>
-                  <p className="text-[#18191D]">{product.care_info}</p>
+                  <p className="text-obsidian">{product.care_info}</p>
                 </div>
               )}
             </div>
@@ -392,8 +392,8 @@ export function ProductDetailPage() {
 
       {/* Related Products */}
       {product.related_products?.length > 0 && (
-        <section className="border-t border-[#18191D]/12 pt-14">
-          <h2 className="font-editorial text-3xl text-[#18191D] mb-8">
+        <section className="border-t border-obsidian/12 pt-14">
+          <h2 className="font-editorial text-3xl text-obsidian mb-8">
             Complementary Pieces
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
@@ -409,26 +409,26 @@ export function ProductDetailPage() {
         onClose={() => setSizeGuideOpen(false)}
         title="Atelier Size Guide"
       >
-        <div className="space-y-4 text-xs text-[#5C6068]">
+        <div className="space-y-4 text-xs text-titanium-dark">
           <p>
             Measurements correspond to relaxed architectural tailoring. Select
             your true size for intended studio drape.
           </p>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#18191D]/15 text-[#18191D]">
+              <tr className="border-b border-obsidian/15 text-obsidian">
                 <th className="py-2">Size</th>
                 <th className="py-2">Chest (cm)</th>
                 <th className="py-2">Waist (cm)</th>
                 <th className="py-2">EU</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#18191D]/10">
-              <tr><td className="py-2 font-medium text-[#18191D]">XS</td><td>86–90</td><td>70–74</td><td>44</td></tr>
-              <tr><td className="py-2 font-medium text-[#18191D]">S</td><td>91–95</td><td>75–79</td><td>46</td></tr>
-              <tr><td className="py-2 font-medium text-[#18191D]">M</td><td>96–101</td><td>80–85</td><td>48</td></tr>
-              <tr><td className="py-2 font-medium text-[#18191D]">L</td><td>102–107</td><td>86–91</td><td>50</td></tr>
-              <tr><td className="py-2 font-medium text-[#18191D]">XL</td><td>108–114</td><td>92–98</td><td>52</td></tr>
+            <tbody className="divide-y divide-obsidian/10">
+              <tr><td className="py-2 font-medium text-obsidian">XS</td><td>86–90</td><td>70–74</td><td>44</td></tr>
+              <tr><td className="py-2 font-medium text-obsidian">S</td><td>91–95</td><td>75–79</td><td>46</td></tr>
+              <tr><td className="py-2 font-medium text-obsidian">M</td><td>96–101</td><td>80–85</td><td>48</td></tr>
+              <tr><td className="py-2 font-medium text-obsidian">L</td><td>102–107</td><td>86–91</td><td>50</td></tr>
+              <tr><td className="py-2 font-medium text-obsidian">XL</td><td>108–114</td><td>92–98</td><td>52</td></tr>
             </tbody>
           </table>
         </div>

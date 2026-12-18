@@ -26,11 +26,11 @@ export function CartDrawer() {
         cart.items.length > 0 && (
           <div className="space-y-4">
             <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between text-[#5C6068]">
+              <div className="flex justify-between text-titanium-dark">
                 <span>Subtotal</span>
                 <span>${cart.subtotal}</span>
               </div>
-              <div className="flex justify-between text-[#5C6068]">
+              <div className="flex justify-between text-titanium-dark">
                 <span>Estimated standard shipping</span>
                 <span>
                   {Number(cart.estimated_shipping) === 0
@@ -38,7 +38,7 @@ export function CartDrawer() {
                     : `$${cart.estimated_shipping}`}
                 </span>
               </div>
-              <div className="flex justify-between font-semibold text-[#18191D] pt-2 border-t border-[#18191D]/12">
+              <div className="flex justify-between font-semibold text-obsidian pt-2 border-t border-obsidian/12">
                 <span>Total</span>
                 <span>${cart.total}</span>
               </div>
@@ -78,10 +78,10 @@ export function CartDrawer() {
     >
       {cart.items.length === 0 ? (
         <div className="py-16 text-center space-y-4">
-          <p className="font-editorial text-2xl text-[#18191D]">
+          <p className="font-editorial text-2xl text-obsidian">
             Your bag is empty
           </p>
-          <p className="text-sm text-[#5C6068] max-w-xs mx-auto">
+          <p className="text-sm text-titanium-dark max-w-xs mx-auto">
             Style an architectural look in the 3D studio or browse seasonal pieces.
           </p>
           <Button
@@ -97,21 +97,21 @@ export function CartDrawer() {
       ) : (
         <div className="space-y-5">
           {/* Free shipping progress */}
-          <div className="bg-[#FAF9F6] border border-[#18191D]/10 p-3.5">
-            <p className="text-xs text-[#18191D]">
+          <div className="bg-ivory-elevated border border-obsidian/10 p-3.5">
+            <p className="text-xs text-obsidian">
               {remaining === 0
                 ? "Complimentary standard courier unlocked."
                 : `Add $${remaining.toFixed(2)} more for complimentary standard shipping.`}
             </p>
-            <div className="mt-2 h-1 bg-[#E9E7E0] overflow-hidden">
+            <div className="mt-2 h-1 bg-ivory-muted overflow-hidden">
               <div
-                className="h-full bg-[#18191D] transition-all duration-300"
+                className="h-full bg-obsidian transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
 
-          <ul className="divide-y divide-[#18191D]/10">
+          <ul className="divide-y divide-obsidian/10">
             {cart.items.map((item) => (
               <li key={item.id} className="py-4 flex gap-3.5">
                 <Link
@@ -122,7 +122,7 @@ export function CartDrawer() {
                   <img
                     src={item.product_image}
                     alt={item.product_name}
-                    className="w-20 h-24 object-cover bg-[#E9E7E0]"
+                    className="w-20 h-24 object-cover bg-ivory-muted"
                   />
                 </Link>
                 <div className="flex-1 min-w-0">
@@ -130,7 +130,7 @@ export function CartDrawer() {
                     <Link
                       to={`/product/${item.product_slug}`}
                       onClick={closeCart}
-                      className="text-sm font-medium text-[#18191D] hover:underline truncate"
+                      className="text-sm font-medium text-obsidian hover:underline truncate"
                     >
                       {item.product_name}
                     </Link>
@@ -138,14 +138,14 @@ export function CartDrawer() {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       aria-label={`Remove ${item.product_name}`}
-                      className="text-[#5C6068] hover:text-[#18191D] cursor-pointer"
+                      className="text-titanium-dark hover:text-obsidian cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   {(item.color_name || item.size) && (
-                    <p className="text-xs text-[#5C6068] mt-0.5">
+                    <p className="text-xs text-titanium-dark mt-0.5">
                       {item.color_name} {item.size ? `· Size ${item.size}` : ""}
                     </p>
                   )}
@@ -159,7 +159,7 @@ export function CartDrawer() {
                   )}
 
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center border border-[#18191D]/20 bg-[#FAF9F6]">
+                    <div className="inline-flex items-center border border-obsidian/20 bg-ivory-elevated">
                       <button
                         type="button"
                         aria-label="Decrease quantity"
@@ -169,7 +169,7 @@ export function CartDrawer() {
                             quantity: item.quantity - 1,
                           })
                         }
-                        className="p-1.5 text-[#18191D] hover:bg-[#E9E7E0] cursor-pointer"
+                        className="p-1.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -186,13 +186,13 @@ export function CartDrawer() {
                             quantity: item.quantity + 1,
                           })
                         }
-                        className="p-1.5 text-[#18191D] hover:bg-[#E9E7E0] disabled:opacity-35 cursor-pointer"
+                        className="p-1.5 text-obsidian hover:bg-ivory-muted disabled:opacity-35 cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <span className="text-sm font-medium text-[#18191D]">
+                    <span className="text-sm font-medium text-obsidian">
                       ${item.line_subtotal}
                     </span>
                   </div>

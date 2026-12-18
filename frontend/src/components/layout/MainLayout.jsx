@@ -42,7 +42,7 @@ export function MainLayout() {
   }, [prefersReduced, cartOpen, searchOpen, shopLookOpen]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F3EF] text-[#18191D]">
+    <div className="min-h-screen flex flex-col bg-ivory text-obsidian">
       <Navbar />
       <main className="flex-1">
         <Outlet />

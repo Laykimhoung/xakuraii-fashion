@@ -28,12 +28,12 @@ export function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 sm:py-24">
-      <div className="border border-[#18191D]/15 bg-[#FAF9F6] p-8 space-y-6">
+      <div className="border border-obsidian/15 bg-ivory-elevated p-8 space-y-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#5C6068]">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
             WEARSPACE Client
           </p>
-          <h1 className="font-editorial text-4xl font-normal text-[#18191D] mt-1">
+          <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
             Sign In
           </h1>
         </div>
@@ -75,11 +75,11 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="text-xs text-[#5C6068] text-center pt-2">
+        <p className="text-xs text-titanium-dark text-center pt-2">
           New to WEARSPACE?{" "}
           <Link
             to={`/register${nextUrl !== "/account" ? `?next=${encodeURIComponent(nextUrl)}` : ""}`}
-            className="text-[#18191D] underline underline-offset-4"
+            className="text-obsidian underline underline-offset-4"
           >
             Create an account
           </Link>

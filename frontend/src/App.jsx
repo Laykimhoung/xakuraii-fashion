@@ -53,7 +53,7 @@ const queryClient = new QueryClient({
 
 function RouteLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-[#5C6068]">
+    <div className="min-h-[60vh] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-titanium-dark">
       Loading WEARSPACE...
     </div>
   );

@@ -2,47 +2,47 @@ import { Link } from "react-router-dom";
 
 export function Footer() {
   return (
-    <footer className="bg-[#18191D] text-[#F4F3EF] border-t border-[#A9ADB4]/20">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+    <footer className="bg-obsidian text-ivory border-t border-titanium/20">
+      <div className="max-w-360 mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-2.5 tracking-[0.22em] text-sm font-semibold uppercase">
             <span
-              className="inline-block w-2.5 h-2.5 border border-[#F4F3EF] bg-[#BDEEFF]/80 rotate-45"
+              className="inline-block w-2.5 h-2.5 border border-ivory bg-ice/80 rotate-45"
               aria-hidden="true"
             />
             <span>WEARSPACE</span>
           </div>
-          <p className="text-sm text-[#A9ADB4] max-w-sm leading-relaxed">
+          <p className="text-sm text-titanium max-w-sm leading-relaxed">
             A spatial fashion atelier combining real-time 3D styling architecture
             with tactile, small-batch tailoring.
           </p>
         </div>
 
         <div className="md:col-span-2 space-y-3">
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-[#A9ADB4]">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-titanium">
             Catalog
           </h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link to="/men" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/men" className="hover:text-ice transition-colors">
                 Men
               </Link>
             </li>
             <li>
-              <Link to="/women" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/women" className="hover:text-ice transition-colors">
                 Women
               </Link>
             </li>
             <li>
               <Link
                 to="/collections"
-                className="hover:text-[#BDEEFF] transition-colors"
+                className="hover:text-ice transition-colors"
               >
                 Collections
               </Link>
             </li>
             <li>
-              <Link to="/shop" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/shop" className="hover:text-ice transition-colors">
                 All Pieces
               </Link>
             </li>
@@ -50,27 +50,27 @@ export function Footer() {
         </div>
 
         <div className="md:col-span-2 space-y-3">
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-[#A9ADB4]">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-titanium">
             Client Care
           </h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link to="/account" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/account" className="hover:text-ice transition-colors">
                 Account & Orders
               </Link>
             </li>
             <li>
-              <Link to="/wishlist" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/wishlist" className="hover:text-ice transition-colors">
                 Wishlist
               </Link>
             </li>
             <li>
-              <Link to="/cart" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/cart" className="hover:text-ice transition-colors">
                 Shopping Bag
               </Link>
             </li>
             <li>
-              <Link to="/contact" className="hover:text-[#BDEEFF] transition-colors">
+              <Link to="/contact" className="hover:text-ice transition-colors">
                 Concierge
               </Link>
             </li>
@@ -78,10 +78,10 @@ export function Footer() {
         </div>
 
         <div className="md:col-span-3 space-y-3">
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-[#A9ADB4]">
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-titanium">
             3D Styling Studio
           </h3>
-          <p className="text-xs text-[#A9ADB4] leading-relaxed">
+          <p className="text-xs text-titanium leading-relaxed">
             Interactive outfit previews visualize garment combinations on male
             and female studio mannequins. Always confirm your tailored size
             before adding pieces to your bag.
@@ -89,8 +89,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#A9ADB4]/15">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#A9ADB4]">
+      <div className="border-t border-titanium/15">
+        <div className="max-w-360 mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-titanium">
           <span>WEARSPACE Spatial Fashion Atelier</span>
           <span>Ivory / Obsidian / Titanium / Ice Blue / Champagne</span>
         </div>

@@ -9,20 +9,20 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-[#18191D] text-[#F4F3EF] hover:bg-[#26282E] border border-[#18191D] disabled:opacity-45",
+      "bg-obsidian text-ivory hover:bg-obsidian-soft border border-obsidian disabled:opacity-45",
     secondary:
-      "bg-transparent text-[#18191D] border border-[#18191D]/25 hover:border-[#18191D] hover:bg-[#E9E7E0]/60 disabled:opacity-45",
+      "bg-transparent text-obsidian border border-obsidian/25 hover:border-obsidian hover:bg-ivory-muted/60 disabled:opacity-45",
     ghost:
-      "bg-transparent text-[#18191D] hover:bg-[#E9E7E0]/70 border border-transparent disabled:opacity-45",
+      "bg-transparent text-obsidian hover:bg-ivory-muted/70 border border-transparent disabled:opacity-45",
     ice:
-      "bg-[#BDEEFF] text-[#18191D] border border-[#BDEEFF] hover:bg-[#a6e7ff] disabled:opacity-45",
+      "bg-ice text-obsidian border border-ice hover:bg-ice/85 disabled:opacity-45",
     champagne:
-      "bg-[#E0C9A6] text-[#18191D] border border-[#E0C9A6] hover:bg-[#d6bb91] disabled:opacity-45",
+      "bg-champagne text-obsidian border border-champagne hover:bg-champagne/85 disabled:opacity-45",
   };
 
   const sizes = {
     sm: "px-3.5 py-2 text-xs tracking-[0.08em]",
-    md: "px-5 py-2.5 text-xs tracking-[0.1em]",
+    md: "px-5 py-2.5 text-xs tracking-widest",
     lg: "px-7 py-3.5 text-xs tracking-[0.12em]",
   };
 
