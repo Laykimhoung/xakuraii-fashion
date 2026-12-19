@@ -8,9 +8,9 @@ WEARSPACE follows a decoupled SPA + REST API architecture while preserving the e
 Browser (React 19 JSX + Vite)
  ├── Standard Storefront Routes (/shop, /men, /women, /collections, /product/:slug, /cart, /checkout, /account)
  │    └── TanStack Query ──► /api/* (Session Cookie + X-CSRFToken) ──► Django 5.2 + DRF ──► PostgreSQL (booktime)
- └── 3D Styling Studio Hero (/, lazy-loaded three-studio chunk)
-      ├── Three.js / React Three Fiber / Drei + Draco WASM (/draco/)
-      ├── GLB Assets (/models/mannequins/, /models/clothing/, /models/studio/)
+ └── Styling Studio (home route)
+      ├── GSAP Draggable, Motion and CSS perspective
+      ├── WebP room, wardrobe and mannequin layers (/studio/)
       └── Shop This Look ──► /api/studio/catalog/ & /api/cart/items/bulk/
 ```
 
@@ -45,9 +45,9 @@ Centralized in [`frontend/src/styles/tokens.css`](../frontend/src/styles/tokens.
 | Ivory Elevated | `#FAF9F6` | Elevated panels, form containers, drawers |
 | Ivory Muted | `#E9E7E0` | Skeleton loaders, subtle surfaces, hover states |
 | Obsidian | `#18191D` | Primary typography, primary CTAs, footer, dark editorial blocks |
-| Titanium | `#A9ADB4` | Borders, metallic 3D showroom surfaces, muted text on dark surfaces |
+| Titanium | `#A9ADB4` | Borders, metallic showroom surfaces, muted text on dark surfaces |
 | Titanium Dark | `#5C6068` | WCAG AA compliant secondary text on Ivory backgrounds |
-| Ice Blue | `#BDEEFF` | 3D pedestal/halo rim lighting, active highlights, subtle studio accents |
+| Ice Blue | `#BDEEFF` | active highlights, subtle studio accents |
 | Champagne | `#E0C9A6` | Selected color/outfit states, luxury highlights, wishlist indicators |
 
 - **Typography:** `Cormorant Garamond` (`--ws-font-display`) for editorial headings; `Plus Jakarta Sans` (`--ws-font-sans`) for UI controls, body copy, and pricing.
@@ -56,7 +56,4 @@ Centralized in [`frontend/src/styles/tokens.css`](../frontend/src/styles/tokens.
 
 ## 4. Performance & Bundle Strategy
 
-- **Route & 3D Code Splitting:** Every page in [`frontend/src/App.jsx`](../frontend/src/App.jsx) uses `React.lazy`, and [`frontend/vite.config.js`](../frontend/vite.config.js) isolates Three.js, `@react-three/fiber`, and `@react-three/drei` into a dedicated `three-studio` chunk so non-studio pages never download the 3D engine.
-- **On-Demand Rendering & Viewport Pausing:** [`StudioCanvas.jsx`](../frontend/src/features/studio/scenes/StudioCanvas.jsx) uses `frameloop="demand"` (rendering only during camera orbit, outfit transitions, or carousel inertia) and pauses rendering completely (`frameloop="never"`) via `IntersectionObserver` when scrolled out of the viewport.
-- **Adaptive Pixel Ratio:** `<PerformanceMonitor>` scales DPR between `[1, 1.75]` and `1` (reducing shadow map resolution from `1024` to `512`) on lower-powered devices.
-- **WebGL Fallback & Reduced Motion:** Unsupported WebGL contexts render [`StudioFallback.jsx`](../frontend/src/features/studio/scenes/StudioFallback.jsx) with `/images/studio-poster.jpg`. All studio and page transitions respect `prefers-reduced-motion` and provide an explicit HUD motion toggle.
+The home route loads the studio with React.lazy. The [studio](./studio-guide.md) fetches visible wardrobe images and decodes new outfit layers before crossfading. Frames share a single WebP per piece and color. Animations respond to user input, with an explicit reduced motion switch.

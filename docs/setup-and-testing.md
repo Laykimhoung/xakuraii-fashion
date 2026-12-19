@@ -5,7 +5,6 @@
 - **Python:** 3.10+ (configured with Python 3.12 in `backend/venv/`)
 - **Database:** PostgreSQL running locally on `localhost:5432` with database `booktime`
 - **Node.js:** v20+ and npm 10+
-- **Optional (3D regeneration only):** Blender 5.2+
 
 ---
 
@@ -72,4 +71,4 @@ npm run lint
 npm run build
 ```
 - `npm run lint`: Verifies zero ESLint errors/warnings across `.js`/`.jsx` sources.
-- `npm run build`: Builds optimized production bundles into `frontend/dist/`, splitting Three.js/R3F into `three-studio`.
+- `npm run build`: Builds optimized production bundles into `frontend/dist/`.

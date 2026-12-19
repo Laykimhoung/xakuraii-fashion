@@ -38,7 +38,7 @@ Paginated fashion product catalog (`catalog_scope="fashion"` by default) with fi
 Returns full product detail including ordered `images`, `variants`, `tags`, `material_info`, `care_info`, `studio_asset_id`, and up to 4 `related_products`.
 
 ### `GET /api/studio/catalog/`
-Returns all active fashion products linked to a 3D studio model (`studio_asset_id != ""`) as `{ items, by_asset_id }`.
+Returns all active fashion products linked to a studio asset (`studio_asset_id != ""`) as `{ items, by_asset_id }`.
 
 ### `GET /api/collections/`
 Returns aggregated seasonal `collections` and curated `looks` ensembles referencing real database products.
@@ -66,7 +66,7 @@ Works seamlessly for both guests (session `basket_id`) and authenticated users (
 |---|---|---|
 | `GET /api/cart/` | — | Returns items, `item_count`, `subtotal`, `free_shipping_threshold` (`250.00`), `standard_shipping_cost`, `express_shipping_cost`, `estimated_shipping`, `total`, `has_unavailable_items` |
 | `POST /api/cart/items/` | `{ product_id, variant_id?, quantity }` | Validates variant & stock (`quantity <= stock_quantity`) before adding |
-| `POST /api/cart/items/bulk/` | `{ items: [{ product_id, variant_id, quantity }] }` | Atomically validates every garment in a 3D studio look before adding; rejects missing sizes or out-of-stock variants |
+| `POST /api/cart/items/bulk/` | `{ items: [{ product_id, variant_id, quantity }] }` | Atomically validates every garment in a studio look before adding; rejects missing sizes or out-of-stock variants |
 | `PATCH /api/cart/items/<line_id>/` | `{ quantity }` | Updates quantity (or removes line if `<= 0`), enforcing stock cap |
 | `DELETE /api/cart/items/<line_id>/` | — | Removes cart line |
 | `DELETE /api/cart/` | — | Clears all items in the open basket |
