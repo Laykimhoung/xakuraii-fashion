@@ -1,8 +1,8 @@
 # WEARSPACE — Immersive Spatial Fashion E-Commerce
 
-WEARSPACE is a full-stack fashion e-commerce platform combining a **React + Three.js / React Three Fiber** interactive 3D styling studio with an existing **Python Django 5.2 + Django REST Framework + PostgreSQL** backend (`backend/`).
+WEARSPACE is a full-stack fashion e-commerce platform combining a **React + GSAP + Motion** interactive 2.5D styling studio with an existing **Python Django 5.2 + Django REST Framework + PostgreSQL** backend (`backend/`).
 
-> Full technical documentation is available in [`docs/README.md`](./docs/README.md) ([Architecture](./docs/architecture.md), [API Reference](./docs/api-reference.md), [3D Studio Guide](./docs/3d-studio-guide.md), [Setup & Testing](./docs/setup-and-testing.md)).
+> Full technical documentation is available in [`docs/README.md`](./docs/README.md) ([Architecture](./docs/architecture.md), [API Reference](./docs/api-reference.md), [Studio Guide](./docs/studio-guide.md), [Setup & Testing](./docs/setup-and-testing.md)).
 
 ---
 
@@ -25,27 +25,21 @@ XakuFashion/
 │   │   └── tests/                    # 15 original BookTime tests + 5 WEARSPACE API test suites
 │   ├── media/                        # Uploaded product images & Pillow 300x300 thumbnails
 │   └── requirements.txt
-├── frontend/                         # React (JavaScript JSX) + Vite + Tailwind CSS + R3F
+├── frontend/                         # React (JavaScript JSX) + Vite + Tailwind CSS + GSAP + Motion
 │   ├── public/
-│   │   ├── draco/                    # Self-hosted Three.js Draco WASM decoders
-│   │   ├── images/                   # Studio poster & editorial lookbook imagery
-│   │   └── models/                   # Draco-compressed GLB assets
-│   │       ├── mannequins/           # male_mannequin.glb, female_mannequin.glb
-│   │       ├── studio/               # hanger.glb
-│   │       └── clothing/{men,women}/ # 17 pre-fitted modular garments
+│   │   ├── images/                   # Editorial lookbook imagery
+│   │   └── studio/                   # Showroom, transparent hangers and fitted layers
 │   └── src/
 │       ├── components/               # Reusable UI primitives, Navbar, Footer, CartDrawer, SearchOverlay
 │       ├── features/
 │       │   ├── products/             # ProductCard
-│       │   └── studio/               # 3D Styling Studio (assetManifest, useStudioStore, scenes, StudioHUD, ShopLookDrawer)
-│       ├── hooks/                    # useAuth, useCart, useWishlist, useDebounce, useReducedMotion, useWebGLSupport
+│       │   └── studio/               # Styling Studio (assetManifest, useStudioStore, scenes, StudioHUD, ShopLookDrawer)
+│       ├── hooks/                    # useAuth, useCart, useWishlist, useDebounce, useReducedMotion
 │       ├── pages/                    # Home, Catalog, Collections, ProductDetail, Cart, Checkout, Account, OrderDetail, Wishlist, Auth, Contact
 │       ├── services/                 # CSRF-aware fetch client & domain API modules
 │       ├── store/                    # Zustand UI state
 │       └── styles/                   # Official WEARSPACE color tokens & Tailwind v4 CSS
-└── scripts/blender/
-    ├── build_wearspace_assets.py     # Blender 5.2 procedural mannequin & garment GLB generator
-    └── render_studio_photos.py       # Blender 5.2 studio product photography renderer
+└── scripts/blender/                  # Legacy tools, unused by the storefront
 ```
 
 ---
@@ -58,8 +52,8 @@ Defined centrally in `frontend/src/styles/tokens.css` and `frontend/src/styles/i
 |---|---|---|
 | Ivory | `#F4F3EF` | Primary website background & showroom architecture |
 | Obsidian | `#18191D` | Primary typography, navigation, main CTAs, dark surfaces |
-| Titanium | `#A9ADB4` | Borders, brushed metallic 3D materials (`#5C6068` used for AA contrast secondary text on Ivory) |
-| Ice Blue | `#BDEEFF` | 3D studio rim lighting, subtle interactive highlights, active states |
+| Titanium | `#A9ADB4` | Borders, brushed metallic accents (`#5C6068` used for AA contrast secondary text on Ivory) |
+| Ice Blue | `#BDEEFF` | subtle interactive highlights, active states |
 | Champagne | `#E0C9A6` | Premium accents & selected states |
 
 ---
@@ -70,7 +64,6 @@ Defined centrally in `frontend/src/styles/tokens.css` and `frontend/src/styles/i
 - Python 3.10+ (`backend/venv/` uses Python 3.12)
 - PostgreSQL running locally on `localhost:5432` with database `booktime`
 - Node.js 20+ and npm 10+
-- Optional (only to regenerate 3D assets): Blender 5.2+
 
 ### Backend Setup (`backend/`)
 
@@ -125,36 +118,13 @@ Defined centrally in `frontend/src/styles/tokens.css` and `frontend/src/styles/i
 
 ---
 
-## 5. 3D Asset Structure & Pipeline
+## 5. Styling studio
 
-All 3D assets live in `frontend/public/models/` and are registered in `frontend/src/features/studio/config/assetManifest.js`:
-
-- **Coordinate System:** Meters, origin `(0, 0, 0)` at floor center between the mannequin's feet, facing `+Z` in glTF (`+Y` up).
-- **Compression:** Exported as Draco-compressed `.glb` (`14-bit` position, `10-bit` normal, `12-bit` texcoord). Decoders are self-hosted in `frontend/public/draco/`.
-- **Anti-Clipping Body-Zone Architecture:** Both `male_mannequin.glb` and `female_mannequin.glb` export 9 named submeshes (`Mannequin_HeadNeck`, `Mannequin_TorsoUpper`, `Mannequin_ArmsUpper`, `Mannequin_ArmsLower`, `Mannequin_Hands`, `Mannequin_Pelvis`, `Mannequin_Thighs`, `Mannequin_Calves`, `Mannequin_Feet`). Each garment manifest entry declares `hidesZones` so covered mannequin geometry is hidden cleanly in `MannequinRig.jsx`.
-- **Material Slots for Live Recoloring:** Garments use consistent material names (`Fabric_Primary`, `Fabric_Secondary`, `Trim_Hardware`, `Sole_Base`), allowing instant color-variant updates in Three.js without duplicating `.glb` files.
-
-### Regenerating 3D Models via Blender 5.2
-```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python scripts\blender\build_wearspace_assets.py
-```
+[Studio guide](./docs/studio-guide.md) covers camera views, swatches, masked WebP layers, image generation prompts and Django product mapping.
 
 ---
 
-## 6. Adding New Featured 3D Products & Compatible Garments
-
-1. **Create or export the `.glb` garment:**
-   - Align the garment to the target mannequin's body table (`get_body_spec("male" | "female")` in `scripts/blender/build_wearspace_assets.py`) with `0.015m–0.025m` clearance for base layers or `0.032m–0.038m` + open front for outerwear.
-   - Name the primary recolorable material `Fabric_Primary` (and optional tonal trim `Fabric_Secondary`).
-   - Export Draco-compressed `.glb` with `+Y` up to `frontend/public/models/clothing/<gender>/<asset_id>.glb`.
-2. **Register in `frontend/src/features/studio/config/assetManifest.js`:**
-   - Add an entry to `GARMENT_MANIFEST` specifying `id`, `productSlug`, `slot` (`upper` | `lower` | `outerwear` | `footwear` | `fullbody`), `gender`, `modelPath`, `hidesZones`, `supportedColors`, `placement`, `scale`, and `rotation`.
-3. **Link the Django Product:**
-   - In Django Admin (`/admin/main/product/`) or `seed_wearspace.py`, create/update the `Product` (`catalog_scope="fashion"`), set its `studio_asset_id` to match the manifest `id`, add `ProductVariant` rows (sizes/colors/stock), and upload `ProductImage` photos.
-
----
-
-## 7. Running Tests & Production Build
+## 6. Running Tests & Production Build
 
 ### Backend Tests (Django + DRF API)
 ```powershell
@@ -171,9 +141,8 @@ npm run build
 
 ---
 
-## 8. Known Limitations
+## 7. Known Limitations
 
-- **Visual Outfit Styling vs. Fit Prediction:** The 3D studio provides architectural outfit and colorway visualization on standardized male and female studio mannequins, not individualized biometric tailoring or real-time cloth simulation.
-- **Procedural 3D Garments:** The 17 modular `.glb` garments and 2 mannequins were procedurally sculpted in Blender 5.2 for clean Draco compression and web performance rather than photogrammetry scans.
+- The photographic studio previews outfits on standard mannequins. Colors and details are approximate and the images do not predict individual fit.
 - **Payment Simulation:** For academic demonstration safety, checkout supports **Cash on Delivery** and **Simulated Studio Pay** without collecting real payment card numbers or integrating a live payment gateway.
 - **Preserved Legacy Catalog:** Existing BookTime records remain in PostgreSQL (`catalog_scope="legacy"`) and continue working on the original Django template routes without appearing in the WEARSPACE fashion storefront.

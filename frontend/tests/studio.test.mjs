@@ -7,6 +7,7 @@ import {
   getGarmentsForGender,
   studioPhoto,
 } from "../src/features/studio/config/assetManifest.js";
+import { PRESETS, COLLECTION, FASHION_SWATCHES } from "../src/features/studio/config/collection.js";
 import { useStudioStore } from "../src/features/studio/store/useStudioStore.js";
 
 function checkPhoto(url, gender) {
@@ -29,6 +30,7 @@ test("Each color has a wardrobe photo and matching fitted exposures", () => {
       checkPhoto(studioPhoto(id, color, true));
       if (slot !== "footwear") {
         checkPhoto(studioPhoto(id, color), gender);
+        if (slot === "fullbody") checkPhoto(studioPhoto(id + "-skirt", color), gender);
       } else if (name !== "Ivory") {
         const bottoms = getGarmentsForGender(gender).filter(g => ["lower", "fullbody"].includes(g.slot));
         for (const bottom of bottoms) checkPhoto(studioPhoto(bottom.id + "-shoes", color), gender);
@@ -56,3 +58,58 @@ test("Dresses, jackets and separates stay independent across gender switches", (
   selectGender("men");
   assert.equal(state().outfits.men.lower, "men_shorts");
 });
+
+test("Studio samples have independent swatches and no price or catalog slug", () => {
+  assert.equal(Object.keys(COLLECTION).length, 38);
+  for (const item of Object.values(COLLECTION)) {
+    assert.equal(item.preview, true);
+    assert.equal(item.productSlug, undefined);
+    assert.equal(item.price, undefined);
+    for (const color of item.supportedColors) assert.ok(FASHION_SWATCHES[color], color);
+  }
+});
+
+for (const gender of ["men", "women"]) {
+  test(`Every ${gender} garment can be selected without losing compatible pieces`, () => {
+    const state = useStudioStore.getState;
+    state().selectGender(gender);
+    state().resetOutfit();
+    const items = getGarmentsForGender(gender);
+    assert.equal(items.length, gender === "men" ? 26 : 29);
+    for (const { id, slot } of items) {
+      const previous = state().outfits[gender];
+      state().equipGarment(id);
+      const outfit = state().outfits[gender];
+      assert.equal(outfit[slot], id);
+      assert.equal(state().focusedAssetId, id);
+      for (const key of Object.keys(previous)) {
+        if (key === slot || !previous[key]) continue;
+        if (slot === "fullbody" && ["upper", "lower"].includes(key)) continue;
+        if (key === "fullbody" && ["upper", "lower"].includes(slot)) continue;
+        assert.equal(outfit[key], previous[key], id);
+      }
+    }
+  });
+
+  test(`Each ${gender} preset is complete, editable and has one piece per slot`, () => {
+    const state = useStudioStore.getState;
+    state().selectGender(gender);
+    for (const preset of Object.values(PRESETS)) {
+      const ids = preset[gender].map(key => gender + "_" + key);
+      state().applyPreset(preset[gender]);
+      const outfit = state().outfits[gender];
+      assert.deepEqual(Object.values(outfit).filter(Boolean).sort(), ids.sort());
+      assert.ok(outfit.footwear && (outfit.fullbody || (outfit.upper && outfit.lower)));
+      for (const id of ids) {
+        assert.equal(state().selectedColors[id].name, GARMENT_MANIFEST[id].defaultColor);
+      }
+      state().equipGarment(gender + "_zip");
+      assert.equal(state().outfits[gender].footwear, outfit.footwear);
+      assert.equal(state().hideJacket, Boolean(outfit.outerwear));
+      if (outfit.outerwear) {
+        state().setFocusedAssetId(outfit.outerwear);
+        assert.equal(state().hideJacket, false);
+      }
+    }
+  });
+}

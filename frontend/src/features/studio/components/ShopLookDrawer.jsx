@@ -26,11 +26,12 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
       outfit.upper,
       outfit.lower,
       outfit.footwear,
+      outfit.accessory,
     ].filter(Boolean);
 
     return ids.map((assetId) => {
       const manifest = GARMENT_MANIFEST[assetId];
-      const product = studioCatalogMap?.[assetId] || null;
+      const product = manifest.preview ? null : studioCatalogMap?.[assetId] || null;
       const colorName =
         selectedColors[assetId]?.name || manifest?.defaultColor || "";
       const colorVariants =
@@ -115,9 +116,9 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
             </div>
           )}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-titanium-dark">Outfit Total</span>
+            <span className="text-titanium-dark">Shoppable pieces</span>
             <span className="font-semibold text-obsidian">
-              ${lookTotal.toFixed(2)}
+              {purchasableEntries.length ? "$" + lookTotal.toFixed(2) : "Preview only"}
             </span>
           </div>
           <Button
@@ -129,10 +130,11 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
           >
             {isBulkAdding
               ? "Adding Outfit..."
-              : `Add ${purchasableEntries.length} Pieces to Bag`}
+              : !purchasableEntries.length ? "No pieces available"
+              : `Add ${purchasableEntries.length} ${purchasableEntries.length === 1 ? "Piece" : "Pieces"} to Bag`}
           </Button>
           <p className="text-[11px] text-titanium-dark text-center">
-            Select your preferred size for every garment before adding to bag.
+            {purchasableEntries.length ? "Choose a size for each available piece." : "Try pieces from the shop to build a shoppable look."}
           </p>
         </div>
       }
@@ -187,7 +189,11 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
                 </div>
               </div>
 
-              {isUnavailable ? (
+              {!product ? (
+                <p className="text-xs text-titanium-dark">
+                  {manifest.preview ? "Studio preview only. Excluded from your bag." : "Product details unavailable."}
+                </p>
+              ) : isUnavailable ? (
                 <p className="text-xs text-red-700">
                   Currently out of stock in {colorName || "this color"}.
                 </p>

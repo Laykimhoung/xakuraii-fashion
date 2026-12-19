@@ -38,6 +38,8 @@ export const useStudioStore = create((set, get) => ({
   activeCategory: "all",
   focusedAssetId: DEFAULT_OUTFITS.men.upper,
   view: "front",
+  hideJacket: false,
+  toggleJacketView: () => set(state => ({ hideJacket: !state.hideJacket })),
   zoom: 1,
   reduceMotion: getInitialReducedMotion(),
   hasPlayedEntrance: getEntranceSeen(),
@@ -55,7 +57,10 @@ export const useStudioStore = create((set, get) => ({
 
   setCategory: (category) => set({ activeCategory: category }),
 
-  setFocusedAssetId: (assetId) => set({ focusedAssetId: assetId }),
+  setFocusedAssetId: (assetId) => set(state => ({
+    focusedAssetId: assetId,
+    hideJacket: Boolean(state.outfits[state.activeGender].outerwear && GARMENT_MANIFEST[assetId].slot === "upper"),
+  })),
 
   selectGender: (gender) => {
     const state = get();
@@ -74,6 +79,7 @@ export const useStudioStore = create((set, get) => ({
     set({
       activeGender: gender,
       activeCategory: nextCategory,
+      hideJacket: false,
       focusedAssetId: nextFocused,
     });
   },
@@ -107,6 +113,8 @@ export const useStudioStore = create((set, get) => ({
       // Clicking an already-worn jacket toggles it off cleanly
       currentOutfit.outerwear =
         currentOutfit.outerwear === assetId ? null : assetId;
+    } else if (item.slot === "accessory") {
+      currentOutfit.accessory = currentOutfit.accessory === assetId ? null : assetId;
     } else if (item.slot === "footwear") {
       currentOutfit.footwear = assetId;
     }
@@ -117,9 +125,28 @@ export const useStudioStore = create((set, get) => ({
         ...state.outfits,
         [gender]: currentOutfit,
       },
-      focusedAssetId: item.slot === "outerwear" && !currentOutfit.outerwear
+      hideJacket: Boolean(currentOutfit.outerwear && item.slot === "upper"),
+      focusedAssetId: !currentOutfit[item.slot]
         ? currentOutfit.upper || currentOutfit.fullbody : assetId,
     });
+  },
+
+  applyPreset: (pieces) => {
+    const gender = get().activeGender;
+    const outfit = { ...DEFAULT_OUTFITS[gender] };
+    const selectedColors = { ...get().selectedColors };
+    for (const key of pieces) {
+      const id = gender + "_" + key;
+      const piece = GARMENT_MANIFEST[id];
+      outfit[piece.slot] = id;
+      selectedColors[id] = COLOR_SWATCHES[piece.defaultColor];
+    }
+    if (outfit.fullbody) outfit.upper = outfit.lower = null;
+    set(state => ({
+      selectedColors, outfits: { ...state.outfits, [gender]: outfit },
+      focusedAssetId: outfit.outerwear || outfit.fullbody || outfit.upper,
+      hideJacket: false, activeCategory: "all",
+    }));
   },
 
   removeOuterwear: () => {
@@ -130,6 +157,7 @@ export const useStudioStore = create((set, get) => ({
       currentOutfit.upper || currentOutfit.fullbody || currentOutfit.lower;
     set({
       outfits: { ...state.outfits, [gender]: currentOutfit },
+      hideJacket: false,
       focusedAssetId:
         state.focusedAssetId === state.outfits[gender].outerwear
           ? fallbackFocus
@@ -156,6 +184,7 @@ export const useStudioStore = create((set, get) => ({
         [gender]: reset,
       },
       focusedAssetId: reset.upper,
+      hideJacket: false,
     });
   },
 
@@ -166,7 +195,7 @@ export const useStudioStore = create((set, get) => ({
   applyTryOnDeepLink: (assetId, colorName = null) => {
     const item = GARMENT_MANIFEST[assetId];
     if (!item) return;
-    if (item.slot === "outerwear" && get().outfits[item.gender].outerwear === assetId) {
+    if (get().outfits[item.gender][item.slot] === assetId) {
       get().selectGender(item.gender);
       get().setFocusedAssetId(assetId);
     } else {

@@ -1,3 +1,4 @@
+import { warmPhoto } from "./photoCache";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { studioPhoto } from "../config/assetManifest";
@@ -7,7 +8,7 @@ const angles = ["front", "side", "back", "left"];
 
 // The three exposures share a baseline. The fourth stop mirrors the profile.
 function layersFor(outfit, colors, view) {
-  const { upper, lower, fullbody, outerwear, footwear } = outfit;
+  const { upper, lower, fullbody, outerwear, footwear, accessory } = outfit;
   const photo = id => studioPhoto(id, colors[id]);
   const layers = [];
   if (lower) layers.push({ src: photo(lower) });
@@ -15,21 +16,22 @@ function layersFor(outfit, colors, view) {
     layers.push({ src: photo(upper || fullbody) });
   } else {
     // Only the neckline and skirt can show through a buttoned jacket.
-    if (fullbody) layers.push({ src: photo(fullbody), mask: "skirt" });
-    if (view === "front") layers.push({ src: photo(upper || fullbody), mask: "collar" });
+    if (fullbody) layers.push({ src: studioPhoto(fullbody + "-skirt", colors[fullbody]) });
+    if (view === "front" && outerwear.endsWith("_jacket")) layers.push({ src: photo(upper || fullbody), mask: "collar" });
     layers.push({ src: photo(outerwear) });
   }
   // Each hem has its own matching shoe cutout.
   if (colors[footwear].name !== "Ivory") {
     layers.push({ src: studioPhoto((lower || fullbody) + "-shoes", colors[footwear]) });
   }
+  if (accessory && view !== "back") layers.push({ src: photo(accessory) });
   return layers;
 }
 
 export function Mannequin({ modelRef }) {
-  const { activeGender, outfits, selectedColors, view, setView, zoom, setZoom, reduceMotion } = useStudioStore();
+  const { activeGender, outfits, hideJacket, selectedColors, view, setView, zoom, setZoom, reduceMotion } = useStudioStore();
   const outfit = outfits[activeGender];
-  const layers = layersFor(outfit, selectedColors, view);
+  const layers = layersFor(hideJacket ? { ...outfit, outerwear: null } : outfit, selectedColors, view);
   const frame = JSON.stringify({ layers, view });
   const [ready, setReady] = useState(frame);
   const current = JSON.parse(ready);
@@ -40,11 +42,7 @@ export function Mannequin({ modelRef }) {
   useEffect(() => {
     if (frame === ready) return;
     let cancelled = false;
-    const preload = JSON.parse(frame).layers.map(({ src }) => {
-      const img = new Image();
-      img.src = src;
-      return img.decode();
-    });
+    const preload = JSON.parse(frame).layers.map(({ src }) => warmPhoto(src, "high"));
     Promise.allSettled(preload).then(() => {
       if (!cancelled) setReady(frame);
     });
@@ -107,7 +105,7 @@ export function Mannequin({ modelRef }) {
             transition={{ duration: reduceMotion ? 0 : 0.2 }}>
             {current.layers.map(({ src, mask }) => (
               <span key={src + mask} className={mask}>
-                <img alt="" draggable="false" src={src}
+                <img alt="" fetchPriority="high" draggable="false" src={src}
                   style={{ left: [0, -100, -200, -100][angles.indexOf(current.view)] + "%",
                     transform: current.view === "left" ? "scaleX(-1)" : undefined }} />
               </span>

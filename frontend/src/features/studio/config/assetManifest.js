@@ -1,3 +1,5 @@
+import { COLLECTION, DISPLAY_ORDER, FASHION_SWATCHES } from "./collection.js";
+
 export const STUDIO_CATEGORIES = [
   { key: "all", label: "All", genders: ["men", "women"] },
   { key: "upper", label: "Tops", genders: ["men", "women"] },
@@ -5,17 +7,21 @@ export const STUDIO_CATEGORIES = [
   { key: "lower", label: "Bottoms", genders: ["men", "women"] },
   { key: "fullbody", label: "Dresses", genders: ["women"] },
   { key: "footwear", label: "Footwear", genders: ["men", "women"] },
+  { key: "accessory", label: "Accessories", genders: ["men", "women"] },
 ];
 
 export const COLOR_SWATCHES = {
-  Obsidian: { name: "Obsidian", hex: "#18191D" },
-  Ivory: { name: "Ivory", hex: "#F4F3EF" },
-  Titanium: { name: "Titanium", hex: "#A9ADB4" },
-  "Ice Blue": { name: "Ice Blue", hex: "#BDEEFF" },
-  Champagne: { name: "Champagne", hex: "#E0C9A6" },
+  ...FASHION_SWATCHES,
+  // Keep existing Django color names for SKU lookup. Use fabric tones independent of UI tokens.
+  Obsidian: { name: "Obsidian", hex: "#242426" },
+  Ivory: { name: "Ivory", hex: "#f0ece4" },
+  Titanium: { name: "Titanium", hex: "#95989c" },
+  "Ice Blue": { name: "Ice Blue", hex: "#b4d0e3" },
+  Champagne: { name: "Champagne", hex: "#cbb293" },
 };
 
 export const GARMENT_MANIFEST = {
+  ...COLLECTION,
   // --- MEN ---
   men_tshirt: {
     id: "men_tshirt",
@@ -198,6 +204,7 @@ export const DEFAULT_OUTFITS = {
     outerwear: null,
     footwear: "men_sneakers",
     fullbody: null,
+    accessory: null,
   },
   women: {
     upper: "women_blouse",
@@ -205,15 +212,21 @@ export const DEFAULT_OUTFITS = {
     outerwear: null,
     footwear: "women_sneakers",
     fullbody: null,
+    accessory: null,
   },
 };
 
 export function getGarmentsForGender(gender, category = "all") {
-  return Object.values(GARMENT_MANIFEST).filter((item) => {
-    if (item.gender !== gender) return false;
-    if (category === "all") return true;
-    return item.slot === category;
-  });
+  const order = DISPLAY_ORDER[gender];
+  return Object.values(GARMENT_MANIFEST)
+    .filter(item => item.gender === gender && (category === "all" || item.slot === category))
+    .sort((a, b) => {
+      const rank = item => {
+        const index = order.indexOf(item.id.slice(gender.length + 1));
+        return index < 0 ? order.length : index;
+      };
+      return rank(a) - rank(b);
+    });
 }
 
 export function studioPhoto(id, color, onRail = false) {

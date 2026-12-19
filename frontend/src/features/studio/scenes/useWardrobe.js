@@ -1,13 +1,14 @@
+import { warmPhoto } from "./photoCache";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
-import { GARMENT_MANIFEST } from "../config/assetManifest";
+import { GARMENT_MANIFEST, studioPhoto } from "../config/assetManifest";
 import { useStudioStore } from "../store/useStudioStore";
 
 gsap.registerPlugin(Draggable);
 
 const targets = {
-  upper: [0.32, 0.42], outerwear: [0.33, 0.46],
+  accessory: [0.07, 0.035], upper: [0.32, 0.42], outerwear: [0.33, 0.46],
   lower: [0.69, 0.53], footwear: [0.95, 0.13], fullbody: [0.49, 0.71],
 };
 
@@ -18,21 +19,35 @@ export function useWardrobe(capacity) {
   const flight = useRef(null);
   const [offset, setOffset] = useState(0);
 
-  const select = useCallback((id, dx = 0, dy = 0) => {
+  const select = useCallback(async (id, dx = 0, dy = 0) => {
     flight.current?.cancel();
     const piece = stage.current.querySelector(`[data-piece="${id}"] img`);
-    if (reduceMotion || !piece || !piece.clientWidth) {
+    if (piece && !reduceMotion && !piece.complete) {
+      // Cycling can bring a previously unloaded hanger onto the rail.
+      let cancelled = false;
+      flight.current = { cancel: () => { cancelled = true; } };
+      await piece.decode().catch(() => {});
+      if (cancelled || !piece.isConnected) return;
+      flight.current = null;
+    }
+    if (reduceMotion || !piece || !piece.clientWidth || !piece.clientHeight) {
       equipGarment(id);
       return;
     }
     const item = GARMENT_MANIFEST[id];
+    const { selectedColors, outfits } = useStudioStore.getState();
+    const outfit = outfits[item.gender];
+    const layer = item.slot === "footwear" ? (outfit.lower || outfit.fullbody) + "-shoes" : id;
+    if (item.slot !== "footwear" || selectedColors[id].name !== "Ivory") {
+      warmPhoto(studioPhoto(layer, selectedColors[id]), "high");
+    }
     const [center, height] = targets[item.slot];
     const start = piece.getBoundingClientRect();
     const room = stage.current.getBoundingClientRect();
     const body = model.current.getBoundingClientRect();
     const x = body.left + body.width / 2 - start.left - start.width / 2;
     const y = body.top + body.height * center - start.top - start.height / 2;
-    const scale = body.height * height / start.height;
+    const scale = Math.min(body.height * height / start.height, body.width / start.width);
     const flying = piece.cloneNode();
     flying.className = "moving-piece";
     stage.current.appendChild(flying);

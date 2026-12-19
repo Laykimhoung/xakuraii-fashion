@@ -119,7 +119,7 @@
   border-radius: 3px;
   background: var(--ws-obsidian);
   color: var(--ws-ivory);
-  font-size: 11px;
+  font-size: 10px;
   padding: 6px 10px;
   opacity: 0;
   white-space: nowrap;
@@ -153,7 +153,6 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
 .model-exposure { filter: drop-shadow(3px 5px 3px #28232333) }
 .model-exposure span { overflow: hidden }
 .model-exposure img { height: 100%; width: 300%; max-width: none; position: absolute }
-.model-exposure .skirt { clip-path: inset(43% 23% 0) }
 .model-exposure .collar { clip-path: inset(13% 40% 74%) }
 .studio-title, .camera {
   position: absolute;
@@ -246,14 +245,8 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
 .shop-look span { padding-left: 15px; border-left: 1px solid #ffffff4a; margin-left: 6px }
 .shop-look:hover { background: #393a3f }
 @media (max-width: 1120px) {
-  .studio-hint { display: none }
-  .reset-look span { display: none }
   .outfit-pieces button:first-child { width: 43px; height: 52px }
   .shop-look { padding: 0 16px }
-  .piece-details { flex-direction: column; gap: 10px; align-items: start }
-  .piece-details > div:first-child { display: flex; align-items: center; gap: 10px }
-  .colors { padding: 0 4px }
-  .colors span { position: static; margin-left: 4px }
 }
 @media (max-width: 850px) {
   .studio { --dock: 148px; --pad: 16px }
@@ -274,13 +267,10 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   .studio .hanger[data-kind="dress"] { height: min(34cqw, 33cqh) }
   .studio .hanger[data-kind="shorts"] { height: min(17cqw, 18cqh) }
   .studio .shoe-shelf { height: min(10cqw, 9cqh) }
-  .studio .shoe-shelf.low { bottom: -22% }
-  .categories button { padding: 0 12px }
 }
 @media (max-width: 600px) {
   .studio { --pad: 12px }
-  .studio-title h1 { font-size: 29px; text-shadow: 0 0 8px var(--ws-ivory) }
-  .camera, .studio-title { gap: 7px; top: 14px }
+  .studio-title h1 { text-shadow: 0 0 8px var(--ws-ivory) }
   .switch button { padding: 0 13px; height: 28px }
   .camera .switch button { padding: 0 9px; font-size: 11px }
   .camera-tools button { height: 28px; width: 33px }
@@ -294,31 +284,184 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   .studio .hanger[data-kind="dress"] { height: min(50cqw, 35cqh) }
   .studio .hanger[data-kind="shorts"] { height: min(27cqw, 20cqh) }
   .studio .shoe-shelf { height: min(14cqw, 9cqh) }
-  .browse { gap: 4px; width: calc(100% - 12px); justify-content: center; bottom: 4% }
   .categories { overflow: auto; padding: 2px; scrollbar-width: none }
-  .categories button { font-size: 10px; padding: 0 1.68cqw; height: 32px }
+  .categories button { height: 32px }
   .browse > button { flex: none; width: 34px; height: 34px }
   .outfit-pieces button:first-child { width: clamp(29px, 9vw, 43px); height: 44px; padding: 3px }
   .outfit-dock { gap: 10px 5px }
   .piece-name { font-size: 18px; line-height: 1.05 }
-  .piece-details > div:first-child { gap: 6px }
   .piece-price { font-size: 10px; margin: 0 }
-  .colors { gap: 10px }
   .colors button { width: 20px; height: 20px }
   .colors span { font-size: 10px }
   .piece-caption { display: none }
 }
 @media (max-width: 365px) {
-  .studio-title h1 { font-size: 25px }
-  .categories button { padding: 0 4px }
   .piece-name { font-size: 16px }
-  .outfit-pieces { gap: 2px }
-  .colors { gap: 8px }
   .colors button { width: 17px; height: 17px }
   .colors span { margin: 0 }
 }
 @media (max-height: 680px) and (max-width: 600px) {
   .stage { height: 435px }
   .model-surface { height: 55% }
-  .browse { bottom: 2% }
+}
+
+body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hidden }
+/* The host stays mounted across native and viewport fullscreen. */
+.studio-host[data-expanded=true] {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  background: var(--ws-ivory);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.studio-host[data-expanded=true] .studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.studio-host[data-expanded=true] .stage { height: auto; flex: 1; min-height: 0 }
+.studio-host[data-expanded=true] .model-surface { height: min(71%, 74cqw) }
+.studio-host[data-expanded=true] .outfit-dock { min-height: 0 }
+.studio .camera { display: grid; grid-template-columns: auto auto; align-items: center }
+.studio .camera-tools { grid-column: 2; justify-self: end }
+.expand-studio, .preset-picker, .layer-toggle {
+  background: var(--glass);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #ffffff9c;
+  border-radius: 32px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 500;
+  height: 40px;
+  backdrop-filter: blur(15px);
+}
+.expand-studio svg { width: 16px; height: 16px }
+.expand-studio:hover, .preset-picker:hover, .layer-toggle:hover { background: var(--ws-ivory-elevated) }
+.studio-title { display: grid; grid-template-columns: auto auto; align-items: center; gap: 11px 8px }
+.studio-title h1 { grid-column: 1 / -1 }
+.preset-picker { position: relative; padding: 0; overflow: hidden }
+.preset-picker:focus-within { outline: 2px solid var(--ws-obsidian); outline-offset: 2px }
+.preset-picker select { appearance: none; width: 132px; height: 100%; padding: 0 28px 0 14px; cursor: pointer }
+.preset-picker svg { position: absolute; right: 12px; pointer-events: none }
+.layer-toggle { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); height: 30px; font-size: 11px }
+.studio .hanger[data-kind=skirt] { height: min(21cqh, 10cqw) }
+.studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 3cqw) }
+.studio .shoe-shelf.low { bottom: -24% }
+.wardrobe:not(:has(.hanger)) .shoe-shelf.low { bottom: 26%; height: min(14cqh, 8cqw) }
+.wardrobe:not(:has(.hanger)) .shoe-shelf[data-kind=sunglasses] { height: min(8cqh, 5cqw) }
+.studio .hanger img { max-width: 14cqw; object-fit: contain; object-position: center top }
+.studio-host[data-expanded=true] .studio[data-still=false] .room { animation: studio-entry .38s var(--ws-ease) }
+.studio-host[data-expanded=false] .studio[data-still=false] .room { animation: studio-return .28s var(--ws-ease) }
+@keyframes studio-entry { from { opacity: .75; translate: 0 5px } }
+@keyframes studio-return { from { opacity: .83; translate: 0 -3px } }
+@media (min-width: 851px) {
+  .studio-host[data-expanded=true] .wardrobe { width: 33%; top: 26%; height: 46% }
+  .studio-host[data-expanded=true] .hanger { height: min(34cqh, 15.5cqw) }
+  .studio-host[data-expanded=true] .hanger:is([data-kind=trousers],[data-kind=jeans],[data-kind=dress]) { height: min(44cqh, 22cqw) }
+  .studio-host[data-expanded=true] .hanger:is([data-kind=shorts],[data-kind=skirt]) { height: min(23cqh, 11cqw) }
+}
+@media (max-width: 1310px) {
+  .studio-hint { display: none }
+  .reset-look span { display: none }
+  .piece-details { flex-direction: column; align-items: flex-start; gap: 9px }
+  .piece-details > div:first-child { display: flex; align-items: baseline; gap: 10px }
+  .colors { padding: 0 4px }
+  .colors span { position: static }
+}
+@media (max-width: 960px) {
+  .outfit-pieces button:first-child { width: 38px }
+  .outfit-pieces { gap: 5px }
+  .categories button { padding-inline: 13px }
+  .shop-look { padding-inline: 14px }
+}
+@media (max-width: 850px) {
+  .studio .camera, .studio-title { display: flex; flex-direction: column; gap: 6px }
+  .studio .camera { align-items: end }
+  .studio-title { align-items: start }
+  .studio-title h1 { font-size: clamp(25px, 6.8vw, 36px) }
+  .camera .expand-studio { order: 1 }
+  .expand-studio, .preset-picker { height: 32px; font-size: 11px; width: 136px; padding: 0 }
+  .preset-picker select { width: 100%; padding-left: 15px }
+  .studio .hanger img { max-width: 19cqw }
+  .studio .hanger[data-kind=skirt] { height: min(18cqh, 14cqw) }
+  .studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 5cqw) }
+  .wardrobe:not(:has(.hanger)) .shoe-shelf.low { height: min(12cqh, 10cqw) }
+  .studio-host[data-expanded=true] .model-surface { height: min(65%, 89cqw) }
+  .categories button { padding-inline: 8px }
+  .piece-details > div:first-child { flex-wrap: wrap; gap: 2px 6px }
+}
+@media (max-width: 600px) {
+  .studio .hanger img { max-width: 26cqw }
+  .studio .hanger[data-kind=skirt] { height: min(20cqh, 24cqw) }
+  .studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 8cqw) }
+  .wardrobe:not(:has(.hanger)) .shoe-shelf.low { height: min(15cqh, 15cqw) }
+  .wardrobe:not(:has(.hanger)) .shoe-shelf.low[data-kind=sunglasses] { height: min(8cqh, 8cqw) }
+  .studio .shoe-shelf.low { bottom: -19% }
+  .browse { justify-content: center; flex-wrap: wrap; bottom: 2%; width: 98%; gap: 2px }
+  .categories { max-width: 100%; order: 2; justify-content: space-between }
+  .categories button { padding-inline: clamp(3px, 1.45cqw, 9px); font-size: clamp(9px, 2.48cqw, 11px) }
+  .browse > button { position: absolute; bottom: 11cqh }
+  .browse > button:first-child { left: 8% }
+  .browse > button:last-child { right: 8% }
+  .outfit-pieces { gap: 4px; max-width: 46vw }
+  .outfit-pieces > div { min-width: 0; width: 9vw }
+  .outfit-pieces button:first-child { width: min(100%, 9vw); min-width: 0 }
+  .colors { gap: 9px }
+  .colors span { white-space: nowrap }
+  .piece-details { min-width: 0 }
+  .piece-price { flex-shrink: 0 }
+  .layer-toggle { bottom: 12%; font-size: 10px; height: 26px }
+  .studio-title, .camera { top: 10px }
+  .expand-studio, .preset-picker { width: 130px }
+}
+@media (max-width: 365px) {
+  .categories { overflow: auto; justify-content: start }
+  .categories button { padding: 0 4px }
+  .studio .camera, .studio-title { gap: 4px }
+  .studio-title h1 { font-size: 23px }
+  .expand-studio, .preset-picker { width: 119px; height: 28px; gap: 4px }
+  .camera-tools button { width: 27px }
+  .switch button { padding-inline: 10px }
+  .camera .switch button { padding-inline: 6px }
+  .colors { gap: 7px; flex-wrap: wrap }
+  .outfit-pieces { gap: 2px; max-width: 45vw }
+  .studio-host[data-expanded=true] .model-surface { height: min(60%, 89cqw) }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .studio-host[data-expanded=true] aside { overflow-y: auto }
+  .studio-host[data-expanded=true] aside > div { flex: none }
+  .studio-host[data-expanded=true] .outfit-dock { display: flex; padding: 7px 12px; gap: 8px }
+  .studio-host[data-expanded=true] .piece-details { align-items: start; gap: 5px; flex-direction: column }
+  .studio-host[data-expanded=true] .piece-details > div:first-child { display: flex; align-items: baseline; gap: 5px }
+  .studio-host[data-expanded=true] .piece-name { font-size: 16px }
+  .studio-host[data-expanded=true] .piece-price { font-size: 10px; margin: 0 }
+  .studio-host[data-expanded=true] .colors { gap: 8px; padding: 2px 4px }
+  .studio-host[data-expanded=true] .colors button { width: 15px; height: 15px }
+  .studio-host[data-expanded=true] .colors span { position: static; font-size: 10px }
+  .studio-host[data-expanded=true] .outfit-pieces button:first-child { width: 30px; height: 38px; padding: 2px }
+  .studio-host[data-expanded=true] .shop-look { flex: auto; width: max-content; height: 38px; padding-inline: 8px; font-size: 11px }
+  .studio-host[data-expanded=true] .reset-look { height: 34px; width: 34px }
+  .studio-host[data-expanded=true] :is(.studio-hint,.shop-look span,.reset-look span,.studio-title h1) { display: none }
+  .studio-host[data-expanded=true] :is(.camera,.studio-title) { display: flex; flex-flow: row wrap; gap: 3px; max-width: 44%; top: 5px }
+  .studio-host[data-expanded=true] .camera { justify-content: end }
+  .studio-host[data-expanded=true] :is(.switch button,.camera-tools button,.expand-studio,.preset-picker) { height: 24px; font-size: 10px }
+  .studio-host[data-expanded=true] :is(.switch button,.categories button) { padding-inline: 7px }
+  .studio-host[data-expanded=true] .camera-tools button { width: 25px }
+  .studio-host[data-expanded=true] .categories button { height: 25px; font-size: 10px }
+  .studio-host[data-expanded=true] .browse > button { width: 32px; height: 32px }
+  .studio-host[data-expanded=true] .browse { bottom: 1% }
+  .studio-host[data-expanded=true] .layer-toggle { bottom: max(14%, 35px); height: 21px; font-size: 10px }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .studio-host[data-expanded=true] .layer-toggle { left: 26%; bottom: 20% }
+  .studio-host[data-expanded=true] .browse > button { bottom: 20cqh }
 }

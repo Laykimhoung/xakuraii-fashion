@@ -5,6 +5,7 @@ import { fetchStudioCatalog } from "../../../services/studioApi";
 import { useUiStore } from "../../../store/useUiStore";
 import { useStudioStore } from "../store/useStudioStore";
 import "../studio.css";
+import { useExpandedStudio } from "./useExpandedStudio";
 import { ShopLookDrawer } from "./ShopLookDrawer";
 import { StudioHUD } from "./StudioHUD";
 
@@ -13,6 +14,8 @@ export function StylingStudioHero() {
   const applyTryOnDeepLink = useStudioStore((s) => s.applyTryOnDeepLink);
   const shopLookOpen = useUiStore((s) => s.shopLookOpen);
   const setShopLookOpen = useUiStore((s) => s.setShopLookOpen);
+
+  const screen = useExpandedStudio(shopLookOpen);
 
   const { data } = useQuery({
     queryKey: ["studio", "catalog"],
@@ -35,8 +38,11 @@ export function StylingStudioHero() {
   const studioCatalogMap = data?.by_asset_id || {};
 
   return (
-    <>
-      <StudioHUD
+    <div className="studio-host" ref={screen.root} data-expanded={screen.expanded}
+      role={screen.expanded ? "dialog" : undefined} aria-modal={screen.expanded || undefined}
+      aria-label={screen.expanded ? "Expanded styling studio" : undefined}
+      data-lenis-prevent={screen.expanded ? "" : undefined}>
+      <StudioHUD screen={screen}
         studioCatalogMap={studioCatalogMap}
         onOpenShopLook={() => setShopLookOpen(true)}
       />
@@ -46,6 +52,6 @@ export function StylingStudioHero() {
         onClose={() => setShopLookOpen(false)}
         studioCatalogMap={studioCatalogMap}
       />
-    </>
+    </div>
   );
 }
