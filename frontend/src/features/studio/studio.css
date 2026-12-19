@@ -1,0 +1,324 @@
+.studio {
+  --glass: rgb(250 249 246 / 84%);
+  --edge: rgb(24 25 29 / 16%);
+  --pad: clamp(18px, 3.1vw, 64px);
+  --dock: 114px;
+  color: var(--ws-obsidian);
+  font-size: 13px;
+  background: var(--ws-ivory);
+}
+.studio button { cursor: pointer; transition: background-color .2s, color .2s, border-color .2s }
+.studio button:focus-visible { z-index: 5 }
+.studio svg { stroke-width: 1.6 }
+.stage {
+  height: clamp(510px, calc(100svh - 65px - var(--dock)), 1050px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d7d3cc;
+  user-select: none;
+  container-type: size;
+}
+.interior, .room, .rails, .model, .model-exposure, .model-exposure span {
+  position: absolute;
+  inset: 0;
+}
+.interior { transform-origin: 50% 55%; background: #d7d3cc }
+.architecture {
+  position: absolute;
+  width: 102%;
+  max-width: none;
+  left: -1%;
+  height: 100%;
+  filter: saturate(.64);
+  pointer-events: none;
+}
+.rails { perspective: 1250px; pointer-events: none }
+.wardrobe {
+  position: absolute;
+  top: 29%;
+  width: 32%;
+  height: 43%;
+  transform-style: preserve-3d;
+}
+.west { left: 4.2%; transform: rotateY(5deg) }
+.east { right: 4.2%; transform: rotateY(-5deg) }
+.clothes-rod {
+  position: absolute;
+  top: 1.2%;
+  width: 100%;
+  height: clamp(5px, .56vw, 10px);
+  background: linear-gradient(#535353, #fdfcfa 19%, #bdb9b3 40%, #52514e 79%, #a49e94);
+  box-shadow: 0 6px 10px #18191d29;
+  border-radius: 5px;
+}
+.clothes-rod::before, .clothes-rod::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  bottom: 85%;
+  height: 6cqh;
+  background: linear-gradient(90deg, #69665e, #f3f1ea, #7e7974);
+}
+.clothes-rod::before { left: 2% }
+.clothes-rod::after { right: 2% }
+.west .clothes-rod::before, .east .clothes-rod::after { height: 15cqh }
+.studio-hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  bottom: calc(3% + 13px);
+  color: #3d3c3a;
+  font-size: 12px;
+  left: var(--pad);
+}
+.studio-hint.turn { left: auto; right: var(--pad) }
+.studio-hint svg { width: 17px; height: 17px }
+.studio .hanger, .studio .shoe-shelf {
+  pointer-events: auto;
+  position: absolute;
+  width: max-content;
+  height: min(32cqh, 14.5cqw);
+  translate: -50% 0;
+  transform-origin: center top;
+}
+.studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(42cqh, 20cqw) }
+.studio .hanger[data-kind="dress"] { height: min(43cqh, 24cqw) }
+.studio .hanger[data-kind="shorts"] { height: min(22cqh, 11cqw) }
+.studio .shoe-shelf { bottom: -2%; height: min(10cqh, 6cqw) }
+.shoe-shelf::before {
+  content: "";
+  position: absolute;
+  inset: auto -14% -3px;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(#eeedea, #888681);
+  box-shadow: 0 7px 13px #18191d44;
+}
+.studio .hanger img, .studio .shoe-shelf img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform-origin: 50% 2%;
+  filter: drop-shadow(3px 9px 6px #18191d44);
+  transition: opacity .2s;
+}
+.studio .shoe-shelf img { transform-origin: center bottom }
+.wardrobe:has(.hanger:hover) { z-index: 1 }
+.studio .hanger:hover, .studio .hanger:focus-visible, .studio .shoe-shelf:hover { z-index: 4 }
+.piece-caption {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 3px;
+  background: var(--ws-obsidian);
+  color: var(--ws-ivory);
+  font-size: 11px;
+  padding: 6px 10px;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+.piece-caption span { color: var(--ws-champagne) }
+button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
+.moving-piece { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(4px 15px 9px #18191d44) }
+.model-surface {
+  position: absolute;
+  height: 66%;
+  aspect-ratio: 3 / 7;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 22%;
+  cursor: grab;
+  touch-action: none;
+}
+.model-surface:active { cursor: grabbing }
+.model { transform-origin: 50% 65%; pointer-events: none }
+.model::before {
+  content: "";
+  position: absolute;
+  width: 86%;
+  left: 7%;
+  bottom: -1%;
+  height: 6%;
+  background: radial-gradient(ellipse, #29251f9e, transparent 70%);
+}
+.model-exposure { filter: drop-shadow(3px 5px 3px #28232333) }
+.model-exposure span { overflow: hidden }
+.model-exposure img { height: 100%; width: 300%; max-width: none; position: absolute }
+.model-exposure .skirt { clip-path: inset(43% 23% 0) }
+.model-exposure .collar { clip-path: inset(13% 40% 74%) }
+.studio-title, .camera {
+  position: absolute;
+  top: clamp(16px, 4cqh, 42px);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.studio-title { left: var(--pad); flex-direction: column }
+.studio-title h1 { font-size: clamp(34px, 3.4vw, 62px); line-height: 1; letter-spacing: -.045em; font-weight: 500 }
+.camera { right: var(--pad); flex-direction: column; align-items: flex-end; gap: 8px }
+.switch, .camera-tools, .categories, .browse > button {
+  display: flex;
+  align-items: center;
+  background: var(--glass);
+  border: 1px solid #ffffff9c;
+  backdrop-filter: blur(15px);
+  border-radius: 40px;
+  padding: 3px;
+  box-shadow: 0 3px 15px #18191d0b;
+}
+.switch button, .categories button {
+  height: 32px;
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+  border-radius: 30px;
+}
+.camera .switch button { padding: 0 12px }
+.camera-tools button, .browse > button {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  width: 36px;
+  border-radius: 50%;
+}
+.camera-tools svg { width: 17px }
+.camera-tools button[aria-pressed=true] { background: var(--ws-ice) }
+.switch button:hover, .categories button:hover, .camera-tools button:hover, .browse > button:hover { background-color: white }
+.switch button[aria-pressed=true], .categories button[aria-pressed=true] { background: var(--ws-obsidian); color: var(--ws-ivory) }
+.browse {
+  position: absolute;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.browse > button { width: 46px; height: 46px }
+.browse svg { width: 19px }
+.categories { padding: 4px }
+.categories button { height: 36px }
+.outfit-dock, .piece-details, .colors, .outfit-pieces, .look-actions, .look-actions button {
+  display: flex;
+  align-items: center;
+}
+.outfit-dock {
+  min-height: var(--dock);
+  padding: 16px var(--pad);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edge);
+  gap: 18px;
+}
+.piece-details { gap: clamp(20px, 2.4vw, 44px) }
+.piece-name { font: 500 clamp(21px, 1.9vw, 34px)/1.15 var(--ws-font-display); letter-spacing: -.025em }
+.piece-name a:hover { text-decoration: underline }
+.piece-price { display: block; margin-top: 5px; font-weight: 500 }
+.colors { gap: 12px; position: relative; padding-bottom: 24px }
+.colors button {
+  width: 21px;
+  height: 21px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+.colors button[aria-pressed=true] { outline: 1px solid var(--ws-obsidian); outline-offset: 3px }
+.colors span { position: absolute; bottom: -2px; font-size: 12px; color: var(--ws-titanium-dark) }
+.outfit-pieces { gap: 8px }
+.outfit-pieces > div { position: relative }
+.outfit-pieces button:first-child { width: 54px; height: 64px; background: #e9e7e2; border: 1px solid transparent; border-radius: 5px; padding: 5px }
+.outfit-pieces button:first-child:hover, .outfit-pieces button[aria-pressed=true] { border-color: var(--ws-obsidian) }
+.outfit-pieces img { width: 100%; height: 100%; object-fit: contain }
+.outfit-pieces .remove { position: absolute; top: -6px; right: -5px; border-radius: 50%; color: white; background: var(--ws-obsidian); padding: 3px; z-index: 6 }
+.look-actions { gap: clamp(16px, 2.1vw, 48px); white-space: nowrap }
+.look-actions button { gap: 9px }
+.reset-look { font-size: 12px }
+.reset-look:hover span { text-decoration: underline }
+.shop-look { background: var(--ws-obsidian); color: var(--ws-ivory); height: 52px; padding: 0 24px; border-radius: 4px; font-weight: 500 }
+.shop-look span { padding-left: 15px; border-left: 1px solid #ffffff4a; margin-left: 6px }
+.shop-look:hover { background: #393a3f }
+@media (max-width: 1120px) {
+  .studio-hint { display: none }
+  .reset-look span { display: none }
+  .outfit-pieces button:first-child { width: 43px; height: 52px }
+  .shop-look { padding: 0 16px }
+  .piece-details { flex-direction: column; gap: 10px; align-items: start }
+  .piece-details > div:first-child { display: flex; align-items: center; gap: 10px }
+  .colors { padding: 0 4px }
+  .colors span { position: static; margin-left: 4px }
+}
+@media (max-width: 850px) {
+  .studio { --dock: 148px; --pad: 16px }
+  .stage { height: clamp(470px, calc(100svh - 65px - var(--dock)), 740px) }
+  .outfit-dock { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding-block: 12px }
+  .look-actions { grid-column: span 2; gap: 8px }
+  .reset-look { justify-content: center; width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 4px }
+  .shop-look { justify-content: center; flex: 1; height: 44px }
+  .outfit-pieces { gap: 4px }
+  .model-surface { height: min(60%, 83cqw) }
+  .architecture { left: -18%; width: 136% }
+  .west { left: 3% }
+  .east { right: 3% }
+  .clothes-rod::before, .clothes-rod::after { height: 11cqh }
+  .wardrobe { width: 30%; top: 34%; height: 38% }
+  .studio .hanger { height: min(23cqw, 25cqh) }
+  .studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(30cqw, 30cqh) }
+  .studio .hanger[data-kind="dress"] { height: min(34cqw, 33cqh) }
+  .studio .hanger[data-kind="shorts"] { height: min(17cqw, 18cqh) }
+  .studio .shoe-shelf { height: min(10cqw, 9cqh) }
+  .studio .shoe-shelf.low { bottom: -22% }
+  .categories button { padding: 0 12px }
+}
+@media (max-width: 600px) {
+  .studio { --pad: 12px }
+  .studio-title h1 { font-size: 29px; text-shadow: 0 0 8px var(--ws-ivory) }
+  .camera, .studio-title { gap: 7px; top: 14px }
+  .switch button { padding: 0 13px; height: 28px }
+  .camera .switch button { padding: 0 9px; font-size: 11px }
+  .camera-tools button { height: 28px; width: 33px }
+  .architecture { left: -38%; width: 176% }
+  .west { left: 1.2% }
+  .east { right: 1.2% }
+  .wardrobe { width: 29%; top: 32%; height: 38% }
+  .clothes-rod::before, .clothes-rod::after { height: 8cqh !important; width: 2px }
+  .studio .hanger { height: min(34cqw, 25cqh) }
+  .studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(46cqw, 34cqh) }
+  .studio .hanger[data-kind="dress"] { height: min(50cqw, 35cqh) }
+  .studio .hanger[data-kind="shorts"] { height: min(27cqw, 20cqh) }
+  .studio .shoe-shelf { height: min(14cqw, 9cqh) }
+  .browse { gap: 4px; width: calc(100% - 12px); justify-content: center; bottom: 4% }
+  .categories { overflow: auto; padding: 2px; scrollbar-width: none }
+  .categories button { font-size: 10px; padding: 0 1.68cqw; height: 32px }
+  .browse > button { flex: none; width: 34px; height: 34px }
+  .outfit-pieces button:first-child { width: clamp(29px, 9vw, 43px); height: 44px; padding: 3px }
+  .outfit-dock { gap: 10px 5px }
+  .piece-name { font-size: 18px; line-height: 1.05 }
+  .piece-details > div:first-child { gap: 6px }
+  .piece-price { font-size: 10px; margin: 0 }
+  .colors { gap: 10px }
+  .colors button { width: 20px; height: 20px }
+  .colors span { font-size: 10px }
+  .piece-caption { display: none }
+}
+@media (max-width: 365px) {
+  .studio-title h1 { font-size: 25px }
+  .categories button { padding: 0 4px }
+  .piece-name { font-size: 16px }
+  .outfit-pieces { gap: 2px }
+  .colors { gap: 8px }
+  .colors button { width: 17px; height: 17px }
+  .colors span { margin: 0 }
+}
+@media (max-height: 680px) and (max-width: 600px) {
+  .stage { height: 435px }
+  .model-surface { height: 55% }
+  .browse { bottom: 2% }
+}

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Box, Heart } from "lucide-react";
+import { Shirt, Heart } from "lucide-react";
 import { useWishlist } from "../../hooks/useWishlist";
 import { PriceDisplay } from "../../components/ui/Feedback";
 
@@ -43,15 +43,14 @@ export function ProductCard({ product }) {
           />
         </button>
 
-        {/* Subtle 3D Studio indicator ONLY when a real 3D garment exists */}
         {product.studio_asset_id && (
           <Link
             to={`/?tryOn=${encodeURIComponent(product.studio_asset_id)}`}
-            title="Preview in 3D Styling Studio"
+            title="Preview in Styling Studio"
             className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2 py-1 bg-obsidian/85 text-ivory text-[10px] uppercase tracking-[0.12em] hover:bg-obsidian transition-colors"
           >
-            <Box className="w-3 h-3 text-ice" />
-            <span>3D</span>
+            <Shirt className="w-3 h-3 text-ice" />
+            <span>Try on</span>
           </Link>
         )}
       </div>

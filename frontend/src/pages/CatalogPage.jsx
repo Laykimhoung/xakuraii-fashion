@@ -27,7 +27,7 @@ export function CatalogPage({ fixedGender = null }) {
   const minPrice = searchParams.get("min_price") || "";
   const maxPrice = searchParams.get("max_price") || "";
   const inStock = searchParams.get("in_stock") === "true";
-  const has3D = searchParams.get("has_3d") === "true";
+  const studioOnly = searchParams.get("has_3d") === "true";
   const ordering = searchParams.get("ordering") || "featured";
   const page = Number(searchParams.get("page") || 1);
 
@@ -67,7 +67,7 @@ export function CatalogPage({ fixedGender = null }) {
     min_price: minPrice || undefined,
     max_price: maxPrice || undefined,
     in_stock: inStock ? "true" : undefined,
-    has_3d: has3D ? "true" : undefined,
+    has_3d: studioOnly ? "true" : undefined,
     search: debouncedSearch.trim() || undefined,
     ordering,
     page,
@@ -285,10 +285,10 @@ export function CatalogPage({ fixedGender = null }) {
         <label className="flex items-center gap-2 text-xs text-obsidian cursor-pointer">
           <input
             type="checkbox"
-            checked={has3D}
+            checked={studioOnly}
             onChange={(e) => updateFilter("has_3d", e.target.checked ? "true" : "")}
           />
-          <span>3D Studio compatible</span>
+          <span>Studio compatible</span>
         </label>
       </div>
 

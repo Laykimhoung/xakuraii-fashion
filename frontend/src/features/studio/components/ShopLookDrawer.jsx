@@ -5,7 +5,7 @@ import { useCart } from "../../../hooks/useCart";
 import { useUiStore } from "../../../store/useUiStore";
 import { Button } from "../../../components/ui/Button";
 import { Drawer } from "../../../components/ui/Drawer";
-import { GARMENT_MANIFEST } from "../config/assetManifest";
+import { GARMENT_MANIFEST, studioPhoto } from "../config/assetManifest";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
@@ -37,11 +37,9 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
         product?.variants?.filter(
           (v) => v.color_name.toLowerCase() === colorName.toLowerCase()
         ) || [];
-      const fallbackVariants =
-        colorVariants.length > 0 ? colorVariants : product?.variants || [];
       const selectedSize = product ? chosenSizes[product.id] || "" : "";
-      const matchedVariant = fallbackVariants.find(
-        (v) => v.size === selectedSize
+      const matchedVariant = colorVariants.find(
+        (v) => v.size === selectedSize && v.stock_quantity > 0
       );
 
       return {
@@ -49,7 +47,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
         manifest,
         product,
         colorName,
-        variants: fallbackVariants,
+        variants: colorVariants,
         selectedSize,
         matchedVariant,
       };
@@ -107,7 +105,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
       open={open}
       onClose={onClose}
       title="Shop This Look"
-      subtitle={`${activeGender === "men" ? "Men's" : "Women's"} 3D Studio Outfit · ${equippedEntries.length} pieces`}
+      subtitle={`${activeGender === "men" ? "Men's" : "Women's"} Studio Outfit · ${equippedEntries.length} pieces`}
       footer={
         <div className="space-y-3">
           {formError && (
@@ -154,13 +152,11 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
               className="border border-obsidian/12 bg-ivory-elevated p-4 space-y-3"
             >
               <div className="flex gap-3.5">
-                {product?.primary_image && (
-                  <img
-                    src={product.primary_image}
-                    alt={product.name}
-                    className="w-16 h-20 object-cover bg-ivory-muted shrink-0"
-                  />
-                )}
+                <img
+                  src={studioPhoto(assetId, selectedColors[assetId], true)}
+                  alt=""
+                  className="w-16 h-20 p-1 object-contain bg-ivory-muted shrink-0"
+                />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div>

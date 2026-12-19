@@ -13,8 +13,7 @@ export function Footer() {
             <span>WEARSPACE</span>
           </div>
           <p className="text-sm text-titanium max-w-sm leading-relaxed">
-            A spatial fashion atelier combining real-time 3D styling architecture
-            with tactile, small-batch tailoring.
+            Explore small-batch tailoring and try new combinations in our interactive styling studio.
           </p>
         </div>
 
@@ -79,7 +78,7 @@ export function Footer() {
 
         <div className="md:col-span-3 space-y-3">
           <h3 className="font-sans text-[11px] uppercase tracking-[0.16em] text-titanium">
-            3D Styling Studio
+            Styling Studio
           </h3>
           <p className="text-xs text-titanium leading-relaxed">
             Interactive outfit previews visualize garment combinations on male

@@ -82,7 +82,7 @@ export function CartDrawer() {
             Your bag is empty
           </p>
           <p className="text-sm text-titanium-dark max-w-xs mx-auto">
-            Style an architectural look in the 3D studio or browse seasonal pieces.
+            Style an architectural look in the studio or browse seasonal pieces.
           </p>
           <Button
             variant="primary"

@@ -3,19 +3,14 @@ import {
   COLOR_SWATCHES,
   DEFAULT_OUTFITS,
   GARMENT_MANIFEST,
-} from "../config/assetManifest";
+} from "../config/assetManifest.js";
 
 const ENTRANCE_SESSION_KEY = "wearspace_studio_entrance_seen";
 
 function initialSelectedColors() {
   const map = {};
   Object.values(GARMENT_MANIFEST).forEach((item) => {
-    map[item.id] =
-      COLOR_SWATCHES[item.defaultColor] || {
-        name: item.defaultColor,
-        hex: "#18191D",
-        secondaryHex: "#26282E",
-      };
+    map[item.id] = COLOR_SWATCHES[item.defaultColor];
   });
   return map;
 }
@@ -42,13 +37,10 @@ export const useStudioStore = create((set, get) => ({
   selectedColors: initialSelectedColors(),
   activeCategory: "all",
   focusedAssetId: DEFAULT_OUTFITS.men.upper,
-  cameraCommand: { preset: "front", zoomDelta: 0, seq: 0 },
+  view: "front",
+  zoom: 1,
   reduceMotion: getInitialReducedMotion(),
   hasPlayedEntrance: getEntranceSeen(),
-  studioReady: false,
-
-  setStudioReady: (ready) => set({ studioReady: ready }),
-
   markEntrancePlayed: () => {
     try {
       sessionStorage.setItem(ENTRANCE_SESSION_KEY, "1");
@@ -125,7 +117,8 @@ export const useStudioStore = create((set, get) => ({
         ...state.outfits,
         [gender]: currentOutfit,
       },
-      focusedAssetId: assetId,
+      focusedAssetId: item.slot === "outerwear" && !currentOutfit.outerwear
+        ? currentOutfit.upper || currentOutfit.fullbody : assetId,
     });
   },
 
@@ -166,29 +159,21 @@ export const useStudioStore = create((set, get) => ({
     });
   },
 
-  triggerCameraPreset: (preset) =>
-    set((state) => ({
-      cameraCommand: {
-        preset,
-        zoomDelta: 0,
-        seq: state.cameraCommand.seq + 1,
-      },
-    })),
-
-  triggerZoom: (zoomDelta) =>
-    set((state) => ({
-      cameraCommand: {
-        preset: null,
-        zoomDelta,
-        seq: state.cameraCommand.seq + 1,
-      },
-    })),
+  setView: (view) => set({ view }),
+  resetView: () => set({ view: "front", zoom: 1 }),
+  setZoom: (zoom) => set({ zoom: Math.max(0.8, Math.min(1.7, zoom)) }),
 
   applyTryOnDeepLink: (assetId, colorName = null) => {
     const item = GARMENT_MANIFEST[assetId];
     if (!item) return;
-    get().equipGarment(assetId);
-    if (colorName && COLOR_SWATCHES[colorName]) {
+    if (item.slot === "outerwear" && get().outfits[item.gender].outerwear === assetId) {
+      get().selectGender(item.gender);
+      get().setFocusedAssetId(assetId);
+    } else {
+      get().equipGarment(assetId);
+    }
+    get().setCategory("all");
+    if (item.supportedColors.includes(colorName)) {
       get().setGarmentColor(assetId, COLOR_SWATCHES[colorName]);
     }
   },

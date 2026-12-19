@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Box, Heart, Minus, Plus, Ruler, ShoppingBag } from "lucide-react";
+import { Shirt, Heart, Minus, Plus, Ruler, ShoppingBag } from "lucide-react";
 import { fetchProductBySlug } from "../services/productsApi";
 import { useCart } from "../hooks/useCart";
 import { useWishlist } from "../hooks/useWishlist";
@@ -346,7 +346,6 @@ export function ProductDetailPage() {
               </button>
             </div>
 
-            {/* Strictly conditional View in 3D Studio CTA */}
             {product.studio_asset_id && (
               <Button
                 variant="ice"
@@ -360,8 +359,8 @@ export function ProductDetailPage() {
                   )
                 }
               >
-                <Box className="w-4 h-4" />
-                <span>View in 3D Studio</span>
+                <Shirt className="w-4 h-4" />
+                <span>View in Studio</span>
               </Button>
             )}
           </div>

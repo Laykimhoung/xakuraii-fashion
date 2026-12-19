@@ -35,7 +35,7 @@ export function CartPage() {
       ) : cart.items.length === 0 ? (
         <EmptyState
           title="Your shopping bag is empty"
-          description="Explore our architectural garments or assemble an outfit in the 3D Styling Studio."
+          description="Explore our architectural garments or assemble an outfit in the Styling Studio."
           actionLabel="Browse Catalog"
           onAction={() => navigate("/shop")}
         />

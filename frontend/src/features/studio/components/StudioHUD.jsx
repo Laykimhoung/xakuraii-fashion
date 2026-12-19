@@ -1,467 +1,237 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import {
-  ChevronLeft,
-  ChevronRight,
-  EyeOff,
-  RotateCcw,
-  Sparkles,
-  X,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
-import {
-  COLOR_SWATCHES,
-  GARMENT_MANIFEST,
-  STUDIO_CATEGORIES,
-  getGarmentsForGender,
-} from "../config/assetManifest";
+import { ArrowLeft, ArrowRight, Check, Hand, MoveHorizontal, Minus, Plus, RotateCcw, Scan, ShoppingBag, Waves, X } from "lucide-react";
+import gsap from "gsap";
+import { motion } from "motion/react";
+import { COLOR_SWATCHES, GARMENT_MANIFEST, STUDIO_CATEGORIES, getGarmentsForGender, studioPhoto } from "../config/assetManifest";
 import { useStudioStore } from "../store/useStudioStore";
-import { Button } from "../../../components/ui/Button";
+import { Mannequin } from "../scenes/Mannequin";
+import { useWardrobe } from "../scenes/useWardrobe";
 
-const SLOT_LABELS = {
-  outerwear: "Outerwear",
-  upper: "Top",
-  fullbody: "Dress",
-  lower: "Bottom",
-  footwear: "Footwear",
-};
+function watchSize(onChange) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+function railCapacity() {
+  if (window.innerWidth <= 600) return 1;
+  return window.innerWidth <= 850 ? 2 : 4;
+}
+
+function Camera() {
+  const { view, setView, zoom, setZoom, resetView, reduceMotion, toggleReduceMotion } = useStudioStore();
+  return (
+    <div className="camera" role="group" aria-label="Camera controls">
+      <div className="switch">
+        {["front", "side", "back"].map(angle => (
+          <button key={angle} aria-pressed={(view === "left" ? "side" : view) === angle}
+            onClick={() => setView(angle)}>{angle}</button>
+        ))}
+      </div>
+      <div className="camera-tools">
+        <button title="Zoom out" aria-label="Zoom out" onClick={() => setZoom(zoom - 0.15)}><Minus /></button>
+        <button title="Zoom in" aria-label="Zoom in" onClick={() => setZoom(zoom + 0.15)}><Plus /></button>
+        <button title="Reset camera view" aria-label="Reset camera view" onClick={resetView}><Scan /></button>
+        <button title={reduceMotion ? "Enable studio motion" : "Reduce studio motion"}
+          aria-label={reduceMotion ? "Enable studio motion" : "Reduce studio motion"}
+          aria-pressed={reduceMotion} onClick={toggleReduceMotion}><Waves /></button>
+      </div>
+    </div>
+  );
+}
+
+function Rail({ side, items, select, catalog }) {
+  const { activeGender, outfits, selectedColors, reduceMotion } = useStudioStore();
+  const clothes = items.filter(item => item.slot !== "footwear");
+  const shorts = clothes.findIndex(g => g.category === "shorts");
+  const shelf = shorts < 0 ? clothes.findIndex(g => ["upper", "outerwear"].includes(g.slot)) : shorts;
+  const shoePosition = shelf >= 0 ? (shelf + 0.5) / clothes.length : 0.5;
+  return (
+    <div className={`wardrobe ${side}`}>
+      {clothes.length > 0 && <div className="clothes-rod" />}
+      {items.map(item => {
+        const product = catalog[item.id];
+        const shoe = item.slot === "footwear";
+        const worn = outfits[activeGender][item.slot] === item.id;
+        const label = product?.name || item.label;
+        return (
+          <motion.button key={item.id} data-piece={item.id}
+            initial={false} layout={reduceMotion ? false : "position"}
+            transition={{ duration: 0.32, ease: "easeOut" }} data-kind={item.category}
+            aria-label={label} aria-pressed={worn} onClick={() => select(item.id)}
+            className={shoe ? (shelf < 0 ? "shoe-shelf low" : "shoe-shelf") : "hanger"}
+            style={{ left: (shoe ? shoePosition : (clothes.indexOf(item) + 0.5) / clothes.length) * 100 + "%" }}>
+            <motion.img src={studioPhoto(item.id, selectedColors[item.id], true)} alt="" draggable="false"
+              whileHover={reduceMotion ? {} : { rotate: shoe ? 0 : [0, -3, 1.5, 0], scale: 1.07 }}
+              transition={{ duration: 0.5, ease: "easeOut" }} />
+            <span className="piece-caption">{worn && <Check size={13} />}{label}
+              {product && <span>${Number(product.price)}</span>}
+            </span>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
+
+function OutfitDock({ catalog, onOpen, cancel }) {
+  const { activeGender, outfits, selectedColors, focusedAssetId, setFocusedAssetId, removeOuterwear,
+    resetOutfit, setGarmentColor } = useStudioStore();
+  const outfit = outfits[activeGender];
+  const ids = [outfit.outerwear, outfit.fullbody, outfit.upper, outfit.lower, outfit.footwear].filter(Boolean);
+  const focused = GARMENT_MANIFEST[focusedAssetId];
+  const product = catalog[focused.id];
+  const color = selectedColors[focused.id];
+  const swatches = focused.supportedColors.filter(name =>
+    !product?.available_colors?.length || product.available_colors.some(c => c.name === name));
+  const total = ids.reduce((sum, id) => sum + Number(catalog[id]?.price || 0), 0);
+  return (
+    <div className="outfit-dock">
+      <div className="piece-details">
+        <div aria-live="polite">
+          <div className="piece-name">
+            {product ? <Link to={product.detail_url}>{product.name}</Link> : focused.label}
+          </div>
+          {product && <span className="piece-price">${product.price}{!product.in_stock && " · Unavailable"}</span>}
+        </div>
+        <div className="colors">
+          {swatches.map(name => (
+            <button key={name} title={name} aria-label={"Select color " + name}
+              aria-pressed={color.name === name} style={{ backgroundColor: COLOR_SWATCHES[name].hex }}
+              onClick={() => setGarmentColor(focused.id, COLOR_SWATCHES[name])} />
+          ))}
+          <span>{color.name}</span>
+        </div>
+      </div>
+      <div className="outfit-pieces" aria-label="Current outfit" role="group">
+        {ids.map(id => (
+          <div key={id}>
+            <button title={GARMENT_MANIFEST[id].label} aria-pressed={id === focused.id}
+              onClick={() => setFocusedAssetId(id)}>
+              <img src={studioPhoto(id, selectedColors[id], true)} alt={GARMENT_MANIFEST[id].label} />
+            </button>
+            {id === outfit.outerwear && (
+              <button className="remove" title="Remove outerwear" aria-label="Remove outerwear"
+                onClick={() => { cancel(); removeOuterwear(); }}><X size={13} /></button>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="look-actions">
+        <button className="reset-look" title="Reset outfit" aria-label="Reset outfit"
+          onClick={() => { cancel(); resetOutfit(); }}><RotateCcw size={16} /><span>Reset outfit</span></button>
+        <button className="shop-look" onClick={() => { cancel(); onOpen(); }}>
+          <ShoppingBag size={17} /> Shop this look {total > 0 && <span>${total.toFixed(0)}</span>}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function StudioHUD({ studioCatalogMap, onOpenShopLook }) {
-  const activeGender = useStudioStore((s) => s.activeGender);
-  const outfit = useStudioStore((s) => s.outfits[activeGender]);
-  const activeCategory = useStudioStore((s) => s.activeCategory);
-  const focusedAssetId = useStudioStore((s) => s.focusedAssetId);
-  const selectedColors = useStudioStore((s) => s.selectedColors);
-  const reduceMotion = useStudioStore((s) => s.reduceMotion);
+  const { activeGender, activeCategory, selectGender, setCategory, focusedAssetId, zoom,
+    reduceMotion, markEntrancePlayed } = useStudioStore();
+  const capacity = useSyncExternalStore(watchSize, railCapacity);
+  const { stage, model, select, offset, setOffset, cancel } = useWardrobe(capacity);
+  const queued = useRef(null);
+  const garments = getGarmentsForGender(activeGender, activeCategory);
+  const clothes = garments.filter(g => g.slot !== "footwear");
+  const shoes = garments.filter(g => g.slot === "footwear");
+  const order = clothes.map((_, i) => clothes[gsap.utils.wrap(0, clothes.length, i + offset)]);
+  const split = Math.ceil(order.length / 2);
+  const left = order.slice(0, Math.min(split, capacity));
+  const right = order.slice(split, split + capacity);
+  const showShoesOnRight = !right.length || right.some(g => g.category === "shorts") ||
+    !left.some(g => g.category === "shorts" || ["upper", "outerwear"].includes(g.slot));
+  if (showShoesOnRight) right.push(...shoes);
+  else left.push(...shoes);
+  const entrance = useRef(!useStudioStore.getState().hasPlayedEntrance);
 
-  const selectGender = useStudioStore((s) => s.selectGender);
-  const setCategory = useStudioStore((s) => s.setCategory);
-  const equipGarment = useStudioStore((s) => s.equipGarment);
-  const removeOuterwear = useStudioStore((s) => s.removeOuterwear);
-  const setFocusedAssetId = useStudioStore((s) => s.setFocusedAssetId);
-  const setGarmentColor = useStudioStore((s) => s.setGarmentColor);
-  const resetOutfit = useStudioStore((s) => s.resetOutfit);
-  const triggerCameraPreset = useStudioStore((s) => s.triggerCameraPreset);
-  const triggerZoom = useStudioStore((s) => s.triggerZoom);
-  const toggleReduceMotion = useStudioStore((s) => s.toggleReduceMotion);
-
-  const visibleGarments = useMemo(
-    () => getGarmentsForGender(activeGender, activeCategory),
-    [activeGender, activeCategory]
-  );
-
-  const equippedIds = useMemo(
-    () =>
-      [
-        outfit.outerwear,
-        outfit.fullbody,
-        outfit.upper,
-        outfit.lower,
-        outfit.footwear,
-      ].filter(Boolean),
-    [outfit]
-  );
-
-  const focusedAsset =
-    GARMENT_MANIFEST[focusedAssetId] ||
-    GARMENT_MANIFEST[equippedIds[0]] ||
-    visibleGarments[0];
-
-  const focusedProduct = focusedAsset
-    ? studioCatalogMap?.[focusedAsset.id]
-    : null;
-
-  const focusedColor = focusedAsset
-    ? selectedColors[focusedAsset.id] || COLOR_SWATCHES[focusedAsset.defaultColor]
-    : null;
-
-  const cycleGarment = (dir) => {
-    if (!visibleGarments.length) return;
-    const currentIdx = visibleGarments.findIndex(
-      (g) => g.id === focusedAsset?.id
-    );
-    const nextIdx =
-      currentIdx === -1
-        ? 0
-        : (currentIdx + dir + visibleGarments.length) % visibleGarments.length;
-    equipGarment(visibleGarments[nextIdx].id);
-  };
-
-  const handleRailKeyDown = (e) => {
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      cycleGarment(-1);
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      cycleGarment(1);
+  function cycle(dir) {
+    const i = garments.findIndex(item => item.id === focusedAssetId);
+    const next = garments[i < 0 ? 0 : gsap.utils.wrap(0, garments.length, i + dir)];
+    if (!left.includes(next) && !right.includes(next)) {
+      queued.current = next.id;
+      setOffset(clothes.indexOf(next));
+    } else {
+      select(next.id);
     }
-  };
+  }
 
-  const availableColorNames = useMemo(() => {
-    if (focusedProduct?.available_colors?.length) {
-      return focusedProduct.available_colors.map((c) => c.name);
+  useLayoutEffect(() => {
+    if (queued.current) {
+      select(queued.current);
+      queued.current = null;
     }
-    return focusedAsset?.supportedColors || [];
-  }, [focusedProduct, focusedAsset]);
+  }, [offset, select]);
 
-  const outfitTotal = useMemo(() => {
-    return equippedIds.reduce((sum, id) => {
-      const prod = studioCatalogMap?.[id];
-      return sum + (prod ? Number(prod.price) : 0);
-    }, 0);
-  }, [equippedIds, studioCatalogMap]);
+  useLayoutEffect(() => {
+    const root = stage.current;
+    if (reduceMotion) return;
+    const ctx = gsap.context(() => {
+      if (entrance.current) {
+        gsap.from(".room", { scale: 1.06, duration: 1.2, ease: "power3.out",
+          onComplete: () => { entrance.current = false; markEntrancePlayed(); } });
+      }
+      const wall = gsap.quickTo(".architecture", "x", { duration: 0.85 });
+      const racks = gsap.quickTo(".rails", "x", { duration: 0.55 });
+      function follow(e) {
+        const shift = e.type === "pointerleave" || e.pointerType !== "mouse" ? 0 : e.clientX / window.innerWidth - 0.5;
+        wall(shift * -8);
+        racks(shift * -18);
+      }
+      root.addEventListener("pointermove", follow);
+      root.addEventListener("pointerleave", follow);
+      return () => {
+        root.removeEventListener("pointermove", follow);
+        root.removeEventListener("pointerleave", follow);
+      };
+    }, root);
+    return () => ctx.revert();
+  }, [stage, reduceMotion, markEntrancePlayed]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-3 sm:p-5 lg:p-6">
-      {/* Top Perimeter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="pointer-events-auto flex items-center gap-3 bg-ivory/88 backdrop-blur-md border border-obsidian/12 px-3 py-1.5 shadow-sm">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-titanium-dark hidden sm:inline">
-            3D Styling Studio
-          </span>
-          <div
-            className="inline-flex bg-ivory-muted p-0.5"
-            role="group"
-            aria-label="Mannequin model switch"
-          >
-            {[
-              { id: "men", label: "Men" },
-              { id: "women", label: "Women" },
-            ].map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => selectGender(g.id)}
-                className={`px-3.5 py-1 text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                  activeGender === g.id
-                    ? "bg-obsidian text-ivory"
-                    : "text-titanium-dark hover:text-obsidian"
-                }`}
-              >
-                {g.label}
-              </button>
+    <section className="studio" aria-label="Interactive styling studio"
+      onKeyDown={e => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          cycle(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}>
+      <div className="stage" ref={stage}>
+        <div className="room">
+          <motion.div className="interior" initial={false} animate={{ scale: Math.max(1, zoom) }}
+            transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}>
+            <img className="architecture" src="/studio/showroom.webp" alt="" draggable="false" fetchPriority="high" />
+          </motion.div>
+          <div className="rails">
+            <Rail side="west" items={left} select={select} catalog={studioCatalogMap} />
+            <Rail side="east" items={right} select={select} catalog={studioCatalogMap} />
+          </div>
+          <Mannequin modelRef={model} />
+        </div>
+        <div className="studio-title">
+          <h1>Styling Studio</h1>
+          <div className="switch" role="group" aria-label="Mannequin model switch">
+            {["men", "women"].map(g => (
+              <button key={g} aria-pressed={g === activeGender} onClick={() => selectGender(g)}>{g}</button>
             ))}
           </div>
         </div>
-
-        {/* Discreet Camera & Motion Controls */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1 bg-ivory/88 backdrop-blur-md border border-obsidian/12 p-1 shadow-sm">
-          {[
-            { id: "front", label: "Front" },
-            { id: "side", label: "Side" },
-            { id: "back", label: "Back" },
-          ].map((view) => (
-            <button
-              key={view.id}
-              type="button"
-              onClick={() => triggerCameraPreset(view.id)}
-              className="px-2.5 py-1 text-[11px] uppercase tracking-widest text-obsidian hover:bg-ivory-muted transition-colors cursor-pointer"
-            >
-              {view.label}
-            </button>
-          ))}
-          <span className="w-px h-4 bg-obsidian/15 mx-0.5" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={() => triggerZoom(-0.55)}
-            aria-label="Zoom in"
-            title="Zoom in"
-            className="p-1.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
-          >
-            <ZoomIn className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerZoom(0.55)}
-            aria-label="Zoom out"
-            title="Zoom out"
-            className="p-1.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
-          >
-            <ZoomOut className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerCameraPreset("reset")}
-            aria-label="Reset camera view"
-            title="Reset camera"
-            className="p-1.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleReduceMotion}
-            aria-label={reduceMotion ? "Enable studio motion" : "Reduce studio motion"}
-            aria-pressed={reduceMotion}
-            title={reduceMotion ? "Motion reduced" : "Reduce motion"}
-            className={`p-1.5 transition-colors cursor-pointer ${
-              reduceMotion
-                ? "bg-ice text-obsidian"
-                : "text-titanium-dark hover:text-obsidian hover:bg-ivory-muted"
-            }`}
-          >
-            <EyeOff className="w-3.5 h-3.5" />
-          </button>
+        <Camera />
+        <div className="studio-hint"><Hand /> Drag a piece to try it on</div>
+        <div className="studio-hint turn"><MoveHorizontal /> Drag to turn the mannequin</div>
+        <div className="browse">
+          <button aria-label="Previous garment" onClick={() => cycle(-1)}><ArrowLeft /></button>
+          <div className="categories" role="group" aria-label="Garment categories">
+            {STUDIO_CATEGORIES.filter(c => c.genders.includes(activeGender)).map(c => (
+              <button key={c.key} aria-pressed={c.key === activeCategory} onClick={() => setCategory(c.key)}>{c.label}</button>
+            ))}
+          </div>
+          <button aria-label="Next garment" onClick={() => cycle(1)}><ArrowRight /></button>
         </div>
       </div>
-
-      {/* Middle Side Wardrobe Selector (Desktop Left Rail, Mobile Compact) */}
-      <div className="my-auto flex items-center justify-between pointer-events-none">
-        <div
-          onKeyDown={handleRailKeyDown}
-          tabIndex={0}
-          aria-label="Garment category and piece selector"
-          className="pointer-events-auto w-56 hidden md:flex flex-col gap-2 bg-ivory/88 backdrop-blur-md border border-obsidian/12 p-3 shadow-sm max-h-97.5"
-        >
-          <div className="flex flex-wrap gap-1 border-b border-obsidian/10 pb-2">
-            {STUDIO_CATEGORIES.filter((c) => c.genders.includes(activeGender)).map(
-              (cat) => (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => setCategory(cat.key)}
-                  className={`px-2 py-1 text-[10px] uppercase tracking-widest transition-colors cursor-pointer ${
-                    activeCategory === cat.key
-                      ? "bg-obsidian text-ivory"
-                      : "text-titanium-dark hover:text-obsidian hover:bg-ivory-muted"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              )
-            )}
-          </div>
-
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-titanium-dark">
-            <span>Garments ({visibleGarments.length})</span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => cycleGarment(-1)}
-                aria-label="Previous garment"
-                className="p-1 hover:bg-ivory-muted text-obsidian cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => cycleGarment(1)}
-                aria-label="Next garment"
-                className="p-1 hover:bg-ivory-muted text-obsidian cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="overflow-y-auto space-y-1 pr-0.5">
-            {visibleGarments.map((item) => {
-              const isEquipped = equippedIds.includes(item.id);
-              const prod = studioCatalogMap?.[item.id];
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => equipGarment(item.id)}
-                  className={`w-full text-left px-2.5 py-2 border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                    isEquipped
-                      ? "bg-obsidian text-ivory border-obsidian"
-                      : "bg-ivory-elevated/80 text-obsidian border-obsidian/10 hover:border-obsidian/35"
-                  }`}
-                >
-                  <span className="text-xs font-medium truncate">
-                    {item.label}
-                  </span>
-                  {prod && (
-                    <span
-                      className={`text-[11px] shrink-0 ${
-                        isEquipped ? "text-champagne" : "text-titanium-dark"
-                      }`}
-                    >
-                      ${Number(prod.price).toFixed(0)}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Floating Outfit & Active Garment Dock */}
-      <div className="space-y-2">
-        {/* Mobile category & prev/next quick strip */}
-        <div className="pointer-events-auto flex md:hidden items-center justify-between gap-2 bg-ivory/92 backdrop-blur-md border border-obsidian/12 px-2.5 py-1.5">
-          <button
-            type="button"
-            onClick={() => cycleGarment(-1)}
-            aria-label="Previous garment"
-            className="p-1.5 bg-ivory-muted text-obsidian"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <div className="flex gap-1 overflow-x-auto no-scrollbar">
-            {STUDIO_CATEGORIES.filter((c) => c.genders.includes(activeGender)).map(
-              (cat) => (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => setCategory(cat.key)}
-                  className={`px-2 py-1 text-[10px] uppercase tracking-widest shrink-0 ${
-                    activeCategory === cat.key
-                      ? "bg-obsidian text-ivory"
-                      : "text-titanium-dark"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              )
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => cycleGarment(1)}
-            aria-label="Next garment"
-            className="p-1.5 bg-ivory-muted text-obsidian"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="pointer-events-auto bg-ivory/92 backdrop-blur-md border border-obsidian/14 px-4 py-3 shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          {/* Active Garment Details + Color Variants */}
-          <div className="flex flex-wrap items-center gap-4 min-w-0">
-            {focusedAsset && (
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-                    {SLOT_LABELS[focusedAsset.slot] || focusedAsset.category}
-                  </span>
-                  {focusedProduct && !focusedProduct.in_stock && (
-                    <span className="text-[10px] uppercase tracking-widest px-1.5 py-0.5 bg-red-100 text-red-800">
-                      Unavailable
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-baseline gap-2.5">
-                  {focusedProduct ? (
-                    <Link
-                      to={focusedProduct.detail_url}
-                      className="font-editorial text-xl text-obsidian hover:underline truncate"
-                    >
-                      {focusedProduct.name}
-                    </Link>
-                  ) : (
-                    <span className="font-editorial text-xl text-obsidian truncate">
-                      {focusedAsset.label}
-                    </span>
-                  )}
-                  {focusedProduct && (
-                    <span className="text-sm font-medium text-obsidian">
-                      ${focusedProduct.price}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Color Swatches */}
-            {focusedAsset && availableColorNames.length > 0 && (
-              <div className="flex items-center gap-2 pl-0 sm:pl-3 sm:border-l border-obsidian/12">
-                <span className="text-[10px] uppercase tracking-[0.12em] text-titanium-dark">
-                  {focusedColor?.name}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {availableColorNames.map((colorName) => {
-                    const swatch = COLOR_SWATCHES[colorName] || {
-                      name: colorName,
-                      hex: "#18191D",
-                      secondaryHex: "#26282E",
-                    };
-                    const isSelected = focusedColor?.name === colorName;
-                    return (
-                      <button
-                        key={colorName}
-                        type="button"
-                        aria-label={`Select color ${colorName}`}
-                        title={colorName}
-                        onClick={() => setGarmentColor(focusedAsset.id, swatch)}
-                        className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
-                          isSelected
-                            ? "border-obsidian ring-2 ring-champagne scale-110"
-                            : "border-obsidian/25 hover:scale-105"
-                        }`}
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Current Outfit Slot Pills + Actions */}
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
-            <div className="hidden sm:flex items-center gap-1.5">
-              {equippedIds.map((id) => {
-                const g = GARMENT_MANIFEST[id];
-                if (!g) return null;
-                const isFocused = focusedAsset?.id === id;
-                return (
-                  <div
-                    key={id}
-                    className={`inline-flex items-center border text-[11px] ${
-                      isFocused
-                        ? "border-obsidian bg-champagne/40 text-obsidian"
-                        : "border-obsidian/15 bg-ivory-elevated text-titanium-dark"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setFocusedAssetId(id)}
-                      className="px-2 py-1 hover:text-obsidian cursor-pointer"
-                    >
-                      {SLOT_LABELS[g.slot]}
-                    </button>
-                    {g.slot === "outerwear" && (
-                      <button
-                        type="button"
-                        onClick={removeOuterwear}
-                        aria-label="Remove outerwear"
-                        className="pr-1.5 text-titanium-dark hover:text-obsidian cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={resetOutfit}
-              className="px-3 py-2 text-[11px] uppercase tracking-[0.12em] text-titanium-dark hover:text-obsidian border border-obsidian/15 hover:border-obsidian transition-colors cursor-pointer"
-            >
-              Reset Outfit
-            </button>
-
-            <Button
-              variant="primary"
-              size="md"
-              onClick={onOpenShopLook}
-              className="shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-ice" />
-              <span>
-                Shop This Look
-                {outfitTotal > 0 ? ` · $${outfitTotal.toFixed(0)}` : ""}
-              </span>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
+      <OutfitDock catalog={studioCatalogMap} onOpen={onOpenShopLook} cancel={cancel} />
+    </section>
   );
 }

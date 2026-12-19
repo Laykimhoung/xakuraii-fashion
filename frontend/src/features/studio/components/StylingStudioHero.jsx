@@ -1,16 +1,12 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { fetchStudioCatalog } from "../../../services/studioApi";
 import { useUiStore } from "../../../store/useUiStore";
 import { useStudioStore } from "../store/useStudioStore";
-import { StudioFallback } from "../scenes/StudioFallback";
+import "../studio.css";
 import { ShopLookDrawer } from "./ShopLookDrawer";
 import { StudioHUD } from "./StudioHUD";
-
-const LazyStudioCanvas = lazy(() =>
-  import("../scenes/StudioCanvas").then((mod) => ({ default: mod.StudioCanvas }))
-);
 
 export function StylingStudioHero() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,14 +35,7 @@ export function StylingStudioHero() {
   const studioCatalogMap = data?.by_asset_id || {};
 
   return (
-    <section
-      aria-label="Interactive 3D Styling Studio"
-      className="relative w-full h-[84vh] min-h-145 max-h-215 bg-ivory border-b border-obsidian/12 overflow-hidden"
-    >
-      <Suspense fallback={<StudioFallback reason="Loading 3D studio scene..." />}>
-        <LazyStudioCanvas />
-      </Suspense>
-
+    <>
       <StudioHUD
         studioCatalogMap={studioCatalogMap}
         onOpenShopLook={() => setShopLookOpen(true)}
@@ -57,6 +46,6 @@ export function StylingStudioHero() {
         onClose={() => setShopLookOpen(false)}
         studioCatalogMap={studioCatalogMap}
       />
-    </section>
+    </>
   );
 }

@@ -44,7 +44,7 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 2. Interactive 3D Styling Studio Hero */}
+      {/* 2. Interactive Styling Studio Hero */}
       <StylingStudioHero />
 
       {/* 3. New Arrivals */}
@@ -317,7 +317,7 @@ export function HomePage() {
                       onClick={() => handlePreviewLookInStudio(look)}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Load in 3D</span>
+                      <span>Load in studio</span>
                     </Button>
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export function HomePage() {
             </h2>
             <p className="text-base text-titanium-dark leading-relaxed max-w-xl">
               WEARSPACE bridges real-time digital architecture with refined
-              wardrobe construction. Every featured silhouette in our 3D
+              wardrobe construction. Every featured silhouette in our
               showroom maps directly to physical garments milled from organic
               Japanese cotton, virgin wool, and mulberry silk.
             </p>

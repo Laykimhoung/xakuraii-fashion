@@ -33,7 +33,7 @@ export function ContactPage() {
           Atelier Inquiries
         </h1>
         <p className="text-sm text-titanium-dark mt-2">
-          Questions regarding garment sizing, availability, or private 3D
+          Questions regarding garment sizing, availability, or private
           styling appointments are handled directly by our client team.
         </p>
       </div>
