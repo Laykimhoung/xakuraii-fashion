@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight,
   Minus,
   Plus,
   ShieldCheck,
@@ -34,37 +33,29 @@ export function CartPage() {
   const suggestions = suggestionsQuery.data?.results || [];
 
   return (
-    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-10">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-obsidian/12 pb-6">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2.5">
-            <span className="w-5 h-px bg-champagne" aria-hidden="true" />
-            <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-              XakuFashion Bag
-            </p>
-          </div>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05]">
-            Shopping Bag
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+      {/* Clean Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-obsidian/12 pb-5">
+        <div className="flex items-baseline gap-4">
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-none">
+            Shopping bag
           </h1>
-        </div>
-
-        <div className="flex items-center gap-5">
           {cart.items.length > 0 && (
-            <>
-              <span className="text-xs text-titanium-dark tabular-nums">
-                {cart.item_count} {cart.item_count === 1 ? "piece" : "pieces"}
-              </span>
-              <button
-                type="button"
-                onClick={() => clearBag()}
-                className="text-xs uppercase tracking-[0.12em] text-titanium-dark hover:text-obsidian underline underline-offset-4 cursor-pointer transition-colors"
-              >
-                Clear bag
-              </button>
-            </>
+            <span className="text-xs text-titanium-dark tabular-nums">
+              {cart.item_count} {cart.item_count === 1 ? "item" : "items"}
+            </span>
           )}
         </div>
+
+        {cart.items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => clearBag()}
+            className="text-xs text-titanium-dark hover:text-obsidian border-b border-obsidian/20 hover:border-obsidian pb-0.5 transition-colors w-fit cursor-pointer"
+          >
+            Clear bag
+          </button>
+        )}
       </div>
 
       {isLoading ? (
@@ -76,37 +67,45 @@ export function CartPage() {
           <Skeleton className="lg:col-span-4 h-80 w-full" />
         </div>
       ) : cart.items.length === 0 ? (
-        <div className="space-y-16">
-          <div className="bg-ivory-elevated border border-obsidian/10 p-10 sm:p-16 text-center space-y-5">
+        <div className="space-y-14">
+          <div className="bg-ivory-elevated border border-obsidian/10 px-6 py-14 sm:py-16 text-center space-y-5">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-obsidian text-champagne mx-auto">
               <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
             </div>
             <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian">
-              Your bag is currently empty
+              Your bag is empty
             </h2>
             <p className="text-sm text-titanium-dark max-w-md mx-auto leading-relaxed">
-              Add garments from the catalog or build a complete outfit inside our
-              interactive styling studio.
+              Add styles from the shop or build an outfit in the interactive
+              try-on studio.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
-              <Button variant="primary" size="lg" onClick={() => navigate("/shop")}>
-                Explore Catalog
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => navigate("/shop")}
+              >
+                Shop now
               </Button>
-              <Button variant="secondary" size="lg" onClick={() => navigate("/")}>
-                Open Studio
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => navigate("/")}
+              >
+                Open studio
               </Button>
             </div>
           </div>
 
           {suggestions.length > 0 && (
             <section className="space-y-6">
-              <div className="flex items-end justify-between border-b border-obsidian/10 pb-4">
-                <h3 className="font-editorial text-2xl sm:text-3xl text-obsidian">
+              <div className="flex items-end justify-between border-b border-obsidian/10 pb-3.5">
+                <h3 className="font-editorial text-2xl sm:text-3xl font-normal text-obsidian">
                   Popular right now
                 </h3>
                 <Link
                   to="/shop"
-                  className="text-xs uppercase tracking-[0.14em] text-obsidian hover:underline underline-offset-4 decoration-champagne"
+                  className="text-xs text-obsidian border-b border-obsidian/30 hover:border-champagne pb-0.5 transition-colors"
                 >
                   Shop all
                 </Link>
@@ -121,24 +120,24 @@ export function CartPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left: Shipping Progress + Modern Item Cards */}
-          <div className="lg:col-span-8 space-y-5">
-            {/* Free Shipping Meter */}
-            <div className="bg-ivory-elevated border border-obsidian/10 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+          {/* Left: Unified Clean Item List */}
+          <div className="lg:col-span-8 bg-ivory-elevated border border-obsidian/10">
+            {/* Free shipping meter */}
+            <div className="px-5 sm:px-6 py-4 border-b border-obsidian/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
                 <Truck
-                  className={`w-4.5 h-4.5 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 ${
                     remaining === 0 ? "text-champagne-deep" : "text-obsidian"
                   }`}
                   strokeWidth={1.6}
                 />
-                <p className="text-xs sm:text-sm text-obsidian tabular-nums">
+                <p className="text-xs text-obsidian tabular-nums">
                   {remaining === 0
-                    ? "Complimentary standard courier unlocked."
-                    : `Add $${remaining.toFixed(2)} more to unlock free standard shipping.`}
+                    ? "Free standard shipping unlocked."
+                    : `Add $${remaining.toFixed(2)} more for free standard shipping.`}
                 </p>
               </div>
-              <div className="w-full sm:w-44 h-1.5 bg-ivory-muted overflow-hidden shrink-0">
+              <div className="w-full sm:w-44 h-1 bg-ivory-muted overflow-hidden shrink-0">
                 <div
                   className={`h-full transition-[width] duration-300 ease-out ${
                     remaining === 0 ? "bg-champagne-deep" : "bg-obsidian"
@@ -148,12 +147,11 @@ export function CartPage() {
               </div>
             </div>
 
-            {/* Item Cards */}
-            <ul className="space-y-4">
+            <ul className="divide-y divide-obsidian/10">
               {cart.items.map((item) => (
                 <li
                   key={item.id}
-                  className="bg-ivory-elevated border border-obsidian/10 p-4 sm:p-5 flex gap-4 sm:gap-6 transition-colors hover:border-obsidian/25"
+                  className="p-5 sm:p-6 flex gap-4 sm:gap-6"
                 >
                   <Link
                     to={`/product/${item.product_slug}`}
@@ -171,13 +169,14 @@ export function CartPage() {
                       <div className="min-w-0 space-y-1.5">
                         <Link
                           to={`/product/${item.product_slug}`}
-                          className="font-editorial text-2xl sm:text-[1.7rem] text-obsidian hover:underline underline-offset-4 decoration-champagne leading-tight block truncate"
+                          className="font-editorial text-2xl text-obsidian hover:underline underline-offset-4 decoration-champagne leading-tight block truncate"
                         >
                           {item.product_name}
                         </Link>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.1em] text-titanium-dark">
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-titanium-dark">
                           {item.color_name && (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-ivory border border-obsidian/10 text-obsidian">
+                            <span className="inline-flex items-center gap-1.5 text-obsidian">
                               {item.color_hex && (
                                 <span
                                   className="w-2.5 h-2.5 rounded-full border border-obsidian/20"
@@ -188,7 +187,7 @@ export function CartPage() {
                             </span>
                           )}
                           {item.size && (
-                            <span className="px-2 py-0.5 bg-ivory border border-obsidian/10 text-obsidian">
+                            <span className="text-obsidian">
                               Size {item.size}
                             </span>
                           )}
@@ -196,13 +195,18 @@ export function CartPage() {
                             ${item.unit_price} each
                           </span>
                         </div>
+
                         {item.studio_asset_id && (
                           <Link
-                            to={`/?tryOn=${encodeURIComponent(item.studio_asset_id)}`}
+                            to={`/?tryOn=${encodeURIComponent(item.studio_asset_id)}${
+                              item.color_name
+                                ? `&color=${encodeURIComponent(item.color_name)}`
+                                : ""
+                            }`}
                             className="inline-flex items-center gap-1.5 text-[11px] text-titanium-dark hover:text-obsidian pt-0.5 transition-colors"
                           >
                             <Shirt className="w-3.5 h-3.5 text-champagne-deep" />
-                            <span>Preview in Studio</span>
+                            <span>Try on in studio</span>
                           </Link>
                         )}
                       </div>
@@ -211,7 +215,7 @@ export function CartPage() {
                         type="button"
                         onClick={() => removeItem(item.id)}
                         aria-label={`Remove ${item.product_name}`}
-                        className="p-2 text-titanium-dark hover:text-obsidian hover:bg-ivory-muted/70 transition-colors cursor-pointer"
+                        className="p-2 -mr-2 text-titanium-dark hover:text-obsidian hover:bg-ivory-muted/70 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.6} />
                       </button>
@@ -220,12 +224,12 @@ export function CartPage() {
                     {!item.is_available && (
                       <p className="text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-1.5">
                         {item.max_available === 0
-                          ? "Out of stock — please remove this item."
-                          : `Only ${item.max_available} remaining in stock.`}
+                          ? "Out of stock — remove this item to check out."
+                          : `Only ${item.max_available} left in stock.`}
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between pt-2 border-t border-obsidian/8">
+                    <div className="flex items-center justify-between pt-2">
                       <div className="inline-flex items-center border border-obsidian/18 bg-ivory">
                         <button
                           type="button"
@@ -269,14 +273,14 @@ export function CartPage() {
             </ul>
           </div>
 
-          {/* Right: High-Contrast Obsidian Order Summary */}
+          {/* Right: Calm High-Contrast Summary */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24">
             <div className="bg-obsidian text-ivory p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between border-b border-titanium/20 pb-4">
+              <div className="flex items-baseline justify-between border-b border-titanium/20 pb-4">
                 <h2 className="font-editorial text-2xl sm:text-3xl font-normal">
-                  Order Summary
+                  Order summary
                 </h2>
-                <span className="text-[11px] uppercase tracking-[0.14em] text-champagne tabular-nums">
+                <span className="text-xs text-champagne tabular-nums">
                   {cart.item_count} {cart.item_count === 1 ? "item" : "items"}
                 </span>
               </div>
@@ -287,18 +291,18 @@ export function CartPage() {
                   <span className="text-ivory">${cart.subtotal}</span>
                 </div>
                 <div className="flex justify-between text-titanium">
-                  <span>Standard Courier</span>
+                  <span>Standard shipping</span>
                   <span className="text-ivory">
                     {Number(cart.estimated_shipping) === 0
-                      ? "Complimentary"
+                      ? "Free"
                       : `$${cart.estimated_shipping}`}
                   </span>
                 </div>
               </div>
 
               <div className="flex justify-between items-baseline pt-4 border-t border-titanium/20 tabular-nums">
-                <span className="text-xs uppercase tracking-[0.14em] text-champagne">
-                  Estimated Total
+                <span className="text-xs uppercase tracking-[0.12em] text-champagne">
+                  Estimated total
                 </span>
                 <span className="font-editorial text-3xl text-ivory">
                   ${cart.total}
@@ -313,26 +317,25 @@ export function CartPage() {
                   disabled={cart.has_unavailable_items}
                   onClick={() => navigate("/checkout")}
                 >
-                  <span>Proceed to Checkout</span>
-                  <ArrowRight className="w-4 h-4" />
+                  Checkout
                 </Button>
 
                 <Link
                   to="/shop"
-                  className="block text-center text-[11px] uppercase tracking-[0.14em] text-titanium hover:text-ivory transition-colors py-1"
+                  className="block text-center text-xs text-titanium hover:text-ivory transition-colors py-1"
                 >
-                  Continue Shopping
+                  Continue shopping
                 </Link>
               </div>
 
-              <div className="pt-4 border-t border-titanium/15 space-y-2 text-[11px] text-titanium">
-                <div className="flex items-center gap-2">
-                  <Truck className="w-3.5 h-3.5 text-champagne shrink-0" />
-                  <span>Fast courier across Phnom Penh &amp; provinces</span>
+              <div className="pt-4 border-t border-titanium/15 space-y-2.5 text-xs text-titanium">
+                <div className="flex items-center gap-2.5">
+                  <Truck className="w-4 h-4 text-champagne shrink-0" strokeWidth={1.6} />
+                  <span>Phnom Penh &amp; province delivery</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-champagne shrink-0" />
-                  <span>Stock &amp; totals verified securely at checkout</span>
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-champagne shrink-0" strokeWidth={1.6} />
+                  <span>Stock and final total confirmed at checkout</span>
                 </div>
               </div>
             </div>

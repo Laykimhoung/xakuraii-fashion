@@ -18,5 +18,5 @@ class ContactAPIView(APIView):
             )
         form.send_mail()
         return Response(
-            {"detail": "Your message has been sent to our studio concierge."}
+            {"detail": "Thanks for reaching out — we've received your message."}
         )

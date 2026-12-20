@@ -57,8 +57,8 @@ export function RegisterPage() {
               Join XakuFashion for effortless styling and local delivery.
             </h2>
             <p className="text-sm text-ivory/75 leading-relaxed">
-              Create your free account to sync your wishlist across devices,
-              store delivery addresses, and track every order.
+              Create your free account to save favorites across devices, store
+              delivery addresses, and track every order.
             </p>
           </div>
         </div>

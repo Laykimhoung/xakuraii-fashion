@@ -53,8 +53,8 @@ export function LoginPage() {
               Your wardrobe, saved looks, and orders in one place.
             </h2>
             <p className="text-sm text-ivory/75 leading-relaxed">
-              Sign in to access your client profile, saved wishlist pieces,
-              faster checkout, and live order tracking.
+              Sign in to view your profile, saved favorites, delivery addresses,
+              and order history.
             </p>
           </div>
         </div>

@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  Eye,
+  EyeOff,
   Heart,
   KeyRound,
   LogOut,
@@ -33,6 +35,16 @@ const NAV_TABS = [
   { id: "security", label: "Password", icon: KeyRound },
 ];
 
+const EMPTY_ADDRESS = {
+  name: "",
+  phone: "",
+  address1: "",
+  address2: "",
+  zip_code: "",
+  city: "",
+  country: "cam",
+};
+
 export function AccountPage() {
   const { user, isAuthenticated, isLoading, logout, updateProfile, profilePending } =
     useAuth();
@@ -49,17 +61,11 @@ export function AccountPage() {
     current_password: "",
     new_password: "",
   });
+  const [showCurrPw, setShowCurrPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
   const [pwError, setPwError] = useState("");
 
-  const [addrForm, setAddrForm] = useState({
-    name: "",
-    phone: "",
-    address1: "",
-    address2: "",
-    zip_code: "",
-    city: "",
-    country: "cam",
-  });
+  const [addrForm, setAddrForm] = useState(EMPTY_ADDRESS);
   const [addrOpen, setAddrOpen] = useState(false);
 
   useEffect(() => {
@@ -103,15 +109,7 @@ export function AccountPage() {
     mutationFn: createAddress,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["addresses"] });
-      setAddrForm({
-        name: "",
-        phone: "",
-        address1: "",
-        address2: "",
-        zip_code: "",
-        city: "",
-        country: "cam",
-      });
+      setAddrForm(EMPTY_ADDRESS);
       setAddrOpen(false);
       addToast("Address saved.", "success");
     },
@@ -127,7 +125,7 @@ export function AccountPage() {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="max-w-360 mx-auto px-4 sm:px-8 py-16 text-xs uppercase tracking-[0.16em] text-titanium-dark">
+      <div className="max-w-360 mx-auto px-4 sm:px-8 py-16 text-xs text-titanium-dark">
         Loading account...
       </div>
     );
@@ -143,11 +141,10 @@ export function AccountPage() {
     : (user.email?.[0] || "X").toUpperCase();
 
   return (
-    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-16">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left: Modern Obsidian Client Sidebar */}
+        {/* Left: Clean Obsidian Sidebar */}
         <aside className="lg:col-span-4 xl:col-span-3 bg-obsidian text-ivory p-6 sm:p-7 space-y-6 lg:sticky lg:top-24">
-          {/* Identity */}
           <div className="flex items-center gap-4 pb-5 border-b border-titanium/20">
             <div className="w-12 h-12 rounded-full bg-obsidian-soft border border-champagne text-champagne flex items-center justify-center font-editorial text-xl shrink-0">
               {initials}
@@ -162,32 +159,43 @@ export function AccountPage() {
             </div>
           </div>
 
-          {/* Quick KPIs */}
-          <div className="grid grid-cols-3 gap-2 text-center pb-5 border-b border-titanium/20 tabular-nums">
-            <div className="bg-obsidian-soft py-2.5 px-1">
+          {/* Interactive Quick Stats */}
+          <div className="grid grid-cols-3 divide-x divide-titanium/20 text-center pb-5 border-b border-titanium/20 tabular-nums">
+            <button
+              type="button"
+              onClick={() => setTab("orders")}
+              className="py-1 hover:text-champagne transition-colors cursor-pointer"
+            >
               <span className="font-editorial text-2xl text-ivory block leading-none">
                 {orders.length}
               </span>
-              <span className="text-[9px] uppercase tracking-[0.14em] text-titanium mt-1 block">
+              <span className="text-[11px] text-titanium mt-1.5 block">
                 Orders
               </span>
-            </div>
-            <div className="bg-obsidian-soft py-2.5 px-1">
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("addresses")}
+              className="py-1 hover:text-champagne transition-colors cursor-pointer"
+            >
               <span className="font-editorial text-2xl text-ivory block leading-none">
                 {addresses.length}
               </span>
-              <span className="text-[9px] uppercase tracking-[0.14em] text-titanium mt-1 block">
+              <span className="text-[11px] text-titanium mt-1.5 block">
                 Addresses
               </span>
-            </div>
-            <div className="bg-obsidian-soft py-2.5 px-1">
+            </button>
+            <Link
+              to="/wishlist"
+              className="py-1 hover:text-champagne transition-colors"
+            >
               <span className="font-editorial text-2xl text-champagne block leading-none">
                 {wishlistCount}
               </span>
-              <span className="text-[9px] uppercase tracking-[0.14em] text-titanium mt-1 block">
+              <span className="text-[11px] text-titanium mt-1.5 block">
                 Saved
               </span>
-            </div>
+            </Link>
           </div>
 
           {/* Navigation */}
@@ -199,23 +207,22 @@ export function AccountPage() {
                   key={id}
                   type="button"
                   onClick={() => setTab(id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  aria-current={active ? "page" : undefined}
+                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs tracking-[0.06em] transition-colors cursor-pointer ${
                     active
                       ? "bg-champagne text-obsidian font-semibold"
                       : "text-ivory/80 hover:bg-obsidian-soft hover:text-ivory"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4" strokeWidth={1.6} />
-                    <span>{label}</span>
-                  </span>
+                  <Icon className="w-4 h-4" strokeWidth={1.6} />
+                  <span>{label}</span>
                 </button>
               );
             })}
 
             <Link
               to="/wishlist"
-              className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] text-ivory/80 hover:bg-obsidian-soft hover:text-ivory transition-colors"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs tracking-[0.06em] text-ivory/80 hover:bg-obsidian-soft hover:text-ivory transition-colors"
             >
               <span className="flex items-center gap-2.5">
                 <Heart className="w-4 h-4" strokeWidth={1.6} />
@@ -225,7 +232,6 @@ export function AccountPage() {
             </Link>
           </nav>
 
-          {/* Sign Out */}
           <div className="pt-4 border-t border-titanium/20">
             <button
               type="button"
@@ -233,45 +239,41 @@ export function AccountPage() {
                 await logout();
                 navigate("/");
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 border border-titanium/30 text-xs uppercase tracking-[0.14em] text-titanium hover:text-ivory hover:border-champagne transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 border border-titanium/30 text-xs text-titanium hover:text-ivory hover:border-champagne transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <span>Sign out</span>
             </button>
           </div>
         </aside>
 
-        {/* Right: Main Workspace */}
+        {/* Right: Clean Workspace */}
         <section className="lg:col-span-8 xl:col-span-9 space-y-6">
           {/* ORDERS TAB */}
           {tab === "orders" && (
             <div className="space-y-6">
-              <div className="border-b border-obsidian/12 pb-4 flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                    Order History
-                  </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian mt-1">
-                    Your Orders
-                  </h2>
-                </div>
+              <div className="border-b border-obsidian/12 pb-4 flex items-baseline justify-between gap-4">
+                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-none">
+                  Orders
+                </h2>
                 <span className="text-xs text-titanium-dark tabular-nums">
                   {orders.length} total
                 </span>
               </div>
 
               {orders.length === 0 ? (
-                <div className="bg-ivory-elevated border border-obsidian/10 p-10 sm:p-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="bg-ivory-elevated border border-obsidian/10 p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="space-y-2 max-w-md">
-                    <div className="w-10 h-10 bg-obsidian text-champagne flex items-center justify-center mb-3">
-                      <Package className="w-5 h-5" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="font-editorial text-3xl text-obsidian">
+                    <Package
+                      className="w-6 h-6 text-champagne-deep mb-2"
+                      strokeWidth={1.5}
+                    />
+                    <h3 className="font-editorial text-3xl font-normal text-obsidian">
                       No orders yet
                     </h3>
                     <p className="text-sm text-titanium-dark leading-relaxed">
-                      Once you place an order, you&rsquo;ll see live fulfillment
-                      status, courier details, and receipts right here.
+                      Once you check out, you&rsquo;ll see live status updates,
+                      delivery details, and receipts here.
                     </p>
                   </div>
                   <Button
@@ -280,40 +282,39 @@ export function AccountPage() {
                     onClick={() => navigate("/shop")}
                     className="shrink-0"
                   >
-                    Start Shopping
+                    Start shopping
                   </Button>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="bg-ivory-elevated border border-obsidian/10 divide-y divide-obsidian/10">
                   {orders.map((order) => (
                     <Link
                       key={order.id}
                       to={`/orders/${order.id}`}
-                      className="group block bg-ivory-elevated border border-obsidian/10 p-5 sm:p-6 hover:border-obsidian transition-colors"
+                      className="group flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 hover:bg-ivory transition-colors"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-editorial text-2xl text-obsidian">
-                              Order #{order.id}
-                            </span>
-                            <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] bg-champagne/40 text-obsidian font-medium">
-                              {order.status_label}
-                            </span>
-                          </div>
-                          <p className="text-xs text-titanium-dark tabular-nums">
-                            {new Date(order.date_added).toLocaleDateString()} —{" "}
-                            {order.item_count} pieces —{" "}
-                            {order.payment_method_label}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-5">
-                          <span className="text-lg font-medium text-obsidian tabular-nums">
-                            ${order.total}
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-editorial text-2xl text-obsidian">
+                            Order #{order.id}
                           </span>
-                          <ArrowUpRight className="w-4 h-4 text-titanium-dark group-hover:text-obsidian transition-colors" />
+                          <span className="px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] bg-champagne/40 text-obsidian font-medium">
+                            {order.status_label}
+                          </span>
                         </div>
+                        <p className="text-xs text-titanium-dark tabular-nums">
+                          {new Date(order.date_added).toLocaleDateString()} —{" "}
+                          {order.item_count}{" "}
+                          {order.item_count === 1 ? "item" : "items"} —{" "}
+                          {order.payment_method_label}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <span className="text-lg font-medium text-obsidian tabular-nums">
+                          ${order.total}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-titanium-dark group-hover:text-obsidian transition-colors" />
                       </div>
                     </Link>
                   ))}
@@ -326,14 +327,9 @@ export function AccountPage() {
           {tab === "addresses" && (
             <div className="space-y-6">
               <div className="border-b border-obsidian/12 pb-4 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                    Delivery Book
-                  </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian mt-1">
-                    Saved Addresses
-                  </h2>
-                </div>
+                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-none">
+                  Saved addresses
+                </h2>
                 <Button
                   variant={addrOpen ? "secondary" : "primary"}
                   size="sm"
@@ -344,7 +340,7 @@ export function AccountPage() {
                   ) : (
                     <>
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add Address</span>
+                      <span>Add address</span>
                     </>
                   )}
                 </Button>
@@ -356,11 +352,12 @@ export function AccountPage() {
                     e.preventDefault();
                     addAddressMutation.mutate(addrForm);
                   }}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-ivory-elevated border border-obsidian/12 p-6"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-ivory-elevated border border-obsidian/12 p-6 sm:p-7"
                 >
                   <Input
                     id="acc-name"
-                    label="Full Name"
+                    label="Full name"
+                    placeholder="Sokha Chan"
                     required
                     value={addrForm.name}
                     onChange={(e) =>
@@ -369,7 +366,7 @@ export function AccountPage() {
                   />
                   <Input
                     id="acc-phone"
-                    label="Phone Number"
+                    label="Phone number"
                     placeholder="012 345 678"
                     value={addrForm.phone}
                     onChange={(e) =>
@@ -379,8 +376,8 @@ export function AccountPage() {
                   <div className="sm:col-span-2">
                     <Input
                       id="acc-a1"
-                      label="Address Line 1"
-                      placeholder="Street, House / Apt"
+                      label="Street address"
+                      placeholder="Street, House or Apartment"
                       required
                       value={addrForm.address1}
                       onChange={(e) =>
@@ -388,9 +385,20 @@ export function AccountPage() {
                       }
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <Input
+                      id="acc-a2"
+                      label="Landmark / Apt (optional)"
+                      placeholder="Floor, building, or nearby landmark"
+                      value={addrForm.address2}
+                      onChange={(e) =>
+                        setAddrForm({ ...addrForm, address2: e.target.value })
+                      }
+                    />
+                  </div>
                   <Input
                     id="acc-city"
-                    label="City / Province"
+                    label="City or province"
                     placeholder="Phnom Penh"
                     required
                     value={addrForm.city}
@@ -400,7 +408,7 @@ export function AccountPage() {
                   />
                   <Input
                     id="acc-zip"
-                    label="ZIP / Postal Code"
+                    label="Postal code"
                     placeholder="12000"
                     required
                     value={addrForm.zip_code}
@@ -430,24 +438,36 @@ export function AccountPage() {
                   </div>
                   <div className="sm:col-span-2 pt-2">
                     <Button type="submit" disabled={addAddressMutation.isPending}>
-                      Save Address
+                      {addAddressMutation.isPending ? "Saving..." : "Save address"}
                     </Button>
                   </div>
                 </form>
               )}
 
               {addresses.length === 0 ? (
-                <div className="bg-ivory-elevated border border-obsidian/10 p-10 text-center space-y-3">
-                  <MapPin
-                    className="w-6 h-6 text-champagne-deep mx-auto"
-                    strokeWidth={1.5}
-                  />
-                  <h3 className="font-editorial text-2xl text-obsidian">
-                    No saved addresses
-                  </h3>
-                  <p className="text-sm text-titanium-dark">
-                    Save a delivery address for faster checkout across Cambodia.
-                  </p>
+                <div className="bg-ivory-elevated border border-obsidian/10 p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="space-y-1.5">
+                    <MapPin
+                      className="w-5 h-5 text-champagne-deep mb-2"
+                      strokeWidth={1.5}
+                    />
+                    <h3 className="font-editorial text-2xl text-obsidian">
+                      No saved addresses
+                    </h3>
+                    <p className="text-sm text-titanium-dark">
+                      Save a delivery address for faster checkout across Cambodia.
+                    </p>
+                  </div>
+                  {!addrOpen && (
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={() => setAddrOpen(true)}
+                      className="shrink-0"
+                    >
+                      Add your first address
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -464,14 +484,17 @@ export function AccountPage() {
                             <span>{addr.phone}</span>
                           </p>
                         )}
-                        <p className="text-titanium-dark">{addr.address1}</p>
+                        <p className="text-titanium-dark">
+                          {addr.address1}
+                          {addr.address2 ? `, ${addr.address2}` : ""}
+                        </p>
                         <p className="text-titanium-dark">
                           {addr.city}, {addr.zip_code} — {addr.country_display}
                         </p>
                       </div>
                       <button
                         type="button"
-                        aria-label="Delete address"
+                        aria-label={`Delete ${addr.name}'s address`}
                         onClick={() => deleteAddressMutation.mutate(addr.id)}
                         className="p-1.5 text-titanium-dark hover:text-red-700 transition-colors cursor-pointer"
                       >
@@ -488,10 +511,7 @@ export function AccountPage() {
           {tab === "profile" && (
             <div className="space-y-6">
               <div className="border-b border-obsidian/12 pb-4">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                  Personal Details
-                </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian mt-1">
+                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-none">
                   Profile
                 </h2>
               </div>
@@ -509,42 +529,39 @@ export function AccountPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     id="prof-first"
-                    label="First Name"
+                    label="First name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                   />
                   <Input
                     id="prof-last"
-                    label="Last Name"
+                    label="Last name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                   />
                 </div>
                 <Input
                   id="prof-email"
-                  label="Email Address"
+                  label="Email address"
                   value={user.email}
                   disabled
                   className="opacity-65 cursor-not-allowed"
                 />
                 <div className="pt-1">
                   <Button type="submit" size="lg" disabled={profilePending}>
-                    {profilePending ? "Saving..." : "Save Changes"}
+                    {profilePending ? "Saving..." : "Save changes"}
                   </Button>
                 </div>
               </form>
             </div>
           )}
 
-          {/* SECURITY / PASSWORD TAB */}
+          {/* PASSWORD TAB */}
           {tab === "security" && (
             <div className="space-y-6">
               <div className="border-b border-obsidian/12 pb-4">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                  Account Security
-                </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian mt-1">
-                  Update Password
+                <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-none">
+                  Update password
                 </h2>
               </div>
 
@@ -556,39 +573,75 @@ export function AccountPage() {
                 }}
                 className="max-w-xl bg-ivory-elevated border border-obsidian/10 p-6 sm:p-8 space-y-5"
               >
-                <Input
-                  id="pw-curr"
-                  type="password"
-                  label="Current Password"
-                  required
-                  value={pwForm.current_password}
-                  onChange={(e) =>
-                    setPwForm({ ...pwForm, current_password: e.target.value })
-                  }
-                />
-                <Input
-                  id="pw-new"
-                  type="password"
-                  label="New Password (min 8 characters)"
-                  required
-                  minLength={8}
-                  value={pwForm.new_password}
-                  onChange={(e) =>
-                    setPwForm({ ...pwForm, new_password: e.target.value })
-                  }
-                />
+                <div className="relative">
+                  <Input
+                    id="pw-curr"
+                    type={showCurrPw ? "text" : "password"}
+                    label="Current password"
+                    required
+                    className="pr-11"
+                    value={pwForm.current_password}
+                    onChange={(e) =>
+                      setPwForm({ ...pwForm, current_password: e.target.value })
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrPw((v) => !v)}
+                    aria-label={showCurrPw ? "Hide password" : "Show password"}
+                    className="absolute right-3 bottom-2.5 text-titanium-dark hover:text-obsidian transition-colors cursor-pointer"
+                  >
+                    {showCurrPw ? (
+                      <EyeOff className="w-4 h-4" strokeWidth={1.6} />
+                    ) : (
+                      <Eye className="w-4 h-4" strokeWidth={1.6} />
+                    )}
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <Input
+                    id="pw-new"
+                    type={showNewPw ? "text" : "password"}
+                    label="New password (min 8 characters)"
+                    required
+                    minLength={8}
+                    className="pr-11"
+                    value={pwForm.new_password}
+                    onChange={(e) =>
+                      setPwForm({ ...pwForm, new_password: e.target.value })
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPw((v) => !v)}
+                    aria-label={showNewPw ? "Hide password" : "Show password"}
+                    className="absolute right-3 bottom-2.5 text-titanium-dark hover:text-obsidian transition-colors cursor-pointer"
+                  >
+                    {showNewPw ? (
+                      <EyeOff className="w-4 h-4" strokeWidth={1.6} />
+                    ) : (
+                      <Eye className="w-4 h-4" strokeWidth={1.6} />
+                    )}
+                  </button>
+                </div>
+
                 {pwError && (
-                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5">
+                  <p
+                    role="alert"
+                    className="text-xs text-red-700 bg-red-50 border border-red-200 px-3.5 py-2.5"
+                  >
                     {pwError}
                   </p>
                 )}
+
                 <div className="pt-1">
                   <Button
                     type="submit"
                     size="lg"
                     disabled={pwMutation.isPending}
                   >
-                    {pwMutation.isPending ? "Updating..." : "Update Password"}
+                    {pwMutation.isPending ? "Updating..." : "Update password"}
                   </Button>
                 </div>
               </form>

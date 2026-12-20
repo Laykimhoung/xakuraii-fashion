@@ -45,7 +45,7 @@ export function OrderDetailPage() {
               Thank you. Your order is confirmed.
             </h2>
             <p className="text-xs text-titanium">
-              Order #{order.id} has been recorded with status{" "}
+              Order #{order.id} is confirmed — status:{" "}
               <strong className="text-ivory">{order.status_label}</strong>.
             </p>
           </div>
@@ -90,7 +90,7 @@ export function OrderDetailPage() {
 
         <div className="bg-ivory-elevated border border-obsidian/12 p-5 space-y-2">
           <p className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-            Fulfillment & Payment
+            Delivery &amp; Payment
           </p>
           <p className="text-obsidian">
             Delivery: <strong>{order.delivery_method_label}</strong>
@@ -103,7 +103,7 @@ export function OrderDetailPage() {
 
       <div className="border border-obsidian/12 bg-ivory-elevated">
         <div className="px-6 py-4 border-b border-obsidian/10 text-xs uppercase tracking-[0.14em] text-titanium-dark">
-          Purchased Pieces
+          Items Ordered
         </div>
         <ul className="divide-y divide-obsidian/10 px-6">
           {order.items.map((item, idx) => (

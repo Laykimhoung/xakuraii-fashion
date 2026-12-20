@@ -96,7 +96,7 @@ export function CatalogPage({ fixedGender = null }) {
         ? "Women's Collection"
         : collection
           ? collection
-          : "All Garments";
+          : "All Styles";
 
   const filterPanel = (
     <div className="space-y-6">
@@ -172,7 +172,7 @@ export function CatalogPage({ fixedGender = null }) {
                 !collection ? "font-semibold text-obsidian" : "text-titanium-dark hover:text-obsidian"
               }`}
             >
-              All Capsules
+              All Collections
             </button>
             {facets.collections.map((col) => (
               <button
@@ -186,6 +186,24 @@ export function CatalogPage({ fixedGender = null }) {
                 }`}
               >
                 {col}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {facets.colors.length > 0 && (
+        <div>
+          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
+            Color {color && "· " + color}
+          </h3>
+          <div className="flex flex-wrap gap-1">
+            {facets.colors.map(({ name, hex }) => (
+              <button key={name} type="button" title={name} aria-label={"Filter by " + name}
+                aria-pressed={color === name}
+                onClick={() => updateFilter("color", color === name ? "" : name)}
+                className="p-1 cursor-pointer rounded-full hover:ring-1 hover:ring-obsidian/40 aria-pressed:ring-1 aria-pressed:ring-obsidian">
+                <span className="block size-4 rounded-full border border-obsidian/15" style={{ backgroundColor: hex }} />
               </button>
             ))}
           </div>
@@ -255,7 +273,7 @@ export function CatalogPage({ fixedGender = null }) {
             checked={studioOnly}
             onChange={(e) => updateFilter("has_3d", e.target.checked ? "true" : "")}
           />
-          <span>Studio compatible</span>
+          <span>Try-on available</span>
         </label>
       </div>
 
@@ -272,13 +290,13 @@ export function CatalogPage({ fixedGender = null }) {
   const activeFilters = [
     gender && !fixedGender ? { key: "gender", label: `Gender: ${gender}` } : null,
     category ? { key: "category", label: `Category: ${category}` } : null,
-    collection ? { key: "collection", label: `Capsule: ${collection}` } : null,
+    collection ? { key: "collection", label: `Collection: ${collection}` } : null,
     size ? { key: "size", label: `Size: ${size}` } : null,
     color ? { key: "color", label: `Color: ${color}` } : null,
     minPrice ? { key: "min_price", label: `Min: $${minPrice}` } : null,
     maxPrice ? { key: "max_price", label: `Max: $${maxPrice}` } : null,
     inStock ? { key: "in_stock", label: "In stock" } : null,
-    studioOnly ? { key: "has_3d", label: "Studio compatible" } : null,
+    studioOnly ? { key: "has_3d", label: "Try-on available" } : null,
   ].filter(Boolean);
 
   return (
@@ -288,7 +306,7 @@ export function CatalogPage({ fixedGender = null }) {
           <div className="flex items-center gap-2.5">
             <span className="w-5 h-px bg-champagne" aria-hidden="true" />
             <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-              XakuFashion Catalog
+              XakuFashion Shop
             </p>
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05] capitalize">
@@ -362,7 +380,7 @@ export function CatalogPage({ fixedGender = null }) {
         <div className="lg:col-span-9">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-titanium-dark tabular-nums">
-              Showing {products.length} of {totalCount} pieces
+              Showing {products.length} of {totalCount} items
             </span>
             {activeFilters.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -390,8 +408,8 @@ export function CatalogPage({ fixedGender = null }) {
 
           {isError ? (
             <ErrorState
-              title="Could not load catalog"
-              description="Make sure the Django backend server is running and try again."
+              title="Couldn't load products"
+              description="Please check your connection and try again."
               onRetry={() => refetch()}
             />
           ) : isLoading ? (
@@ -402,8 +420,8 @@ export function CatalogPage({ fixedGender = null }) {
             </div>
           ) : products.length === 0 ? (
             <EmptyState
-              title="No matching pieces"
-              description="Adjust your selected filters or clear your search query to browse the full collection."
+              title="No matching items"
+              description="Try removing a filter or clearing your search to see everything available."
               actionLabel="Reset filters"
               onAction={resetFilters}
             />
@@ -411,7 +429,7 @@ export function CatalogPage({ fixedGender = null }) {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7">
                 {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id + color} product={product} initialColor={color} />
                 ))}
               </div>
 

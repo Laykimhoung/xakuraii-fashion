@@ -21,7 +21,7 @@ export function CartDrawer() {
       open={open}
       onClose={closeCart}
       title="Shopping Bag"
-      subtitle={`${cart.item_count} ${cart.item_count === 1 ? "piece" : "pieces"}`}
+      subtitle={`${cart.item_count} ${cart.item_count === 1 ? "item" : "items"}`}
       footer={
         cart.items.length > 0 && (
           <div className="space-y-4">
@@ -31,10 +31,10 @@ export function CartDrawer() {
                 <span>${cart.subtotal}</span>
               </div>
               <div className="flex justify-between text-titanium-dark">
-                <span>Estimated standard shipping</span>
+                <span>Standard Shipping</span>
                 <span>
                   {Number(cart.estimated_shipping) === 0
-                    ? "Complimentary"
+                    ? "Free"
                     : `$${cart.estimated_shipping}`}
                 </span>
               </div>
@@ -46,8 +46,8 @@ export function CartDrawer() {
 
             {cart.has_unavailable_items && (
               <p className="text-xs text-red-700">
-                One or more pieces exceed available stock. Adjust quantities before
-                checkout.
+                Some items exceed available stock. Please update quantities
+                before checking out.
               </p>
             )}
 
@@ -86,7 +86,7 @@ export function CartDrawer() {
             Your bag is empty
           </p>
           <p className="text-sm text-titanium-dark max-w-xs mx-auto leading-relaxed">
-            Style an outfit in the studio or explore our latest garments.
+            Explore our latest styles or put together an outfit in the studio.
           </p>
           <div className="pt-2">
             <Button
@@ -96,7 +96,7 @@ export function CartDrawer() {
                 navigate("/shop");
               }}
             >
-              Explore Catalog
+              Shop Now
             </Button>
           </div>
         </div>
@@ -106,8 +106,8 @@ export function CartDrawer() {
           <div className="bg-ivory-elevated border border-obsidian/10 p-3.5">
             <p className="text-xs text-obsidian tabular-nums">
               {remaining === 0
-                ? "Complimentary standard courier unlocked."
-                : `Add $${remaining.toFixed(2)} more for complimentary standard shipping.`}
+                ? "You've unlocked free standard shipping!"
+                : `Add $${remaining.toFixed(2)} more for free standard shipping.`}
             </p>
             <div className="mt-2.5 h-1 bg-ivory-muted overflow-hidden">
               <div

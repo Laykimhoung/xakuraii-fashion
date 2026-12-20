@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Shirt, Heart, Minus, Plus, Ruler, ShoppingBag } from "lucide-react";
 import { fetchProductBySlug } from "../services/productsApi";
 import { useCart } from "../hooks/useCart";
 import { useWishlist } from "../hooks/useWishlist";
 import { useUiStore } from "../store/useUiStore";
+import { TRY_ON_ASSETS } from "../features/studio/config/assetManifest";
+import { StudioGalleryPhoto } from "../features/products/StudioGalleryPhoto";
 import { ProductCard } from "../features/products/ProductCard";
 import { Button } from "../components/ui/Button";
 import { Modal } from "../components/ui/Modal";
@@ -14,6 +16,8 @@ import { Skeleton } from "../components/ui/Skeleton";
 
 export function ProductDetailPage() {
   const { slug } = useParams();
+  const [params] = useSearchParams();
+  const requested = params.get("color");
   const navigate = useNavigate();
   const { addItem, isAdding } = useCart();
   const { isWishlisted, toggle } = useWishlist();
@@ -41,12 +45,15 @@ export function ProductDetailPage() {
         const cn = c.name.toLowerCase();
         return firstAlt.endsWith(`— ${cn}`) || firstAlt.includes(`— ${cn} (front)`);
       });
-      setSelectedColor(matched ? matched.name : product.available_colors[0].name);
+      const colors = product.available_colors;
+      const original = TRY_ON_ASSETS[product.studio_asset_id]?.defaultColor;
+      const chosen = [requested, original, matched?.name].find(name => colors.some(c => c.name === name));
+      setSelectedColor(chosen || colors[0].name);
     } else {
       setSelectedColor("");
     }
     setSelectedSize("");
-  }, [product]);
+  }, [product, requested]);
 
   const colorVariants = useMemo(() => {
     if (!product?.variants?.length) return [];
@@ -79,15 +86,22 @@ export function ProductDetailPage() {
     return (
       <div className="max-w-360 mx-auto px-4 sm:px-8 py-16">
         <ErrorState
-          title="Garment not found"
-          description="This piece may have been archived or moved."
+          title="Product not found"
+          description="This item may no longer be available."
           onRetry={() => refetch()}
         />
       </div>
     );
   }
 
-  const images = product.images?.length
+  const item = TRY_ON_ASSETS[product.studio_asset_id];
+  const fitted = item?.supportedColors.includes(selectedColor);
+  const images = fitted
+    ? ["rail", "front", "side", "back"].map((view, index) => ({
+        id: view, view, alt_text: product.name + " — " + selectedColor + " · " +
+          ["Product", "Front", "Side", "Back"][index],
+      }))
+    : product.images?.length
     ? product.images
     : [{ id: 0, image_url: product.primary_image, alt_text: product.name }];
   const currentImg = images[activeImageIdx] || images[0];
@@ -170,11 +184,13 @@ export function ProductDetailPage() {
                         : "border-obsidian/10 opacity-65 hover:opacity-100 hover:border-obsidian/40"
                     }`}
                   >
-                    <img
+                    {fitted ? (
+                      <StudioGalleryPhoto item={item} color={selectedColor} view={img.view} label={img.alt_text} />
+                    ) : <img
                       src={img.thumbnail_url || img.image_url}
                       alt={img.alt_text || `${product.name} view ${idx + 1}`}
                       className="w-full h-full object-cover"
-                    />
+                    />}
                   </button>
                 );
               })}
@@ -183,7 +199,9 @@ export function ProductDetailPage() {
 
           <div className="flex-1 w-full max-w-lg">
             <div className="relative h-[min(72vh,640px)] w-full bg-ivory-muted overflow-hidden border border-obsidian/8 flex items-center justify-center">
-              {currentImg?.image_url && (
+              {fitted ? (
+                <StudioGalleryPhoto item={item} color={selectedColor} view={currentImg.view} label={currentImg.alt_text} />
+              ) : currentImg?.image_url && (
                 <img
                   key={currentImg.image_url}
                   src={currentImg.image_url}
@@ -207,7 +225,7 @@ export function ProductDetailPage() {
           <div className="lg:sticky lg:top-24 space-y-6">
           <div className="border-b border-obsidian/12 pb-5 space-y-2">
             <p className="text-[11px] uppercase tracking-[0.16em] text-titanium-dark">
-              {product.collection || "XakuFashion Atelier"} — {product.category}
+              {product.collection || "XakuFashion"} — {product.category}
             </p>
             <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-[1.08]">
               {product.name}
@@ -236,12 +254,14 @@ export function ProductDetailPage() {
                   return (
                     <button
                       key={c.name}
+                      aria-pressed={active}
                       type="button"
                       onClick={() => {
                         setSelectedColor(c.name);
                         setSelectedSize("");
                         setQuantity(1);
                         setSelectionError("");
+                        if (fitted) return;
                         const colorLower = c.name.toLowerCase();
                         const matchingIdx = images.findIndex((im) => {
                           const alt = (im.alt_text || "").toLowerCase();
@@ -431,7 +451,7 @@ export function ProductDetailPage() {
       {product.related_products?.length > 0 && (
         <section className="border-t border-obsidian/12 pt-14">
           <h2 className="font-editorial text-3xl text-obsidian mb-8">
-            Complementary Pieces
+            You Might Also Like
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
             {product.related_products.map((rel) => (
@@ -444,12 +464,12 @@ export function ProductDetailPage() {
       <Modal
         open={sizeGuideOpen}
         onClose={() => setSizeGuideOpen(false)}
-        title="Atelier Size Guide"
+        title="Size Guide"
       >
         <div className="space-y-4 text-xs text-titanium-dark">
           <p>
-            Measurements correspond to relaxed architectural tailoring. Select
-            your true size for intended studio drape.
+            Relaxed modern fit. Order your usual size, or size down for a closer
+            look.
           </p>
           <table className="w-full text-left border-collapse">
             <thead>

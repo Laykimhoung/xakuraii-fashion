@@ -83,14 +83,14 @@ export function CheckoutPage() {
     return (
       <div className="max-w-190 mx-auto px-4 sm:px-8 py-16 text-center space-y-6">
         <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-          Client Verification
+          Sign In Required
         </p>
         <h1 className="font-editorial text-4xl text-obsidian">
           Sign in to complete your order
         </h1>
         <p className="text-sm text-titanium-dark max-w-md mx-auto">
-          Your shopping bag items are preserved automatically when you sign in
-          or create an account.
+          Your bag items will stay right where they are when you sign in or
+          create an account.
         </p>
         <div className="flex justify-center gap-3 pt-2">
           <Link to="/login?next=/checkout">
@@ -113,7 +113,7 @@ export function CheckoutPage() {
       <div className="max-w-280 mx-auto px-4 py-16">
         <EmptyState
           title="Your bag is empty"
-          description="Add pieces to your bag before checking out."
+          description="Add items to your bag before checking out."
           actionLabel="Return to Shop"
           onAction={() => navigate("/shop")}
         />
@@ -156,7 +156,7 @@ export function CheckoutPage() {
         <div className="flex items-center gap-2.5">
           <span className="w-5 h-px bg-champagne" aria-hidden="true" />
           <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-            XakuFashion Atelier
+            XakuFashion
           </p>
         </div>
         <h1 className="font-editorial text-4xl font-normal text-obsidian leading-[1.05]">
@@ -384,17 +384,17 @@ export function CheckoutPage() {
               {[
                 {
                   id: "standard",
-                  title: "Standard Courier",
+                  title: "Standard Delivery",
                   desc: "3–5 business days",
                   cost:
                     Number(cart.standard_shipping_cost) === 0
-                      ? "Complimentary"
+                      ? "Free"
                       : `$${cart.standard_shipping_cost}`,
                 },
                 {
                   id: "express",
-                  title: "Express Atelier Delivery",
-                  desc: "1–2 business days priority",
+                  title: "Express Delivery",
+                  desc: "1–2 business days",
                   cost: `$${cart.express_shipping_cost}`,
                 },
               ].map((opt) => (
@@ -428,12 +428,12 @@ export function CheckoutPage() {
                 {
                   id: "cod",
                   title: "Cash on Delivery",
-                  desc: "Pay in person when your parcel arrives.",
+                  desc: "Pay when your order arrives.",
                 },
                 {
                   id: "simulated_card",
-                  title: "Simulated Studio Pay",
-                  desc: "Academic demonstration instant settlement (no real card details collected).",
+                  title: "Demo Online Pay",
+                  desc: "Instant demo checkout — no real card needed.",
                 },
               ].map((pm) => (
                 <button
@@ -486,12 +486,12 @@ export function CheckoutPage() {
                 <span>Shipping</span>
                 <span>
                   {shippingFee === 0
-                    ? "Complimentary"
+                    ? "Free"
                     : `$${shippingFee.toFixed(2)}`}
                 </span>
               </div>
               <div className="flex justify-between font-semibold text-base text-obsidian pt-2 border-t border-obsidian/12">
-                <span>Total (Authoritative)</span>
+                <span>Total</span>
                 <span>${estimatedTotal.toFixed(2)}</span>
               </div>
             </div>
@@ -517,8 +517,7 @@ export function CheckoutPage() {
             <div className="flex items-center gap-2 text-[11px] text-titanium-dark">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
-                Final stock validation and order totals are verified securely by
-                the Django backend.
+                Stock and final totals are confirmed when you place your order.
               </span>
             </div>
           </div>

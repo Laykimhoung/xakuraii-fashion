@@ -64,7 +64,7 @@ export function SearchOverlay() {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search coats, pleated trousers, sneakers, capsules..."
+              placeholder="Search tees, jackets, trousers, dresses, shoes..."
               aria-label="Search products"
               className="flex-1 bg-transparent text-base sm:text-lg text-obsidian placeholder:text-titanium outline-none focus:outline-none focus-visible:outline-none focus-visible:shadow-none"
             />
@@ -86,7 +86,7 @@ export function SearchOverlay() {
                 </p>
               ) : results.length === 0 ? (
                 <p className="text-sm text-titanium-dark">
-                  No garments found for &ldquo;{debounced}&rdquo;.
+                  No results found for &ldquo;{debounced}&rdquo;.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
