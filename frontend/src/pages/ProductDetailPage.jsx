@@ -36,7 +36,12 @@ export function ProductDetailPage() {
     setQuantity(1);
     setSelectionError("");
     if (product?.available_colors?.length) {
-      setSelectedColor(product.available_colors[0].name);
+      const firstAlt = (product.images?.[0]?.alt_text || "").toLowerCase();
+      const matched = product.available_colors.find((c) => {
+        const cn = c.name.toLowerCase();
+        return firstAlt.endsWith(`— ${cn}`) || firstAlt.includes(`— ${cn} (front)`);
+      });
+      setSelectedColor(matched ? matched.name : product.available_colors[0].name);
     } else {
       setSelectedColor("");
     }
@@ -124,7 +129,7 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-20">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-16">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs text-titanium-dark flex gap-2">
         <Link to="/" className="hover:text-obsidian">
@@ -141,44 +146,64 @@ export function ProductDetailPage() {
         <span className="text-obsidian">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-        {/* Image Gallery */}
-        <div className="lg:col-span-7 space-y-3">
-          <div className="aspect-3/4 bg-ivory-muted overflow-hidden">
-            {currentImg?.image_url && (
-              <img
-                src={currentImg.image_url}
-                alt={currentImg.alt_text || product.name}
-                className="w-full h-full object-cover"
-              />
-            )}
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Image Gallery with Left Vertical Thumbnail Rail */}
+        <div className="lg:col-span-6 xl:col-span-6 flex flex-col-reverse sm:flex-row gap-3 items-start justify-center">
           {images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
-              {images.map((img, idx) => (
-                <button
-                  key={img.id || idx}
-                  type="button"
-                  onClick={() => setActiveImageIdx(idx)}
-                  className={`aspect-3/4 bg-ivory-muted overflow-hidden border-2 cursor-pointer ${
-                    idx === activeImageIdx
-                      ? "border-obsidian"
-                      : "border-transparent opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <img
-                    src={img.thumbnail_url || img.image_url}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
+            <div
+              data-lenis-prevent
+              className="flex sm:flex-col gap-2 w-full sm:w-18 shrink-0 overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto sm:max-h-[min(72vh,640px)] overscroll-contain pb-1 sm:pb-0"
+              aria-label="Product views"
+            >
+              {images.map((img, idx) => {
+                const isActive = idx === activeImageIdx;
+                return (
+                  <button
+                    key={img.id || idx}
+                    type="button"
+                    onClick={() => setActiveImageIdx(idx)}
+                    aria-label={img.alt_text || `View ${idx + 1}`}
+                    aria-pressed={isActive}
+                    className={`group/thumb relative shrink-0 w-16 sm:w-full aspect-3/4 bg-ivory-muted overflow-hidden border transition-[border-color,opacity,transform] duration-150 cursor-pointer ${
+                      isActive
+                        ? "border-obsidian ring-1 ring-champagne opacity-100"
+                        : "border-obsidian/10 opacity-65 hover:opacity-100 hover:border-obsidian/40"
+                    }`}
+                  >
+                    <img
+                      src={img.thumbnail_url || img.image_url}
+                      alt={img.alt_text || `${product.name} view ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
+
+          <div className="flex-1 w-full max-w-lg">
+            <div className="relative h-[min(72vh,640px)] w-full bg-ivory-muted overflow-hidden border border-obsidian/8 flex items-center justify-center">
+              {currentImg?.image_url && (
+                <img
+                  key={currentImg.image_url}
+                  src={currentImg.image_url}
+                  alt={currentImg.alt_text || product.name}
+                  className="w-full h-full object-contain animate-fade-in"
+                />
+              )}
+              {currentImg?.alt_text && images.length > 1 && (
+                <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-ivory/90 backdrop-blur-sm border border-obsidian/10 text-[10px] uppercase tracking-[0.14em] text-obsidian">
+                  {currentImg.alt_text.includes("—")
+                    ? currentImg.alt_text.split("—").pop().trim()
+                    : currentImg.view_type}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Product Info & Purchasing Controls */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6 xl:col-span-6">
           <div className="lg:sticky lg:top-24 space-y-6">
           <div className="border-b border-obsidian/12 pb-5 space-y-2">
             <p className="text-[11px] uppercase tracking-[0.16em] text-titanium-dark">
@@ -199,8 +224,8 @@ export function ProductDetailPage() {
             {product.description}
           </p>
 
-          {/* Color Selector */}
-          {product.available_colors?.length > 0 && (
+          {/* Color Selector (only shown when multiple colors exist) */}
+          {product.available_colors?.length > 1 && (
             <div>
               <span className="block text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2">
                 Color — <strong className="text-obsidian">{selectedColor}</strong>
@@ -217,6 +242,17 @@ export function ProductDetailPage() {
                         setSelectedSize("");
                         setQuantity(1);
                         setSelectionError("");
+                        const colorLower = c.name.toLowerCase();
+                        const matchingIdx = images.findIndex((im) => {
+                          const alt = (im.alt_text || "").toLowerCase();
+                          return (
+                            alt.endsWith(`— ${colorLower}`) ||
+                            alt.includes(`— ${colorLower} (front)`)
+                          );
+                        });
+                        if (matchingIdx >= 0) {
+                          setActiveImageIdx(matchingIdx);
+                        }
                       }}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-[border-color,background-color] duration-150 cursor-pointer ${
                         active

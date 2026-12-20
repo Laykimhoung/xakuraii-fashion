@@ -9,22 +9,14 @@ export function ProductCard({ product }) {
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-3/4 bg-ivory-muted overflow-hidden border border-obsidian/6">
+      <div className="relative aspect-3/4 bg-ivory-muted overflow-hidden border border-obsidian/8 group-hover:border-obsidian/45 transition-[border-color,box-shadow] duration-200 group-hover:shadow-sm">
         <Link to={product.detail_url} className="block w-full h-full">
           {product.primary_image && (
             <img
               src={product.primary_image}
               alt={product.name}
               loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-            />
-          )}
-          {product.secondary_image && (
-            <img
-              src={product.secondary_image}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             />
           )}
         </Link>
@@ -84,7 +76,7 @@ export function ProductCard({ product }) {
             className="text-sm"
           />
 
-          {product.available_colors?.length > 0 && (
+          {product.available_colors?.length > 1 && (
             <div className="flex items-center gap-1.5" aria-label="Available colors">
               {product.available_colors.slice(0, 4).map((c) => (
                 <span

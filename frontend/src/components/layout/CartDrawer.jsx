@@ -12,7 +12,7 @@ export function CartDrawer() {
   const navigate = useNavigate();
 
   const subtotalNum = Number(cart.subtotal || 0);
-  const threshold = Number(cart.free_shipping_threshold || 250);
+  const threshold = Number(cart.free_shipping_threshold || 50);
   const remaining = Math.max(0, threshold - subtotalNum);
   const progressPct = Math.min(100, (subtotalNum / threshold) * 100);
 

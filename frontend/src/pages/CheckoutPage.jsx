@@ -123,7 +123,7 @@ export function CheckoutPage() {
 
   const shippingFee =
     deliveryMethod === "express"
-      ? Number(cart.express_shipping_cost || 28)
+      ? Number(cart.express_shipping_cost || 5)
       : Number(cart.standard_shipping_cost || 0);
   const estimatedTotal = Number(cart.subtotal || 0) + shippingFee;
 

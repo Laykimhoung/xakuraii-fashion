@@ -217,38 +217,6 @@ export function CatalogPage({ fixedGender = null }) {
         </div>
       )}
 
-      {facets.colors.length > 0 && (
-        <div>
-          <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
-            Color
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {facets.colors.map((c) => {
-              const active = color.toLowerCase() === c.name.toLowerCase();
-              return (
-                <button
-                  key={c.name}
-                  type="button"
-                  title={c.name}
-                  onClick={() => updateFilter("color", active ? "" : c.name)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer ${
-                    active
-                      ? "border-obsidian bg-champagne/35 text-obsidian"
-                      : "border-obsidian/15 bg-ivory-elevated text-titanium-dark"
-                  }`}
-                >
-                  <span
-                    className="w-3 h-3 rounded-full border border-obsidian/25"
-                    style={{ backgroundColor: c.hex }}
-                  />
-                  <span>{c.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       <div>
         <h3 className="font-sans text-[11px] uppercase tracking-[0.14em] text-titanium-dark mb-2.5">
           Price Range ($)
@@ -383,8 +351,13 @@ export function CatalogPage({ fixedGender = null }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-        <aside className="hidden lg:block lg:col-span-3 pr-5 border-r border-obsidian/10">
-          <div className="sticky top-24">{filterPanel}</div>
+        <aside className="hidden lg:block lg:col-span-3 border-r border-obsidian/10">
+          <div
+            data-lenis-prevent
+            className="sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain pr-5 pb-10"
+          >
+            {filterPanel}
+          </div>
         </aside>
 
         <div className="lg:col-span-9">
