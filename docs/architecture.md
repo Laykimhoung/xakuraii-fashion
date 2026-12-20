@@ -2,36 +2,43 @@
 
 ## 1. High-Level Architecture
 
-WEARSPACE follows a decoupled SPA + REST API architecture while preserving the existing Django MVT application and PostgreSQL schema:
+**Xakuraii Fashion** follows a decoupled React SPA + Django REST Framework API architecture backed by PostgreSQL (`xakufashion_db`):
 
 ```text
-Browser (React 19 JSX + Vite)
- ├── Standard Storefront Routes (/shop, /men, /women, /collections, /product/:slug, /cart, /checkout, /account)
- │    └── TanStack Query ──► /api/* (Session Cookie + X-CSRFToken) ──► Django 5.2 + DRF ──► PostgreSQL (booktime)
- └── Styling Studio (home route)
-      ├── GSAP Draggable, Motion and CSS perspective
-      ├── WebP room, wardrobe and mannequin layers (/studio/)
-      └── Shop This Look ──► /api/studio/catalog/ & /api/cart/items/bulk/
+Browser (React 19 JSX + Vite 6 + Tailwind CSS v4)
+ ├── Storefront Routes (/shop, /men, /women, /outfits, /product/:slug, /cart, /checkout, /account, /wishlist, /contact)
+ │    └── TanStack Query ──► /api/* (Session Cookie + X-CSRFToken) ──► Django 5.2 + DRF ──► PostgreSQL (xakufashion_db)
+ ├── Try-On Studio (home route)
+ │    ├── GSAP, Motion, and layered WebP outfit renderer (OutfitPhoto / dressFit)
+ │    └── Shop This Look ──► /api/studio/catalog/ & /api/cart/items/bulk/
+ └── Store Admin (/admin/)
+      └── Custom dashboard, stock manager, contact inbox & one-click % promotions
 ```
 
 ### Key Architectural Decisions
-- **Existing Backend Preserved:** All original BookTime models, migrations (`0001`–`0004`), MVT templates/views, and 15 unit tests remain intact under `backend/main/`. Existing products are scoped as `catalog_scope="legacy"` via migration [0005_wearspace_extensions.py](../backend/main/migrations/0005_wearspace_extensions.py), while WEARSPACE storefront APIs query `catalog_scope="fashion"` by default.
-- **Unified Authentication:** Reuses Django's custom email-based `main.User` (`USERNAME_FIELD = 'email'`), session cookies (`SESSION_COOKIE_SAMESITE = "Lax"`), and CSRF protection. Guest shopping baskets are persisted in Django sessions (`basket_id`) and automatically merged into the user's open basket upon login or registration.
-- **Authoritative Backend Calculations:** Product prices, variant price overrides, free-shipping thresholds (`$250.00`), delivery fees (`$15.00` standard under threshold, `$28.00` express), and stock decrements (`select_for_update()` inside `transaction.atomic()`) are strictly computed and enforced on the Django server inside `Basket.create_order()`.
+- **Modular Django Backend (`backend/main/api/`):** Domain-split API views (`auth.py`, `catalog.py`, `cart.py`, `account.py`, `contact.py`), centralized `serializers.py`, and shared pricing/promotion rules in `backend/main/services/pricing.py`.
+- **Unified Session Authentication:** Uses Django's custom email-based `main.User` (`USERNAME_FIELD = 'email'`), session cookies, and CSRF protection. Guest shopping bags persist in Django sessions (`basket_id`) and automatically merge into the user's open bag upon login or registration.
+- **Authoritative Backend Pricing & Promotions:** Product prices, active percentage promotions (`Promotion`), variant price overrides, Cambodia delivery fees (`$2.50` standard under `$50.00`, free at `$50.00+`, `$5.00` express), and atomic stock decrements (`select_for_update()` inside `transaction.atomic()`) are strictly computed and enforced on the server.
+- **Automatic Stock Sync:** `post_save` / `post_delete` signals in `backend/main/signals.py` automatically update `Product.in_stock` whenever any variant's stock changes.
+- **Shop-Only vs. Try-On Studio Separation:** Regular products added in Django Admin (with a blank `studio_asset_id`) appear automatically in the **Shop**, **Men**, and **Women** pages, but never break or enter the interactive **Try-On Studio**.
 
 ---
 
-## 2. Database Model Extensions (`backend/main/models.py`)
+## 2. Database Models (`backend/main/models.py`)
+
+Migrations `0001`–`0009` manage the following tables in PostgreSQL (`xakufashion_db`):
 
 | Model | Purpose | Key Fields |
 |---|---|---|
-| `Product` | Core product record | `name`, `slug`, `price`, `compare_at_price`, `gender`, `category`, `collection`, `catalog_scope`, `is_featured`, `is_new_arrival`, `material_info`, `care_info`, `studio_asset_id`, `in_stock`, `active` |
-| `ProductVariant` | Purchasable SKU per size & color | `product`, `size`, `color_name`, `color_hex`, `sku`, `stock_quantity`, `price_override` |
-| `ProductImage` | Ordered photography + 300x300 Pillow thumbnails | `product`, `image`, `thumbnail`, `alt_text`, `view_type`, `sort_order` |
-| `WishlistItem` | Authenticated client saved items | `user`, `product`, `created_at` (unique per `user` + `product`) |
+| `Product` | Clothing item record | `name`, `slug` (unique), `price`, `compare_at_price`, `gender`, `category`, `collection`, `is_featured`, `is_new_arrival`, `material_info`, `care_info`, `studio_asset_id`, `in_stock`, `active`, `date_added` |
+| `ProductVariant` | Purchasable SKU per size & color | `product`, `size`, `color_name`, `color_hex`, `sku` (unique), `stock_quantity`, `price_override` |
+| `ProductImage` | Ordered photography + 300×300 Pillow thumbnails | `product`, `image`, `thumbnail`, `alt_text`, `view_type`, `sort_order` |
+| `Promotion` | Admin-managed `%` discount campaigns | `name`, `discount_percent` (1–90), `scope` (`all` \| `men` \| `women` \| `products`), `products`, `is_active` |
+| `ContactMessage` | Customer inquiries from `/contact` | `name`, `email`, `topic`, `message`, `status` (`new` \| `read` \| `replied`), `staff_note`, `created_at` |
+| `WishlistItem` | Authenticated customer saved items | `user`, `product`, `created_at` (unique per `user` + `product`) |
 | `Basket` / `BasketLine` | Session & user shopping bag | `user`, `status` (`OPEN` / `SUBMITTED`), `product`, `variant`, `quantity` |
-| `Order` / `OrderLine` | Confirmed order & line snapshots | `status`, `payment_method`, `delivery_method`, `subtotal`, `shipping_cost`, `total`, `size_snapshot`, `color_snapshot`, `unit_price` |
-| `Address` | Saved client addresses | `user`, `name`, `address1`, `address2`, `zip_code`, `city`, `country` (`uk`, `cam`, `us`) |
+| `Order` / `OrderLine` | Confirmed order & line snapshots | `status`, `payment_method`, `delivery_method`, `subtotal`, `shipping_cost`, `total`, `shipping_phone`, `size_snapshot`, `color_snapshot`, `unit_price` |
+| `Address` | Saved customer delivery addresses | `user`, `name`, `phone`, `address1`, `address2`, `zip_code`, `city`, `country` (default `cam`) |
 
 ---
 
@@ -41,19 +48,22 @@ Centralized in [`frontend/src/styles/tokens.css`](../frontend/src/styles/tokens.
 
 | Token | Hex | Visual Role |
 |---|---|---|
-| Ivory | `#F4F3EF` | Primary page background, showroom walls, light studio surfaces |
+| Ivory | `#F4F3EF` | Primary page background and clean storefront canvas |
 | Ivory Elevated | `#FAF9F6` | Elevated panels, form containers, drawers |
-| Ivory Muted | `#E9E7E0` | Skeleton loaders, subtle surfaces, hover states |
-| Obsidian | `#18191D` | Primary typography, primary CTAs, footer, dark editorial blocks |
-| Titanium | `#A9ADB4` | Borders, metallic showroom surfaces, muted text on dark surfaces |
+| Ivory Muted | `#E9E7E0` | Skeleton loaders, product card wells, subtle surfaces |
+| Obsidian | `#18191D` | Primary typography, primary CTAs, footer, dark editorial panels |
+| Titanium | `#A9ADB4` | Borders, metallic accents, secondary text on dark surfaces |
 | Titanium Dark | `#5C6068` | WCAG AA compliant secondary text on Ivory backgrounds |
-| Ice Blue | `#BDEEFF` | active highlights, subtle studio accents |
-| Champagne | `#E0C9A6` | Selected color/outfit states, luxury highlights, wishlist indicators |
+| Champagne | `#E0C9A6` | Selected states, luxury highlights, wordmark accent |
 
-- **Typography:** `Cormorant Garamond` (`--ws-font-display`) for editorial headings; `Plus Jakarta Sans` (`--ws-font-sans`) for UI controls, body copy, and pricing.
+- **Brand Marks:** `frontend/public/favicon.svg` (Obsidian `X` + Champagne `F` for light surfaces) and `frontend/public/logo-light.svg` (Ivory `X` + Champagne `F` for dark surfaces), rendered by `BrandLogo.jsx`.
+- **Typography:** `Cormorant Garamond` for editorial headings & wordmark; `Plus Jakarta Sans` for UI controls, body copy, and tabular lining numerals.
 
 ---
 
 ## 4. Performance & Bundle Strategy
 
-The home route loads the studio with React.lazy. The [studio](./studio-guide.md) fetches visible wardrobe images and decodes new outfit layers before crossfading. Frames share a single WebP per piece and color. Animations respond to user input, with an explicit reduced motion switch.
+- Routes are code-split via `React.lazy` in `frontend/src/App.jsx`.
+- The [Try-On Studio](./studio-guide.md) decodes outfit layers before crossfading and shares one WebP asset per garment colorway across `front`, `side`, and `back` views.
+- API state is cached with TanStack Query; search inputs are debounced.
+- Animations respect `prefers-reduced-motion` and provide an explicit reduced-motion control inside the studio.
