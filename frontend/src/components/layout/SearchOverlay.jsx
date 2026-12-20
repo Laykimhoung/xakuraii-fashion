@@ -43,25 +43,28 @@ export function SearchOverlay() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-obsidian/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 bg-obsidian/50 backdrop-blur-[2px] animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label="Search catalog"
       onClick={closeSearch}
     >
       <div
-        className="bg-ivory border-b border-obsidian/15 shadow-xl"
+        className="bg-ivory border-b border-obsidian/12 shadow-xl animate-slide-down"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="max-w-280 mx-auto px-4 sm:px-8 py-6">
-          <form onSubmit={handleSubmit} className="flex items-center gap-3 border-b border-obsidian pb-3">
-            <Search className="w-5 h-5 text-titanium-dark" />
+        <div className="max-w-280 mx-auto px-4 sm:px-8 py-6 sm:py-8">
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-3 border-b border-obsidian pb-3"
+          >
+            <Search className="w-5 h-5 text-titanium-dark shrink-0" strokeWidth={1.6} />
             <input
               type="search"
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search coats, pleated trousers, sneakers, collections..."
+              placeholder="Search coats, pleated trousers, sneakers, capsules..."
               aria-label="Search products"
               className="flex-1 bg-transparent text-base sm:text-lg text-obsidian placeholder:text-titanium outline-none"
             />
@@ -69,16 +72,16 @@ export function SearchOverlay() {
               type="button"
               onClick={closeSearch}
               aria-label="Close search"
-              className="p-1.5 text-titanium-dark hover:text-obsidian cursor-pointer"
+              className="p-1.5 text-titanium-dark hover:text-obsidian hover:bg-ivory-muted/70 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.6} />
             </button>
           </form>
 
           {debounced.trim().length > 0 && (
-            <div className="pt-5">
+            <div className="pt-6">
               {isFetching ? (
-                <p className="text-xs uppercase tracking-[0.12em] text-titanium-dark">
+                <p className="text-xs uppercase tracking-[0.14em] text-titanium-dark">
                   Searching catalog...
                 </p>
               ) : results.length === 0 ? (
@@ -86,7 +89,7 @@ export function SearchOverlay() {
                   No garments found for &ldquo;{debounced}&rdquo;.
                 </p>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {results.map((item) => (
                     <button
                       key={item.id}
@@ -95,7 +98,7 @@ export function SearchOverlay() {
                         closeSearch();
                         navigate(item.detail_url);
                       }}
-                      className="flex items-center gap-3.5 text-left p-2 hover:bg-ivory-muted/60 transition-colors cursor-pointer"
+                      className="flex items-center gap-3.5 text-left p-2 hover:bg-ivory-elevated border border-transparent hover:border-obsidian/10 transition-[background-color,border-color] duration-150 cursor-pointer"
                     >
                       <img
                         src={item.primary_image}
@@ -106,8 +109,8 @@ export function SearchOverlay() {
                         <p className="text-sm font-medium text-obsidian truncate">
                           {item.name}
                         </p>
-                        <p className="text-[11px] uppercase tracking-widest text-titanium-dark mt-0.5">
-                          {item.gender} · {item.collection || item.category}
+                        <p className="text-[11px] uppercase tracking-[0.1em] text-titanium-dark mt-0.5">
+                          {item.collection || item.category}
                         </p>
                         <PriceDisplay
                           price={item.price}
@@ -119,11 +122,11 @@ export function SearchOverlay() {
                   ))}
                 </div>
               )}
-              <div className="mt-4 pt-3 border-t border-obsidian/10 flex justify-end">
+              <div className="mt-5 pt-3 border-t border-obsidian/10 flex justify-end">
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="text-xs uppercase tracking-[0.12em] text-obsidian underline underline-offset-4 cursor-pointer"
+                  className="text-xs uppercase tracking-[0.14em] text-obsidian underline decoration-champagne decoration-2 underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer"
                 >
                   View all results in Shop
                 </button>

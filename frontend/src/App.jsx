@@ -53,8 +53,14 @@ const queryClient = new QueryClient({
 
 function RouteLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-titanium-dark">
-      Loading WEARSPACE...
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+      <span
+        className="w-2.5 h-2.5 border border-obsidian bg-champagne rotate-45 animate-pulse"
+        aria-hidden="true"
+      />
+      <span className="text-xs uppercase tracking-[0.2em] text-titanium-dark">
+        Loading XakuFashion
+      </span>
     </div>
   );
 }

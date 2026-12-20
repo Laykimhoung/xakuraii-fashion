@@ -38,7 +38,7 @@ export function useAuth() {
         queryClient.setQueryData(["cart"], data.cart);
       }
       invalidateUserData();
-      addToast("Welcome back to WEARSPACE.", "success");
+      addToast("Welcome back to XakuFashion.", "success");
     },
   });
 
@@ -53,7 +53,7 @@ export function useAuth() {
         queryClient.setQueryData(["cart"], data.cart);
       }
       invalidateUserData();
-      addToast("Your WEARSPACE account is ready.", "success");
+      addToast("Your XakuFashion account is ready.", "success");
     },
   });
 

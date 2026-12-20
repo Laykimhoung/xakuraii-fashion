@@ -25,7 +25,7 @@ export function CartDrawer() {
       footer={
         cart.items.length > 0 && (
           <div className="space-y-4">
-            <div className="space-y-1.5 text-sm">
+            <div className="space-y-1.5 text-sm tabular-nums">
               <div className="flex justify-between text-titanium-dark">
                 <span>Subtotal</span>
                 <span>${cart.subtotal}</span>
@@ -38,7 +38,7 @@ export function CartDrawer() {
                     : `$${cart.estimated_shipping}`}
                 </span>
               </div>
-              <div className="flex justify-between font-semibold text-obsidian pt-2 border-t border-obsidian/12">
+              <div className="flex justify-between font-semibold text-obsidian pt-2.5 border-t border-obsidian/10">
                 <span>Total</span>
                 <span>${cart.total}</span>
               </div>
@@ -78,34 +78,42 @@ export function CartDrawer() {
     >
       {cart.items.length === 0 ? (
         <div className="py-16 text-center space-y-4">
+          <div
+            className="w-8 h-px bg-champagne mx-auto mb-2"
+            aria-hidden="true"
+          />
           <p className="font-editorial text-2xl text-obsidian">
             Your bag is empty
           </p>
-          <p className="text-sm text-titanium-dark max-w-xs mx-auto">
-            Style an architectural look in the studio or browse seasonal pieces.
+          <p className="text-sm text-titanium-dark max-w-xs mx-auto leading-relaxed">
+            Style an outfit in the studio or explore our latest garments.
           </p>
-          <Button
-            variant="primary"
-            onClick={() => {
-              closeCart();
-              navigate("/shop");
-            }}
-          >
-            Explore Catalog
-          </Button>
+          <div className="pt-2">
+            <Button
+              variant="primary"
+              onClick={() => {
+                closeCart();
+                navigate("/shop");
+              }}
+            >
+              Explore Catalog
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="space-y-5">
           {/* Free shipping progress */}
           <div className="bg-ivory-elevated border border-obsidian/10 p-3.5">
-            <p className="text-xs text-obsidian">
+            <p className="text-xs text-obsidian tabular-nums">
               {remaining === 0
                 ? "Complimentary standard courier unlocked."
                 : `Add $${remaining.toFixed(2)} more for complimentary standard shipping.`}
             </p>
-            <div className="mt-2 h-1 bg-ivory-muted overflow-hidden">
+            <div className="mt-2.5 h-1 bg-ivory-muted overflow-hidden">
               <div
-                className="h-full bg-obsidian transition-all duration-300"
+                className={`h-full transition-[width] duration-300 ease-out ${
+                  remaining === 0 ? "bg-champagne-deep" : "bg-obsidian"
+                }`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -117,12 +125,12 @@ export function CartDrawer() {
                 <Link
                   to={`/product/${item.product_slug}`}
                   onClick={closeCart}
-                  className="shrink-0"
+                  className="shrink-0 overflow-hidden bg-ivory-muted"
                 >
                   <img
                     src={item.product_image}
                     alt={item.product_name}
-                    className="w-20 h-24 object-cover bg-ivory-muted"
+                    className="w-20 h-24 object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
                 </Link>
                 <div className="flex-1 min-w-0">
@@ -138,15 +146,17 @@ export function CartDrawer() {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       aria-label={`Remove ${item.product_name}`}
-                      className="text-titanium-dark hover:text-obsidian cursor-pointer"
+                      className="text-titanium-dark hover:text-obsidian transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.6} />
                     </button>
                   </div>
 
                   {(item.color_name || item.size) && (
                     <p className="text-xs text-titanium-dark mt-0.5">
-                      {item.color_name} {item.size ? `· Size ${item.size}` : ""}
+                      {[item.color_name, item.size ? `Size ${item.size}` : ""]
+                        .filter(Boolean)
+                        .join(" — ")}
                     </p>
                   )}
 
@@ -159,7 +169,7 @@ export function CartDrawer() {
                   )}
 
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center border border-obsidian/20 bg-ivory-elevated">
+                    <div className="inline-flex items-center border border-obsidian/18 bg-ivory-elevated">
                       <button
                         type="button"
                         aria-label="Decrease quantity"
@@ -169,11 +179,11 @@ export function CartDrawer() {
                             quantity: item.quantity - 1,
                           })
                         }
-                        className="p-1.5 text-obsidian hover:bg-ivory-muted cursor-pointer"
+                        className="p-1.5 text-obsidian hover:bg-ivory-muted transition-colors cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="px-2.5 text-xs font-medium">
+                      <span className="px-2.5 text-xs font-medium tabular-nums">
                         {item.quantity}
                       </span>
                       <button
@@ -186,13 +196,13 @@ export function CartDrawer() {
                             quantity: item.quantity + 1,
                           })
                         }
-                        className="p-1.5 text-obsidian hover:bg-ivory-muted disabled:opacity-35 cursor-pointer"
+                        className="p-1.5 text-obsidian hover:bg-ivory-muted disabled:opacity-35 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
 
-                    <span className="text-sm font-medium text-obsidian">
+                    <span className="text-sm font-medium text-obsidian tabular-nums">
                       ${item.line_subtotal}
                     </span>
                   </div>
