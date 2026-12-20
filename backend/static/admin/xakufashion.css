@@ -1,0 +1,436 @@
+/* XakuFashion Django Admin Theme
+   Official Palette: Ivory #F4F3EF | Obsidian #18191D | Titanium #A9ADB4 | Champagne #E0C9A6
+*/
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"],
+html[data-theme="auto"] {
+  --primary: #18191d;
+  --secondary: #18191d;
+  --accent: #e0c9a6;
+  --primary-fg: #f4f3ef;
+
+  --body-fg: #18191d;
+  --body-bg: #f4f3ef;
+  --body-quiet-color: #5c6068;
+  --body-medium-color: #26282e;
+  --body-loud-color: #18191d;
+
+  --header-color: #f4f3ef;
+  --header-branding-color: #f4f3ef;
+  --header-bg: #18191d;
+  --header-link-color: #e0c9a6;
+
+  --breadcrumbs-fg: #a9adb4;
+  --breadcrumbs-link-fg: #f4f3ef;
+  --breadcrumbs-bg: #26282e;
+
+  --link-fg: #18191d;
+  --link-hover-color: #b89868;
+  --link-selected-fg: #b89868;
+
+  --hairline-color: #e2dfd7;
+  --border-color: #d3cfc5;
+
+  --error-fg: #9f1239;
+  --message-success-bg: #f2e8d8;
+  --message-warning-bg: #f2e8d8;
+  --message-error-bg: #fdecef;
+
+  --darkened-bg: #faf9f6;
+  --selected-bg: #f2e8d8;
+  --selected-row: #f2e8d8;
+
+  --button-fg: #f4f3ef;
+  --button-bg: #18191d;
+  --button-hover-bg: #26282e;
+  --default-button-bg: #e0c9a6;
+  --default-button-hover-bg: #d4b98f;
+  --close-button-bg: #5c6068;
+  --close-button-hover-bg: #18191d;
+  --delete-button-bg: #9f1239;
+  --delete-button-hover-bg: #881337;
+
+  --object-tools-fg: #18191d;
+  --object-tools-bg: #e0c9a6;
+  --object-tools-hover-bg: #d4b98f;
+
+  --font-family-primary: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-family-display: "Cormorant Garamond", Georgia, serif;
+}
+
+/* Base layout */
+body {
+  background: var(--body-bg);
+  color: var(--body-fg);
+  font-family: var(--font-family-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-family-display);
+  font-weight: 500;
+  color: #18191d;
+  letter-spacing: -0.01em;
+}
+
+#content h1 {
+  font-size: 32px;
+  line-height: 1.1;
+  margin-bottom: 18px;
+}
+
+/* Top Header */
+#header {
+  background: #18191d;
+  color: #f4f3ef;
+  border-bottom: 1px solid rgba(224, 201, 166, 0.25);
+  padding: 14px 28px;
+}
+
+#branding {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+#site-name {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+#site-name a {
+  text-decoration: none;
+}
+
+#site-name .brand-xaku {
+  color: #f4f3ef;
+}
+
+#site-name .brand-fashion {
+  color: #e0c9a6;
+}
+
+.admin-badge {
+  font-family: var(--font-family-primary);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a9adb4;
+  border-left: 1px solid rgba(169, 173, 180, 0.35);
+  padding-left: 12px;
+}
+
+#user-tools {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a9adb4;
+}
+
+#user-tools a,
+#user-tools button {
+  color: #e0c9a6;
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+#user-tools a:hover,
+#user-tools button:hover {
+  color: #f4f3ef;
+  border-bottom-color: #e0c9a6;
+}
+
+/* Breadcrumbs */
+div.breadcrumbs {
+  background: #26282e;
+  color: #a9adb4;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+div.breadcrumbs a {
+  color: #f4f3ef;
+}
+
+div.breadcrumbs a:hover {
+  color: #e0c9a6;
+}
+
+/* Hide Django's default theme toggle so palette stays consistent */
+button.theme-toggle {
+  display: none;
+}
+
+/* Modules & Tables */
+.module {
+  background: #faf9f6;
+  border: 1px solid #e2dfd7;
+  border-radius: 0;
+  margin-bottom: 20px;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: #18191d;
+  color: #f4f3ef;
+  font-family: var(--font-family-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 11px 16px;
+}
+
+.module caption a.section:link,
+.module caption a.section:visited {
+  color: #e0c9a6;
+}
+
+#changelist {
+  background: transparent;
+}
+
+#changelist table thead th {
+  background: #f4f3ef;
+  border-bottom: 1px solid #18191d;
+  color: #18191d;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#changelist table tbody tr {
+  background: #faf9f6;
+  border-bottom: 1px solid #e9e7e0;
+}
+
+#changelist table tbody tr:hover {
+  background: #f2e8d8;
+}
+
+#changelist-filter {
+  background: #faf9f6;
+  border: 1px solid #e2dfd7;
+  border-left: 1px solid #e2dfd7;
+}
+
+#changelist-filter h2 {
+  background: #18191d;
+  color: #f4f3ef;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#changelist-filter li.selected a {
+  color: #18191d;
+  font-weight: 600;
+  border-left: 3px solid #e0c9a6;
+  padding-left: 8px;
+}
+
+/* Sidebar nav */
+#nav-sidebar {
+  background: #faf9f6;
+  border-right: 1px solid #e2dfd7;
+}
+
+#nav-sidebar .current-model {
+  background: #f2e8d8;
+}
+
+#nav-sidebar .current-model a {
+  color: #18191d;
+  font-weight: 600;
+}
+
+.toggle-nav-sidebar {
+  background: #faf9f6;
+  color: #18191d;
+  border-right: 1px solid #e2dfd7;
+}
+
+.toggle-nav-sidebar:hover {
+  background: #f2e8d8;
+}
+
+/* Object tools & Buttons */
+.object-tools a:link,
+.object-tools a:visited {
+  background: #e0c9a6;
+  color: #18191d;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+}
+
+.object-tools a:hover {
+  background: #d4b98f;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  background: #18191d;
+  color: #f4f3ef;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  transition: background-color 150ms ease;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover {
+  background: #26282e;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: #e0c9a6;
+  color: #18191d;
+  font-weight: 600;
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: #d4b98f;
+}
+
+.submit-row {
+  background: #faf9f6;
+  border: 1px solid #e2dfd7;
+  border-radius: 0;
+}
+
+/* Inputs */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="search"],
+textarea,
+select,
+.vTextField {
+  background: #ffffff;
+  color: #18191d;
+  border: 1px solid #d3cfc5;
+  border-radius: 0;
+  padding: 7px 10px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #18191d;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(224, 201, 166, 0.45);
+}
+
+/* Messages */
+ul.messagelist li {
+  border-radius: 0;
+  border-left: 3px solid #e0c9a6;
+  color: #18191d;
+}
+
+/* Login Page */
+body.login {
+  background: #f4f3ef;
+}
+
+body.login #container {
+  background: #faf9f6;
+  border: 1px solid #e2dfd7;
+  border-radius: 0;
+  box-shadow: 0 12px 32px rgba(24, 25, 29, 0.08);
+  max-width: 420px;
+  margin-top: 90px;
+}
+
+body.login #header {
+  justify-content: center;
+  padding: 24px 24px 20px;
+}
+
+body.login #branding {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+body.login .admin-badge {
+  border-left: none;
+  padding-left: 0;
+  color: #e0c9a6;
+}
+
+body.login #content {
+  padding: 28px 32px 32px;
+}
+
+body.login .submit-row {
+  background: transparent;
+  border: none;
+  padding: 16px 0 0;
+}
+
+body.login .submit-row input[type="submit"] {
+  width: 100%;
+  background: #18191d;
+  color: #f4f3ef;
+  padding: 12px 18px;
+}
+
+body.login .submit-row input[type="submit"]:hover {
+  background: #26282e;
+}
+
+/* Recent actions sidebar on dashboard */
+#content-related {
+  background: #faf9f6;
+  border: 1px solid #e2dfd7;
+}
+
+#content-related .module h2 {
+  background: #18191d;
+  color: #f4f3ef;
+}
+
+/* Pagination */
+.paginator a:link,
+.paginator a:visited {
+  background: #faf9f6;
+  border: 1px solid #d3cfc5;
+  color: #18191d;
+}
+
+.paginator a:hover {
+  background: #e0c9a6;
+  border-color: #18191d;
+}
