@@ -233,7 +233,28 @@ export function getGarmentsForGender(gender, category = "all") {
     .filter(item => category === "all" || (categoryKeys[item.category] || item.slot) === category);
 }
 
+const categoryFolders = {
+  "t-shirt": "t-shirts",
+  shirt: "shirts",
+  blouse: "blouses",
+  hoodie: "hoodies",
+  jacket: "jackets",
+  jeans: "jeans",
+  trousers: "trousers",
+  shorts: "shorts",
+  skirt: "skirts",
+  suit: "suits",
+  set: "sets",
+  dress: "dresses",
+  sneakers: "footwear",
+  loafers: "footwear",
+  boots: "footwear",
+  flats: "footwear",
+  platform: "footwear",
+};
+
 export function studioPhoto(id, color, onRail = false) {
+  const folder = categoryFolders[TRY_ON_ASSETS[id]?.category] || "base";
   const tone = color.name.toLowerCase().replaceAll(" ", "");
-  return `/studio/${onRail ? "rail-" : ""}${id}-${tone}.webp`;
+  return `/studio/${folder}/${onRail ? "rail-" : ""}${id}-${tone}.webp`;
 }

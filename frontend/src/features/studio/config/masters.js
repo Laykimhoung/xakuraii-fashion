@@ -4,7 +4,7 @@ import { TRY_ON_ASSETS, studioPhoto } from "./assetManifest.js";
 // Centre lines stay fixed. Widths describe the form under the fabric.
 export const MASTERS = {
   men: {
-    src: "/studio/master-men.webp", width: 380, height: 887, floor: 874,
+    src: "/studio/base/master-men.webp", width: 380, height: 887, floor: 874,
     collarEnd: 215, collarInset: 0,
     shoulderY: 154, chestY: 235, waistY: 397, hipY: 446, wristY: 426,
     kneeY: 607, ankleY: 803, legStart: 592, armStart: 248,
@@ -16,7 +16,7 @@ export const MASTERS = {
       wrists: [74, 306], knees: [142, 238], ankles: [136, 244], heels: [136, 244], toes: [131, 249] },
   },
   women: {
-    src: "/studio/master-women.webp", width: 310, height: 724, floor: 717,
+    src: "/studio/base/master-women.webp", width: 310, height: 724, floor: 717,
     collarEnd: 170, collarInset: 32,
     shoulderY: 124, chestY: 188, waistY: 321, hipY: 366, wristY: 350,
     kneeY: 495, ankleY: 656, legStart: 414, armStart: 122,

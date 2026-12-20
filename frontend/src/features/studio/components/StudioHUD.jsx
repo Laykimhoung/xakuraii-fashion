@@ -260,7 +260,7 @@ export function StudioHUD({ screen, studioCatalogMap, onOpenShopLook }) {
         <div className="room">
           <motion.div className="interior" initial={false} animate={{ scale: Math.max(1, zoom) }}
             transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}>
-            <img className="architecture" src="/studio/showroom.webp" alt="" draggable="false" fetchPriority="high" />
+            <img className="architecture" src="/studio/base/showroom.webp" alt="" draggable="false" fetchPriority="high" />
           </motion.div>
           <div className="rails">
             {pages.map(page => (
