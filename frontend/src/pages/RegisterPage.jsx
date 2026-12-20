@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { BrandLogo } from "../components/common/BrandLogo";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { Button } from "../components/ui/Button";
@@ -38,23 +39,19 @@ export function RegisterPage() {
       <div className="hidden lg:block lg:col-span-6 relative bg-obsidian overflow-hidden">
         <img
           src="/images/editorial-women.jpg"
-          alt="XakuFashion Editorial"
+          alt="Xakuraii Fashion Editorial"
           className="absolute inset-0 w-full h-full object-cover opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/30 to-obsidian/20" />
         <div className="relative z-10 h-full flex flex-col justify-between p-12 text-ivory">
-          <Link
-            to="/"
-            className="font-editorial text-2xl font-medium tracking-[0.06em]"
-          >
-            <span className="text-ivory">Xaku</span>
-            <span className="text-champagne">Fashion</span>
+          <Link to="/" aria-label="Xakuraii Fashion home" className="inline-flex items-center">
+            <BrandLogo tone="light" size="lg" />
           </Link>
 
           <div className="space-y-4 max-w-md">
             <span className="block w-8 h-px bg-champagne" aria-hidden="true" />
             <h2 className="font-editorial text-4xl font-normal leading-[1.08]">
-              Join XakuFashion for effortless styling and local delivery.
+              Join Xakuraii Fashion for effortless styling and local delivery.
             </h2>
             <p className="text-sm text-ivory/75 leading-relaxed">
               Create your free account to save favorites across devices, store

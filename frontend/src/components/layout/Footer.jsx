@@ -1,16 +1,13 @@
 import { Link } from "react-router-dom";
+import { BrandLogo } from "../common/BrandLogo";
 
 export function Footer() {
   return (
     <footer className="bg-obsidian text-ivory border-t border-titanium/15">
       <div className="max-w-360 mx-auto px-4 sm:px-8 py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-5 space-y-5">
-          <Link
-            to="/"
-            className="inline-flex items-center font-editorial text-2xl font-medium tracking-[0.06em] leading-none"
-          >
-            <span className="text-ivory">Xaku</span>
-            <span className="text-champagne">Fashion</span>
+          <Link to="/" aria-label="Xakuraii Fashion home" className="inline-flex items-center">
+            <BrandLogo tone="light" size="lg" />
           </Link>
           <p className="text-sm text-titanium max-w-sm leading-relaxed">
             Modern everyday clothing designed for comfort and easy styling —
@@ -112,7 +109,7 @@ export function Footer() {
 
       <div className="border-t border-titanium/15">
         <div className="max-w-360 mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-titanium">
-          <span>© {new Date().getFullYear()} XakuFashion</span>
+          <span>© {new Date().getFullYear()} Xakuraii Fashion</span>
           <span className="flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-ivory" aria-hidden="true" />
             <span className="inline-block w-2 h-2 rounded-full bg-obsidian border border-titanium/40" aria-hidden="true" />

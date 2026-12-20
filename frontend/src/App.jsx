@@ -59,7 +59,7 @@ function RouteLoader() {
         aria-hidden="true"
       />
       <span className="text-xs uppercase tracking-[0.2em] text-titanium-dark">
-        Loading XakuFashion
+        Loading Xakuraii Fashion
       </span>
     </div>
   );

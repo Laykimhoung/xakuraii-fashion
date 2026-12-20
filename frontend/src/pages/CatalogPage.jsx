@@ -306,7 +306,7 @@ export function CatalogPage({ fixedGender = null }) {
           <div className="flex items-center gap-2.5">
             <span className="w-5 h-px bg-champagne" aria-hidden="true" />
             <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-              XakuFashion Shop
+              Xakuraii Fashion Shop
             </p>
           </div>
           <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05] capitalize">

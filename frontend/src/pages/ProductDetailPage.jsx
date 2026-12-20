@@ -225,7 +225,7 @@ export function ProductDetailPage() {
           <div className="lg:sticky lg:top-24 space-y-6">
           <div className="border-b border-obsidian/12 pb-5 space-y-2">
             <p className="text-[11px] uppercase tracking-[0.16em] text-titanium-dark">
-              {product.collection || "XakuFashion"} — {product.category}
+              {product.collection || "Xakuraii Fashion"} — {product.category}
             </p>
             <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-[1.08]">
               {product.name}

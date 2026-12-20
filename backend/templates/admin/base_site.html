@@ -1,29 +1,38 @@
 {% extends "admin/base.html" %}
 {% load static %}
 
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | XakuFashion Admin{% endblock %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Xakuraii Fashion Admin{% endblock %}
 
 {% block extrastyle %}
   {{ block.super }}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="{% static 'admin/xakufashion.css' %}" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'admin/logo.svg' %}" />
+  <link rel="stylesheet" href="{% static 'admin/xakufashion.css' %}?v=2" />
 {% endblock %}
 
 {% block branding %}
   <div id="site-name">
-    <a href="{% url 'admin:index' %}">
-      <span class="brand-xaku">Xaku</span><span class="brand-fashion">Fashion</span>
+    <a href="{% url 'admin:index' %}" class="brand-lockup">
+      <img src="{% static 'admin/logo-light.svg' %}" alt="" class="brand-logo-img" />
+      <span class="brand-wordmark">
+        <span class="brand-xaku">Xakuraii</span>
+        <span class="brand-fashion">Fashion</span>
+      </span>
     </a>
   </div>
-  <span class="admin-badge">Atelier Admin</span>
+  <span class="admin-badge">Store Admin</span>
 {% endblock %}
 
 {% block welcome-msg %}
-  <a href="http://localhost:5173" target="_blank" rel="noopener">Storefront</a> /
+  <a href="{% url 'admin:main_product_changelist' %}">Clothes</a> /
+  <a href="{% url 'admin:main_productvariant_changelist' %}">Stock</a> /
+  <a href="{% url 'admin:main_promotion_changelist' %}">Promotions</a> /
+  <a href="{% url 'admin:main_contactmessage_changelist' %}">Messages</a> /
+  <a href="http://localhost:5173/shop" target="_blank" rel="noopener">Open Shop</a> /
   {{ block.super }}
 {% endblock %}

@@ -5,6 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useCart } from "../../hooks/useCart";
 import { useWishlist } from "../../hooks/useWishlist";
 import { useUiStore } from "../../store/useUiStore";
+import { BrandLogo } from "../common/BrandLogo";
 
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
@@ -61,12 +62,8 @@ export function Navbar() {
             )}
           </button>
 
-          <Link
-            to="/"
-            className="flex items-center shrink-0 font-editorial text-xl sm:text-2xl font-medium tracking-[0.06em] leading-none"
-          >
-            <span className="text-obsidian">Xaku</span>
-            <span className="text-champagne-deep">Fashion</span>
+          <Link to="/" aria-label="Xakuraii Fashion home" className="flex items-center shrink-0">
+            <BrandLogo tone="dark" size="md" />
           </Link>
         </div>
 

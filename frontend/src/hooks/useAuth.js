@@ -38,7 +38,7 @@ export function useAuth() {
         queryClient.setQueryData(["cart"], data.cart);
       }
       invalidateUserData();
-      addToast("Welcome back to XakuFashion.", "success");
+      addToast("Welcome back to Xakuraii Fashion.", "success");
     },
   });
 
@@ -53,7 +53,7 @@ export function useAuth() {
         queryClient.setQueryData(["cart"], data.cart);
       }
       invalidateUserData();
-      addToast("Your XakuFashion account is ready.", "success");
+      addToast("Your Xakuraii Fashion account is ready.", "success");
     },
   });
 

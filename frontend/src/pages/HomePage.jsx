@@ -105,7 +105,7 @@ export function HomePage() {
           <div className="group relative aspect-4/5 bg-obsidian overflow-hidden">
             <img
               src="/images/editorial-men.jpg"
-              alt="XakuFashion Men's Collection"
+              alt="Xakuraii Fashion Men's Collection"
               loading="lazy"
               className="w-full h-full object-cover opacity-88 transition-transform duration-700 ease-out group-hover:scale-[1.035]"
             />
@@ -138,7 +138,7 @@ export function HomePage() {
           <div className="group relative aspect-4/5 bg-obsidian overflow-hidden">
             <img
               src="/images/editorial-women.jpg"
-              alt="XakuFashion Women's Collection"
+              alt="Xakuraii Fashion Women's Collection"
               loading="lazy"
               className="w-full h-full object-cover opacity-88 transition-transform duration-700 ease-out group-hover:scale-[1.035]"
             />
@@ -354,7 +354,7 @@ export function HomePage() {
           <div className="lg:col-span-6 aspect-4/3 bg-ivory-muted overflow-hidden border border-obsidian/10">
             <img
               src="/images/editorial-atelier.jpg"
-              alt="XakuFashion Atelier"
+              alt="Xakuraii Fashion Atelier"
               loading="lazy"
               className="w-full h-full object-cover"
             />
@@ -363,14 +363,14 @@ export function HomePage() {
             <div className="flex items-center gap-2.5">
               <span className="w-5 h-px bg-champagne" aria-hidden="true" />
               <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                About XakuFashion
+                About Xakuraii Fashion
               </p>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-obsidian leading-[1.06] tracking-tight">
               Clean design, great fit, and outfits you can try before buying.
             </h2>
             <p className="text-base text-titanium-dark leading-relaxed max-w-xl">
-              XakuFashion brings everyday wardrobe staples together with an
+              Xakuraii Fashion brings everyday wardrobe staples together with an
               interactive styling studio. Mix tops, bottoms, jackets, and shoes
               in real time — then order your exact size with fast local
               delivery across Cambodia.

@@ -100,7 +100,7 @@ export function WishlistPage() {
             <div className="hidden lg:block lg:col-span-5 relative min-h-80">
               <img
                 src="/images/editorial-atelier.jpg"
-                alt="XakuFashion collection"
+                alt="Xakuraii Fashion collection"
                 className="w-full h-full object-cover opacity-85"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-obsidian/55 to-transparent" />
