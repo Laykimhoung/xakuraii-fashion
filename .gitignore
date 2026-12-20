@@ -96,7 +96,6 @@ $RECYCLE.BIN/
 .Spotlight-V100
 .Trashes
 
-# Frontend & Blender Previews
+# Frontend build & dependencies
 frontend/node_modules/
 frontend/dist/
-scripts/blender/preview/

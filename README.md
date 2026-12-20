@@ -25,21 +25,20 @@ XakuFashion/
 │   │   └── tests/                    # 15 original BookTime tests + 5 WEARSPACE API test suites
 │   ├── media/                        # Uploaded product images & Pillow 300x300 thumbnails
 │   └── requirements.txt
-├── frontend/                         # React (JavaScript JSX) + Vite + Tailwind CSS + GSAP + Motion
-│   ├── public/
-│   │   ├── images/                   # Editorial lookbook imagery
-│   │   └── studio/                   # Showroom, transparent hangers and fitted layers
-│   └── src/
-│       ├── components/               # Reusable UI primitives, Navbar, Footer, CartDrawer, SearchOverlay
-│       ├── features/
-│       │   ├── products/             # ProductCard
-│       │   └── studio/               # Styling Studio (assetManifest, useStudioStore, scenes, StudioHUD, ShopLookDrawer)
-│       ├── hooks/                    # useAuth, useCart, useWishlist, useDebounce, useReducedMotion
-│       ├── pages/                    # Home, Catalog, Collections, ProductDetail, Cart, Checkout, Account, OrderDetail, Wishlist, Auth, Contact
-│       ├── services/                 # CSRF-aware fetch client & domain API modules
-│       ├── store/                    # Zustand UI state
-│       └── styles/                   # Official WEARSPACE color tokens & Tailwind v4 CSS
-└── scripts/blender/                  # Legacy tools, unused by the storefront
+└── frontend/                         # React (JavaScript JSX) + Vite + Tailwind CSS + GSAP + Motion
+    ├── public/
+    │   ├── images/                   # Editorial lookbook imagery
+    │   └── studio/                   # Showroom, transparent hangers and fitted layers
+    └── src/
+        ├── components/               # Reusable UI primitives, Navbar, Footer, CartDrawer, SearchOverlay
+        ├── features/
+        │   ├── products/             # ProductCard
+        │   └── studio/               # Styling Studio (assetManifest, useStudioStore, scenes, StudioHUD, ShopLookDrawer)
+        ├── hooks/                    # useAuth, useCart, useWishlist, useDebounce, useReducedMotion
+        ├── pages/                    # Home, Catalog, Collections, ProductDetail, Cart, Checkout, Account, OrderDetail, Wishlist, Auth, Contact
+        ├── services/                 # CSRF-aware fetch client & domain API modules
+        ├── store/                    # Zustand UI state
+        └── styles/                   # Official WEARSPACE color tokens & Tailwind v4 CSS
 ```
 
 ---
