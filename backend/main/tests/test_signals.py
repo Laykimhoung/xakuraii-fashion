@@ -1,46 +1,40 @@
-from django.test import TestCase
-from main import models
-from django.core.files.images import ImageFile
+import tempfile
 from decimal import Decimal
-from PIL import Image
 from io import BytesIO
 
-class TestSignal( TestCase ):
+from django.core.files.base import ContentFile
+from django.test import TestCase, override_settings
+from PIL import Image
+
+from main import models
+
+
+class TestThumbnailSignal(TestCase):
+    @override_settings(MEDIA_ROOT=tempfile.gettempdir())
     def test_thumbnails_are_generated_on_save(self):
-        # Create a Product
-        product = models.Product(
-            name="The cathedral and the bazaar",
-            price=Decimal( "10.00" ),
+        product = models.Product.objects.create(
+            name="Sample Studio Tee",
+            slug="sample-studio-tee",
+            price=Decimal("14.00"),
+            category="t-shirt",
         )
-        product.save()
-        # Attach a ProductImage
-        with open( "main/fixtures/the-cathedral-the-bazaar.jpg", "rb" ) as f:
-            image = models.ProductImage(
-                product=product,
-                image=ImageFile( f, name="tctb.jpg" ),
-            )
-            with self.assertLogs( "main", level="INFO" ) as cm:
-                image.save( )
-                self.assertGreaterEqual( len( cm.output ), 1 )
+        raw = BytesIO()
+        Image.new("RGB", (600, 800), (236, 234, 228)).save(raw, format="JPEG")
+        image = models.ProductImage(
+            product=product,
+            image=ContentFile(raw.getvalue(), name="sample-studio-tee.jpg"),
+        )
+        with self.assertLogs("main", level="INFO") as cm:
+            image.save()
+            self.assertGreaterEqual(len(cm.output), 1)
 
-        # Get the thumbnail from DB
-        image.refresh_from_db( )
-        thumb_bytes = image.thumbnail.read( )
+        image.refresh_from_db()
+        thumb_bytes = image.thumbnail.read()
+        thumb_image = Image.open(BytesIO(thumb_bytes))
 
-        # Use Pillow to open thumbnail
-        thumb_image = Image.open( BytesIO( thumb_bytes ) )
+        self.assertLessEqual(thumb_image.width, 300)
+        self.assertLessEqual(thumb_image.height, 300)
+        self.assertEqual(thumb_image.format, "JPEG")
 
-
-        # 1. Thumbnail exists
-        self.assertIsNotNone( thumb_image )
-
-        # 2. Check size is within 300x300
-        self.assertLessEqual( thumb_image.width, 300 )
-        self.assertLessEqual( thumb_image.height, 300 )
-
-        # 3. Check format is JPEG
-        self.assertEqual( thumb_image.format, "JPEG" )
-
-        # Cleanup ( optional but good practice )
-        image.thumbnail.delete( save=False )
-        image.image.delete( save=False )
+        image.thumbnail.delete(save=False)
+        image.image.delete(save=False)

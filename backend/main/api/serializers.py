@@ -1,8 +1,9 @@
 from decimal import Decimal
+
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from . import models
+from main import models
 
 
 def build_media_url(request, field_file):
@@ -173,6 +174,7 @@ class ProductDetailSerializer(ProductListSerializer):
             "description",
             "material_info",
             "care_info",
+            "date_added",
             "date_updated",
             "tags",
             "variants",
@@ -231,6 +233,7 @@ class AddressSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "name",
+            "phone",
             "address1",
             "address2",
             "zip_code",
@@ -271,6 +274,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "billing_city",
             "billing_country",
             "shipping_name",
+            "shipping_phone",
             "shipping_address1",
             "shipping_address2",
             "shipping_zip_code",

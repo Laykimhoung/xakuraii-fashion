@@ -298,22 +298,15 @@ class Command(BaseCommand):
         thumb_dir = Path(settings.MEDIA_ROOT) / "product-thumbnails"
 
         with transaction.atomic():
-            self.stdout.write("Removing old fashion orders, baskets, wishlists, and products...")
-            fashion_products = models.Product.objects.filter(catalog_scope="fashion")
-            fashion_orders = list(
-                models.Order.objects.filter(lines__product__in=fashion_products)
-                .distinct()
-                .values_list("id", flat=True)
-            )
-            models.OrderLine.objects.filter(product__in=fashion_products).delete()
-            if fashion_orders:
-                models.Order.objects.filter(id__in=fashion_orders, lines__isnull=True).delete()
-            models.BasketLine.objects.filter(product__in=fashion_products).delete()
-            models.WishlistItem.objects.filter(product__in=fashion_products).delete()
-            models.ProductImage.objects.filter(product__in=fashion_products).delete()
-            models.ProductVariant.objects.filter(product__in=fashion_products).delete()
-            deleted_count, _ = fashion_products.delete()
-            self.stdout.write(f"Deleted {deleted_count} old fashion records (legacy records preserved).")
+            self.stdout.write("Clearing existing catalog, baskets, orders, and wishlists...")
+            models.OrderLine.objects.all().delete()
+            models.Order.objects.all().delete()
+            models.BasketLine.objects.all().delete()
+            models.WishlistItem.objects.all().delete()
+            models.ProductImage.objects.all().delete()
+            models.ProductVariant.objects.all().delete()
+            deleted_count, _ = models.Product.objects.all().delete()
+            self.stdout.write(f"Deleted {deleted_count} existing products.")
 
             for folder in (img_dir, thumb_dir):
                 if folder.exists():
@@ -364,7 +357,6 @@ class Command(BaseCommand):
                     gender=gender,
                     category=db_cat,
                     collection=collection,
-                    catalog_scope="fashion",
                     active=True,
                     in_stock=True,
                     is_featured=asset_id in FEATURED_IDS,

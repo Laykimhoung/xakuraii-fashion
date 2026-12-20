@@ -1,9 +1,12 @@
 from decimal import Decimal
 import logging
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MinValueValidator
-from django.contrib.auth.models import (AbstractUser, BaseUserManager)
 from django.db import models, transaction
+from django.utils import timezone
+
 from . import exceptions
+from .services.pricing import calculate_shipping
 
 logger = logging.getLogger(__name__)
 
@@ -50,11 +53,6 @@ class Product(models.Model):
         ("sneakers", "Footwear"),
         ("dress", "Dresses"),
         ("accessories", "Accessories"),
-        ("general", "General"),
-    )
-    CATALOG_SCOPE_CHOICES = (
-        ("fashion", "Fashion"),
-        ("legacy", "Legacy"),
     )
 
     name = models.CharField(max_length=120)
@@ -63,21 +61,19 @@ class Product(models.Model):
     compare_at_price = models.DecimalField(
         max_digits=8, decimal_places=2, null=True, blank=True
     )
-    slug = models.SlugField(max_length=48)
+    slug = models.SlugField(max_length=48, unique=True)
     active = models.BooleanField(default=True)
     in_stock = models.BooleanField(default=True)
+    date_added = models.DateTimeField(default=timezone.now, editable=False)
     date_updated = models.DateTimeField(auto_now=True)
     tags = models.ManyToManyField(ProductTag, blank=True)
     gender = models.CharField(
         max_length=12, choices=GENDER_CHOICES, default="unisex", blank=True
     )
     category = models.CharField(
-        max_length=32, choices=CATEGORY_CHOICES, default="general", blank=True
+        max_length=32, choices=CATEGORY_CHOICES, default="t-shirt", blank=True
     )
     collection = models.CharField(max_length=64, blank=True, default="")
-    catalog_scope = models.CharField(
-        max_length=16, choices=CATALOG_SCOPE_CHOICES, default="fashion", db_index=True
-    )
     is_featured = models.BooleanField(default=False)
     is_new_arrival = models.BooleanField(default=False)
     material_info = models.CharField(max_length=160, blank=True, default="")
@@ -174,12 +170,13 @@ class User(AbstractUser):
 
 class Address(models.Model):
     SUPPORTED_COUNTRIES = (
-        ("uk", "United Kingdom"),
         ("cam", "Cambodia"),
+        ("uk", "United Kingdom"),
         ("us", "United States of America"),
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=60)
+    phone = models.CharField(max_length=24, blank=True, default="")
     address1 = models.CharField("Address line 1", max_length=60)
     address2 = models.CharField("Address line 2", max_length=60, blank=True)
     zip_code = models.CharField(
@@ -187,7 +184,7 @@ class Address(models.Model):
     )
     city = models.CharField(max_length=60)
     country = models.CharField(
-        max_length=3, choices=SUPPORTED_COUNTRIES
+        max_length=3, choices=SUPPORTED_COUNTRIES, default="cam"
     )
     def __str__(self):
         return ", ".join(
@@ -271,12 +268,7 @@ class Basket(models.Model):
                     unit_price = line.product.price
                 subtotal += unit_price * line.quantity
 
-            if delivery_method == "express":
-                shipping_cost = Decimal("5.00")
-            elif subtotal >= Decimal("50.00"):
-                shipping_cost = Decimal("0.00")
-            else:
-                shipping_cost = Decimal("2.50")
+            shipping_cost = calculate_shipping(subtotal, delivery_method)
 
             total = subtotal + shipping_cost
             initial_status = (
@@ -298,6 +290,7 @@ class Basket(models.Model):
                 "billing_city": billing_address.city,
                 "billing_country": billing_address.country,
                 "shipping_name": shipping_address.name,
+                "shipping_phone": shipping_address.phone,
                 "shipping_address1": shipping_address.address1,
                 "shipping_address2": shipping_address.address2,
                 "shipping_zip_code": shipping_address.zip_code,
@@ -409,6 +402,7 @@ class Order(models.Model):
     billing_country = models.CharField(max_length=3)
 
     shipping_name = models.CharField(max_length=60)
+    shipping_phone = models.CharField(max_length=24, blank=True, default="")
     shipping_address1 = models.CharField(max_length=60)
     shipping_address2 = models.CharField(max_length=60, blank=True)
     shipping_zip_code = models.CharField(max_length=12)
