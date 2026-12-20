@@ -1,5 +1,6 @@
 from io import BytesIO
 import logging
+import os
 from PIL import Image
 from django.core.files.base import ContentFile
 from django.db.models.signals import pre_save
@@ -20,7 +21,7 @@ def generate_thumbnail( sender, instance, **kwargs ):
     temp_thumb.seek( 0 )
     # set save=False, otherwise it will run in an infinite loop
     instance.thumbnail.save(
-        instance.image.name,
+        os.path.basename(instance.image.name),
         ContentFile( temp_thumb.read( ) ),
         save=False,
     )

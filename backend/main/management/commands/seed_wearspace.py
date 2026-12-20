@@ -633,17 +633,32 @@ class Command(BaseCommand):
                         },
                     )
 
-            # Attach primary ProductImage once (preserves idempotency)
+            # Attach primary ProductImage once without creating duplicate files on disk
             img_path = os.path.join(fixtures_dir, item["image_file"])
             if os.path.exists(img_path) and not product.productimage_set.exists():
-                with open(img_path, "rb") as f:
-                    pi = models.ProductImage(
-                        product=product,
-                        alt_text=item["name"],
-                        view_type="front",
-                        sort_order=0,
-                    )
-                    pi.image.save(item["image_file"], File(f), save=True)
+                existing = models.ProductImage.objects.filter(
+                    image=f"product-images/{item['image_file']}"
+                ).first()
+                if existing:
+                    models.ProductImage.objects.bulk_create([
+                        models.ProductImage(
+                            product=product,
+                            image=existing.image.name,
+                            thumbnail=existing.thumbnail.name if existing.thumbnail else "",
+                            alt_text=item["name"],
+                            view_type="front",
+                            sort_order=0,
+                        )
+                    ])
+                else:
+                    with open(img_path, "rb") as f:
+                        pi = models.ProductImage(
+                            product=product,
+                            alt_text=item["name"],
+                            view_type="front",
+                            sort_order=0,
+                        )
+                        pi.image.save(item["image_file"], File(f), save=True)
 
         self.stdout.write(
             self.style.SUCCESS(
