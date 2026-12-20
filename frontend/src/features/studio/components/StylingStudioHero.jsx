@@ -5,6 +5,8 @@ import { fetchStudioCatalog } from "../../../services/studioApi";
 import { useUiStore } from "../../../store/useUiStore";
 import { useStudioStore } from "../store/useStudioStore";
 import "../studio.css";
+import { MASTERS } from "../config/masters";
+import { warmPhoto } from "../scenes/photoCache";
 import { useExpandedStudio } from "./useExpandedStudio";
 import { ShopLookDrawer } from "./ShopLookDrawer";
 import { StudioHUD } from "./StudioHUD";
@@ -16,6 +18,10 @@ export function StylingStudioHero() {
   const setShopLookOpen = useUiStore((s) => s.setShopLookOpen);
 
   const screen = useExpandedStudio(shopLookOpen);
+
+  useEffect(() => {
+    for (const { src } of Object.values(MASTERS)) warmPhoto(src);
+  }, []);
 
   const { data } = useQuery({
     queryKey: ["studio", "catalog"],

@@ -5,7 +5,7 @@ import { useCart } from "../../../hooks/useCart";
 import { useUiStore } from "../../../store/useUiStore";
 import { Button } from "../../../components/ui/Button";
 import { Drawer } from "../../../components/ui/Drawer";
-import { GARMENT_MANIFEST, studioPhoto } from "../config/assetManifest";
+import { TRY_ON_ASSETS, studioPhoto } from "../config/assetManifest";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
@@ -26,11 +26,10 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
       outfit.upper,
       outfit.lower,
       outfit.footwear,
-      outfit.accessory,
     ].filter(Boolean);
 
     return ids.map((assetId) => {
-      const manifest = GARMENT_MANIFEST[assetId];
+      const manifest = TRY_ON_ASSETS[assetId];
       const product = manifest.preview ? null : studioCatalogMap?.[assetId] || null;
       const colorName =
         selectedColors[assetId]?.name || manifest?.defaultColor || "";
@@ -163,7 +162,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-                        {manifest?.slot} · {colorName}
+                        {manifest.category === "set" ? "Matching set" : manifest.category} · {colorName}
                       </p>
                       <h3 className="text-sm font-semibold text-obsidian">
                         {product ? product.name : manifest?.label}

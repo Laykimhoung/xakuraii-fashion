@@ -1,37 +1,21 @@
 import { warmPhoto } from "./photoCache";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { studioPhoto } from "../config/assetManifest";
+import { TRY_ON_ASSETS } from "../config/assetManifest";
+import { outfitLayers } from "../config/masters";
 import { useStudioStore } from "../store/useStudioStore";
 
 const angles = ["front", "side", "back", "left"];
 
-// The three exposures share a baseline. The fourth stop mirrors the profile.
-function layersFor(outfit, colors, view) {
-  const { upper, lower, fullbody, outerwear, footwear, accessory } = outfit;
-  const photo = id => studioPhoto(id, colors[id]);
-  const layers = [];
-  if (lower) layers.push({ src: photo(lower) });
-  if (!outerwear) {
-    layers.push({ src: photo(upper || fullbody) });
-  } else {
-    // Only the neckline and skirt can show through a buttoned jacket.
-    if (fullbody) layers.push({ src: studioPhoto(fullbody + "-skirt", colors[fullbody]) });
-    if (view === "front" && outerwear.endsWith("_jacket")) layers.push({ src: photo(upper || fullbody), mask: "collar" });
-    layers.push({ src: photo(outerwear) });
-  }
-  // Each hem has its own matching shoe cutout.
-  if (colors[footwear].name !== "Ivory") {
-    layers.push({ src: studioPhoto((lower || fullbody) + "-shoes", colors[footwear]) });
-  }
-  if (accessory && view !== "back") layers.push({ src: photo(accessory) });
-  return layers;
-}
-
 export function Mannequin({ modelRef }) {
-  const { activeGender, outfits, hideJacket, selectedColors, view, setView, zoom, setZoom, reduceMotion } = useStudioStore();
+  const { activeGender, outfits, focusedAssetId, hideJacket, selectedColors, view, setView, zoom, setZoom, reduceMotion } = useStudioStore();
   const outfit = outfits[activeGender];
-  const layers = layersFor(hideJacket ? { ...outfit, outerwear: null } : outfit, selectedColors, view);
+  // Keep the selected area in frame as the camera moves in. At normal scale
+  // all the exposures share the same ground line.
+  const slot = TRY_ON_ASSETS[focusedAssetId].slot;
+  const anchor = slot === "footwear" ? 98 : slot === "lower" ? 85 : 6;
+  const shift = (1 - zoom) * ((zoom <= 1 ? 100 : anchor) - 65);
+  const layers = outfitLayers(outfit, selectedColors, view, hideJacket);
   const frame = JSON.stringify({ layers, view });
   const [ready, setReady] = useState(frame);
   const current = JSON.parse(ready);
@@ -42,7 +26,8 @@ export function Mannequin({ modelRef }) {
   useEffect(() => {
     if (frame === ready) return;
     let cancelled = false;
-    const preload = JSON.parse(frame).layers.map(({ src }) => warmPhoto(src, "high"));
+    const urls = new Set(JSON.parse(frame).layers.map(layer => layer.src));
+    const preload = Array.from(urls, src => warmPhoto(src, "high"));
     Promise.allSettled(preload).then(() => {
       if (!cancelled) setReady(frame);
     });
@@ -96,15 +81,15 @@ export function Mannequin({ modelRef }) {
       }}
     >
       <motion.div className="model" ref={modelRef} initial={false}
-        animate={{ scale: zoom, y: Math.max(0, 1 - zoom) * 35 + "%" }}
+        animate={{ scale: zoom, y: shift + "%" }}
         transition={{ duration: reduceMotion ? 0 : 0.32, ease: "easeOut" }}>
         <AnimatePresence initial={false}>
           <motion.div className="model-exposure" key={ready}
             role="img" aria-label={`${activeGender === "men" ? "Male" : "Female"} mannequin, ${current.view} view`}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, zIndex: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}>
-            {current.layers.map(({ src, mask }) => (
-              <span key={src + mask} className={mask}>
+            {current.layers.map(({ src, clip }) => (
+              <span key={src + clip} style={{ clipPath: clip }}>
                 <img alt="" fetchPriority="high" draggable="false" src={src}
                   style={{ left: [0, -100, -200, -100][angles.indexOf(current.view)] + "%",
                     transform: current.view === "left" ? "scaleX(-1)" : undefined }} />

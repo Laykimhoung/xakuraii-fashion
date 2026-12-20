@@ -14,6 +14,8 @@
   height: clamp(510px, calc(100svh - 65px - var(--dock)), 1050px);
   position: relative;
   overflow: hidden;
+  /* Keep focus on edge hangers from scrolling the entire room sideways. */
+  overflow: clip;
   isolation: isolate;
   background: #d7d3cc;
   user-select: none;
@@ -43,6 +45,37 @@
 }
 .west { left: 4.2%; transform: rotateY(5deg) }
 .east { right: 4.2%; transform: rotateY(-5deg) }
+.studio .rack-arrow {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 5;
+  top: 42%;
+  width: clamp(30px, 2.9cqw, 44px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffffa8;
+  background: var(--glass);
+  box-shadow: 0 2px 10px #18191d20;
+  backdrop-filter: blur(12px);
+  touch-action: manipulation;
+}
+.rack-arrow svg { width: 19px }
+.rack-arrow.prev { left: -2.8cqw }
+.rack-arrow.next { right: -2.8cqw }
+.studio .rack-arrow[aria-disabled=true] { color: #18191d60; cursor: default; background: #f4f3efad }
+.studio .rack-arrow[aria-disabled=false]:hover { background: white }
+@media (max-width: 850px) {
+  .rack-arrow.prev { left: -1.8cqw }
+  .rack-arrow.next { right: -1.8cqw }
+}
+@media (max-width: 600px) {
+  .studio .rack-arrow { top: 61%; width: 29px }
+  .rack-arrow.prev { left: 3px }
+  .rack-arrow.next { right: 3px }
+  .studio .wardrobe:not(:has(.hanger)) .rack-arrow { top: 78% }
+}
 .clothes-rod {
   position: absolute;
   top: 1.2%;
@@ -84,7 +117,7 @@
   transform-origin: center top;
 }
 .studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(42cqh, 20cqw) }
-.studio .hanger[data-kind="dress"] { height: min(43cqh, 24cqw) }
+.studio .hanger:is([data-kind=dress],[data-kind=suit],[data-kind=set]) { height: min(43cqh, 24cqw) }
 .studio .hanger[data-kind="shorts"] { height: min(22cqh, 11cqw) }
 .studio .shoe-shelf { bottom: -2%; height: min(10cqh, 6cqw) }
 .shoe-shelf::before {
@@ -105,7 +138,7 @@
   filter: drop-shadow(3px 9px 6px #18191d44);
   transition: opacity .2s;
 }
-.studio .shoe-shelf img { transform-origin: center bottom }
+.studio .shoe-shelf img { transform-origin: center bottom; max-width: 13cqw; object-fit: contain; object-position: center bottom }
 .wardrobe:has(.hanger:hover) { z-index: 1 }
 .studio .hanger:hover, .studio .hanger:focus-visible, .studio .shoe-shelf:hover { z-index: 4 }
 .piece-caption {
@@ -131,7 +164,7 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
 .moving-piece { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(4px 15px 9px #18191d44) }
 .model-surface {
   position: absolute;
-  height: 66%;
+  height: min(69%, 73cqw);
   aspect-ratio: 3 / 7;
   left: 50%;
   transform: translateX(-50%);
@@ -150,10 +183,9 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   height: 6%;
   background: radial-gradient(ellipse, #29251f9e, transparent 70%);
 }
-.model-exposure { filter: drop-shadow(3px 5px 3px #28232333) }
+.model-exposure { filter: drop-shadow(0 1px 1px #18191d38) drop-shadow(3px 5px 4px #28232330) }
 .model-exposure span { overflow: hidden }
 .model-exposure img { height: 100%; width: 300%; max-width: none; position: absolute }
-.model-exposure .collar { clip-path: inset(13% 40% 74%) }
 .studio-title, .camera {
   position: absolute;
   top: clamp(16px, 4cqh, 42px);
@@ -205,8 +237,8 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
 }
 .browse > button { width: 46px; height: 46px }
 .browse svg { width: 19px }
-.categories { padding: 4px }
-.categories button { height: 36px }
+.categories { padding: 4px; overflow-x: auto; scrollbar-width: none }
+.categories button { flex: none; white-space: nowrap; height: 36px }
 .outfit-dock, .piece-details, .colors, .outfit-pieces, .look-actions, .look-actions button {
   display: flex;
   align-items: center;
@@ -256,7 +288,7 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   .reset-look { justify-content: center; width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 4px }
   .shop-look { justify-content: center; flex: 1; height: 44px }
   .outfit-pieces { gap: 4px }
-  .model-surface { height: min(60%, 83cqw) }
+  .model-surface { height: min(62%, 87cqw) }
   .architecture { left: -18%; width: 136% }
   .west { left: 3% }
   .east { right: 3% }
@@ -264,7 +296,7 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   .wardrobe { width: 30%; top: 34%; height: 38% }
   .studio .hanger { height: min(23cqw, 25cqh) }
   .studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(30cqw, 30cqh) }
-  .studio .hanger[data-kind="dress"] { height: min(34cqw, 33cqh) }
+  .studio .hanger:is([data-kind=dress],[data-kind=suit],[data-kind=set]) { height: min(34cqw, 33cqh) }
   .studio .hanger[data-kind="shorts"] { height: min(17cqw, 18cqh) }
   .studio .shoe-shelf { height: min(10cqw, 9cqh) }
 }
@@ -281,9 +313,10 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   .clothes-rod::before, .clothes-rod::after { height: 8cqh !important; width: 2px }
   .studio .hanger { height: min(34cqw, 25cqh) }
   .studio .hanger[data-kind="jeans"], .studio .hanger[data-kind="trousers"] { height: min(46cqw, 34cqh) }
-  .studio .hanger[data-kind="dress"] { height: min(50cqw, 35cqh) }
+  .studio .hanger:is([data-kind=dress],[data-kind=suit],[data-kind=set]) { height: min(50cqw, 35cqh) }
   .studio .hanger[data-kind="shorts"] { height: min(27cqw, 20cqh) }
   .studio .shoe-shelf { height: min(14cqw, 9cqh) }
+  .studio .shoe-shelf img { max-width: 25cqw }
   .categories { overflow: auto; padding: 2px; scrollbar-width: none }
   .categories button { height: 32px }
   .browse > button { flex: none; width: 34px; height: 34px }
@@ -326,8 +359,8 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .studio-host[data-expanded=true] .stage { height: auto; flex: 1; min-height: 0 }
-.studio-host[data-expanded=true] .model-surface { height: min(71%, 74cqw) }
-.studio-host[data-expanded=true] .outfit-dock { min-height: 0 }
+.studio-host[data-expanded=true] .model-surface { height: min(73%, 74cqw) }
+.studio-host[data-expanded=true] .outfit-dock { min-height: 0; flex: 0 0 var(--dock) }
 .studio .camera { display: grid; grid-template-columns: auto auto; align-items: center }
 .studio .camera-tools { grid-column: 2; justify-self: end }
 .expand-studio, .preset-picker, .layer-toggle {
@@ -354,10 +387,8 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
 .preset-picker svg { position: absolute; right: 12px; pointer-events: none }
 .layer-toggle { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); height: 30px; font-size: 11px }
 .studio .hanger[data-kind=skirt] { height: min(21cqh, 10cqw) }
-.studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 3cqw) }
 .studio .shoe-shelf.low { bottom: -24% }
 .wardrobe:not(:has(.hanger)) .shoe-shelf.low { bottom: 26%; height: min(14cqh, 8cqw) }
-.wardrobe:not(:has(.hanger)) .shoe-shelf[data-kind=sunglasses] { height: min(8cqh, 5cqw) }
 .studio .hanger img { max-width: 14cqw; object-fit: contain; object-position: center top }
 .studio-host[data-expanded=true] .studio[data-still=false] .room { animation: studio-entry .38s var(--ws-ease) }
 .studio-host[data-expanded=false] .studio[data-still=false] .room { animation: studio-return .28s var(--ws-ease) }
@@ -366,7 +397,7 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
 @media (min-width: 851px) {
   .studio-host[data-expanded=true] .wardrobe { width: 33%; top: 26%; height: 46% }
   .studio-host[data-expanded=true] .hanger { height: min(34cqh, 15.5cqw) }
-  .studio-host[data-expanded=true] .hanger:is([data-kind=trousers],[data-kind=jeans],[data-kind=dress]) { height: min(44cqh, 22cqw) }
+  .studio-host[data-expanded=true] .hanger:is([data-kind=trousers],[data-kind=jeans],[data-kind=dress],[data-kind=suit],[data-kind=set]) { height: min(44cqh, 22cqw) }
   .studio-host[data-expanded=true] .hanger:is([data-kind=shorts],[data-kind=skirt]) { height: min(23cqh, 11cqw) }
 }
 @media (max-width: 1310px) {
@@ -393,7 +424,6 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
   .preset-picker select { width: 100%; padding-left: 15px }
   .studio .hanger img { max-width: 19cqw }
   .studio .hanger[data-kind=skirt] { height: min(18cqh, 14cqw) }
-  .studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 5cqw) }
   .wardrobe:not(:has(.hanger)) .shoe-shelf.low { height: min(12cqh, 10cqw) }
   .studio-host[data-expanded=true] .model-surface { height: min(65%, 89cqw) }
   .categories button { padding-inline: 8px }
@@ -402,13 +432,11 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
 @media (max-width: 600px) {
   .studio .hanger img { max-width: 26cqw }
   .studio .hanger[data-kind=skirt] { height: min(20cqh, 24cqw) }
-  .studio .shoe-shelf[data-kind=sunglasses] { height: min(5cqh, 8cqw) }
   .wardrobe:not(:has(.hanger)) .shoe-shelf.low { height: min(15cqh, 15cqw) }
-  .wardrobe:not(:has(.hanger)) .shoe-shelf.low[data-kind=sunglasses] { height: min(8cqh, 8cqw) }
   .studio .shoe-shelf.low { bottom: -19% }
   .browse { justify-content: center; flex-wrap: wrap; bottom: 2%; width: 98%; gap: 2px }
   .categories { max-width: 100%; order: 2; justify-content: space-between }
-  .categories button { padding-inline: clamp(3px, 1.45cqw, 9px); font-size: clamp(9px, 2.48cqw, 11px) }
+  .categories button { padding-inline: clamp(3px, 1.27cqw, 9px); font-size: clamp(9px, 2.48cqw, 11px) }
   .browse > button { position: absolute; bottom: 11cqh }
   .browse > button:first-child { left: 8% }
   .browse > button:last-child { right: 8% }
@@ -439,7 +467,7 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
 @media (max-height: 560px) and (orientation: landscape) {
   .studio-host[data-expanded=true] aside { overflow-y: auto }
   .studio-host[data-expanded=true] aside > div { flex: none }
-  .studio-host[data-expanded=true] .outfit-dock { display: flex; padding: 7px 12px; gap: 8px }
+  .studio-host[data-expanded=true] .outfit-dock { flex-basis: 78px; display: flex; padding: 7px 12px; gap: 8px }
   .studio-host[data-expanded=true] .piece-details { align-items: start; gap: 5px; flex-direction: column }
   .studio-host[data-expanded=true] .piece-details > div:first-child { display: flex; align-items: baseline; gap: 5px }
   .studio-host[data-expanded=true] .piece-name { font-size: 16px }
@@ -464,4 +492,17 @@ body:has(.studio-host[data-expanded=true]) :is(header, footer) { visibility: hid
 @media (max-height: 360px) and (orientation: landscape) {
   .studio-host[data-expanded=true] .layer-toggle { left: 26%; bottom: 20% }
   .studio-host[data-expanded=true] .browse > button { bottom: 20cqh }
+}
+
+/* Keep the jacket control clear of the enlarged silhouette. */
+.studio .layer-toggle[data-zoomed=true] {
+  left: var(--pad);
+  transform: none;
+}
+@media (max-width: 600px) {
+  .studio .layer-toggle[data-zoomed=true] {
+    bottom: 18%;
+    padding-inline: 8px;
+    left: 2%;
+  }
 }

@@ -1,5 +1,5 @@
 import { warmPhoto } from "./photoCache";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
 import { GARMENT_MANIFEST, studioPhoto } from "../config/assetManifest";
@@ -8,16 +8,16 @@ import { useStudioStore } from "../store/useStudioStore";
 gsap.registerPlugin(Draggable);
 
 const targets = {
-  accessory: [0.07, 0.035], upper: [0.32, 0.42], outerwear: [0.33, 0.46],
+  upper: [0.32, 0.42], outerwear: [0.33, 0.46],
   lower: [0.69, 0.53], footwear: [0.95, 0.13], fullbody: [0.49, 0.71],
 };
 
-export function useWardrobe(capacity) {
+export function useWardrobe(pages, move) {
   const { activeGender, activeCategory, reduceMotion, equipGarment } = useStudioStore();
   const stage = useRef(null);
   const model = useRef(null);
   const flight = useRef(null);
-  const [offset, setOffset] = useState(0);
+  const visible = pages.flatMap(page => page.items.map(item => item.id)).join("|");
 
   const select = useCallback(async (id, dx = 0, dy = 0) => {
     flight.current?.cancel();
@@ -35,12 +35,8 @@ export function useWardrobe(capacity) {
       return;
     }
     const item = GARMENT_MANIFEST[id];
-    const { selectedColors, outfits } = useStudioStore.getState();
-    const outfit = outfits[item.gender];
-    const layer = item.slot === "footwear" ? (outfit.lower || outfit.fullbody) + "-shoes" : id;
-    if (item.slot !== "footwear" || selectedColors[id].name !== "Ivory") {
-      warmPhoto(studioPhoto(layer, selectedColors[id]), "high");
-    }
+    const { selectedColors } = useStudioStore.getState();
+    warmPhoto(studioPhoto(id, selectedColors[id]), "high");
     const [center, height] = targets[item.slot];
     const start = piece.getBoundingClientRect();
     const room = stage.current.getBoundingClientRect();
@@ -74,13 +70,14 @@ export function useWardrobe(capacity) {
   }, [equipGarment, reduceMotion]);
 
   useLayoutEffect(() => {
-    setOffset(0);
     return () => flight.current?.cancel();
   }, [activeGender, activeCategory, reduceMotion]);
 
   useLayoutEffect(() => {
     const root = stage.current;
+    const ids = new Set(visible.split("|"));
     const drags = Array.from(root.querySelectorAll("[data-piece]"), button => {
+      if (!ids.has(button.dataset.piece)) return () => {};
       const proxy = document.createElement("div");
       const img = button.querySelector("img");
       let copy;
@@ -109,16 +106,20 @@ export function useWardrobe(capacity) {
             rotation: reduceMotion ? 0 : gsap.utils.clamp(-7, 7, -this.deltaX / 2) });
         },
         onDragEnd() {
-          const hit = Draggable.hitTest(copy, model.current, "12%");
+          // A sleeve crossing the mannequin during a short swipe is not a drop.
+          const bounds = model.current.getBoundingClientRect();
+          const hit = this.pointerX - window.scrollX >= bounds.left + bounds.width * 0.1 &&
+            this.pointerX - window.scrollX <= bounds.right - bounds.width * 0.1 &&
+            Draggable.hitTest(copy, model.current, "12%");
           clear();
           if (hit) select(button.dataset.piece, this.x, this.y);
-          else if (Math.abs(this.x) > 28) setOffset(n => n - Math.sign(this.x));
+          else if (Math.abs(this.x) > 28) move(button.closest("[data-rack]").dataset.rack, -Math.sign(this.x));
         },
       });
       return () => { drag.kill(); clear(); };
     });
     return () => drags.forEach(dispose => dispose());
-  }, [activeGender, activeCategory, reduceMotion, offset, select, capacity]);
+  }, [activeGender, activeCategory, reduceMotion, visible, select, move]);
 
-  return { stage, model, select, offset, setOffset, cancel: () => flight.current?.cancel() };
+  return { stage, model, select, cancel: () => flight.current?.cancel() };
 }
