@@ -2,14 +2,35 @@ import { create } from "zustand";
 import {
   COLOR_SWATCHES,
   DEFAULT_OUTFITS,
-  GARMENT_MANIFEST,
+  TRY_ON_ASSETS,
+  STUDIO_CATEGORIES,
 } from "../config/assetManifest.js";
 
 const ENTRANCE_SESSION_KEY = "wearspace_studio_entrance_seen";
 
+// Apply a complete look or break it into two real garments in one update.
+function dress(outfit, item, colors) {
+  const { gender, id, slot } = item;
+  if (slot === "footwear") return { ...outfit, footwear: id };
+  if (slot === "fullbody") {
+    return { fullbody: id, upper: null, lower: null, outerwear: null, footwear: outfit.footwear };
+  }
+
+  if (outfit.fullbody) {
+    outfit = { ...DEFAULT_OUTFITS[gender], footwear: outfit.footwear };
+    for (const part of ["upper", "lower"]) {
+      if (part === slot) continue;
+      const restored = TRY_ON_ASSETS[outfit[part]];
+      colors[restored.id] = COLOR_SWATCHES[restored.defaultColor];
+    }
+  }
+  const remove = slot === "outerwear" && outfit.outerwear === id;
+  return { ...outfit, [slot]: remove ? null : id };
+}
+
 function initialSelectedColors() {
   const map = {};
-  Object.values(GARMENT_MANIFEST).forEach((item) => {
+  Object.values(TRY_ON_ASSETS).forEach((item) => {
     map[item.id] = COLOR_SWATCHES[item.defaultColor];
   });
   return map;
@@ -59,7 +80,7 @@ export const useStudioStore = create((set, get) => ({
 
   setFocusedAssetId: (assetId) => set(state => ({
     focusedAssetId: assetId,
-    hideJacket: Boolean(state.outfits[state.activeGender].outerwear && GARMENT_MANIFEST[assetId].slot === "upper"),
+    hideJacket: Boolean(state.outfits[state.activeGender].outerwear && TRY_ON_ASSETS[assetId].slot === "upper"),
   })),
 
   selectGender: (gender) => {
@@ -72,10 +93,9 @@ export const useStudioStore = create((set, get) => ({
       targetOutfit.outerwear ||
       targetOutfit.lower ||
       targetOutfit.footwear;
-    const nextCategory =
-      gender === "men" && state.activeCategory === "fullbody"
-        ? "all"
-        : state.activeCategory;
+    const nextCategory = STUDIO_CATEGORIES.some(c =>
+      c.key === state.activeCategory && c.genders.includes(gender)
+    ) ? state.activeCategory : "all";
     set({
       activeGender: gender,
       activeCategory: nextCategory,
@@ -85,41 +105,16 @@ export const useStudioStore = create((set, get) => ({
   },
 
   equipGarment: (assetId) => {
-    const item = GARMENT_MANIFEST[assetId];
+    const item = TRY_ON_ASSETS[assetId];
     if (!item) return;
 
     const state = get();
     const gender = item.gender;
-    const currentOutfit = { ...state.outfits[gender] };
-    const defaults = DEFAULT_OUTFITS[gender];
-
-    if (item.slot === "fullbody") {
-      currentOutfit.fullbody = assetId;
-      currentOutfit.upper = null;
-      currentOutfit.lower = null;
-    } else if (item.slot === "upper") {
-      currentOutfit.fullbody = null;
-      currentOutfit.upper = assetId;
-      if (!currentOutfit.lower) {
-        currentOutfit.lower = defaults.lower;
-      }
-    } else if (item.slot === "lower") {
-      currentOutfit.fullbody = null;
-      currentOutfit.lower = assetId;
-      if (!currentOutfit.upper) {
-        currentOutfit.upper = defaults.upper;
-      }
-    } else if (item.slot === "outerwear") {
-      // Clicking an already-worn jacket toggles it off cleanly
-      currentOutfit.outerwear =
-        currentOutfit.outerwear === assetId ? null : assetId;
-    } else if (item.slot === "accessory") {
-      currentOutfit.accessory = currentOutfit.accessory === assetId ? null : assetId;
-    } else if (item.slot === "footwear") {
-      currentOutfit.footwear = assetId;
-    }
+    const selectedColors = { ...state.selectedColors };
+    const currentOutfit = dress(state.outfits[gender], item, selectedColors);
 
     set({
+      selectedColors,
       activeGender: gender,
       outfits: {
         ...state.outfits,
@@ -133,15 +128,14 @@ export const useStudioStore = create((set, get) => ({
 
   applyPreset: (pieces) => {
     const gender = get().activeGender;
-    const outfit = { ...DEFAULT_OUTFITS[gender] };
+    let outfit = { ...DEFAULT_OUTFITS[gender] };
     const selectedColors = { ...get().selectedColors };
     for (const key of pieces) {
       const id = gender + "_" + key;
-      const piece = GARMENT_MANIFEST[id];
-      outfit[piece.slot] = id;
+      const piece = TRY_ON_ASSETS[id];
+      outfit = dress(outfit, piece, selectedColors);
       selectedColors[id] = COLOR_SWATCHES[piece.defaultColor];
     }
-    if (outfit.fullbody) outfit.upper = outfit.lower = null;
     set(state => ({
       selectedColors, outfits: { ...state.outfits, [gender]: outfit },
       focusedAssetId: outfit.outerwear || outfit.fullbody || outfit.upper,
@@ -193,7 +187,7 @@ export const useStudioStore = create((set, get) => ({
   setZoom: (zoom) => set({ zoom: Math.max(0.8, Math.min(1.7, zoom)) }),
 
   applyTryOnDeepLink: (assetId, colorName = null) => {
-    const item = GARMENT_MANIFEST[assetId];
+    const item = TRY_ON_ASSETS[assetId];
     if (!item) return;
     if (get().outfits[item.gender][item.slot] === assetId) {
       get().selectGender(item.gender);

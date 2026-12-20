@@ -1,11 +1,13 @@
-// These samples have photography, but no SKU, price or stock in the store.
+// Original styling samples, separate from the product and variant records in Django.
 const palette = {
-  Ink: "#373537", Forest: "#214538", Cobalt: "#204278", Burgundy: "#752537",
-  Sky: "#abc2df", Mustard: "#c98a21", Chocolate: "#59372d", Cream: "#efe3cf",
-  Olive: "#596042", Denim: "#7087a1", Sand: "#cab699", Pink: "#efb7c2",
-  Cherry: "#a01e32", White: "#fcfaf4", Lavender: "#bda6d7", Lemon: "#ffe695",
-  Teal: "#204a52", Plaid: "#5b3841", Silver: "#bebcc1", Black: "#201e20",
-  Orange: "#d76627", Sage: "#92b8a7", Plum: "#653564", Marine: "#204663",
+  Ink: "#373537", Forest: "#214538", Burgundy: "#752537",
+  Sky: "#abc2df", Chocolate: "#59372d", Cream: "#efe3cf", Olive: "#596042",
+  Denim: "#7087a1", Pink: "#efb7c2", Cherry: "#b62338",
+  Silver: "#bebcc1", Black: "#201e20", Plum: "#653564", Marine: "#204663",
+  Sage: "#92b8a7", Navy: "#1c253b", Sand: "#cab699", Espresso: "#472e25",
+  Teal: "#136d70", Oat: "#dccbac", Chestnut: "#8d502e", Oxblood: "#65252a",
+  Aqua: "#39bdd6", Berry: "#942641", Indigo: "#233957", Pistachio: "#b6bc90",
+  Rust: "#c25d31", Emerald: "#125548", Marigold: "#dc8d11", Plaid: "#5b3841",
 };
 
 export const FASHION_SWATCHES = Object.fromEntries(
@@ -14,52 +16,66 @@ export const FASHION_SWATCHES = Object.fromEntries(
 
 const samples = {
   men: [
-    ["falcon", "Sunset Flight Tee", "t-shirt", "Ink"],
-    ["rugby", "Club Stripe Rugby", "shirt", "Forest", "Marine"],
-    ["polo", "Tipped Knit Polo", "shirt", "Cobalt", "Forest"],
-    ["league", "League 84 Tee", "t-shirt", "Burgundy", "Plum"],
-    ["crane", "Crane Camp Shirt", "shirt", "Sky", "Sage"],
-    ["zip", "Loopback Zip Hoodie", "hoodie", "Mustard", "Orange"],
-    ["racing", "Racing Club Hoodie", "hoodie", "Chocolate"],
-    ["trails", "Mountain Trails Tee", "t-shirt", "Cream"],
+    ["cranes", "Red Sun Crane Tee", "t-shirt", "Ink"],
+    ["football", "Club 27 Jersey", "t-shirt", "Forest"],
+    ["riviera", "Riviera Ringer", "t-shirt", "Cherry"],
+    ["harbor", "Harbor Pocket Tee", "t-shirt", "Oat"],
+    ["safari", "Leopard Camp Shirt", "shirt", "Black"],
+    ["oxford", "Regatta Oxford", "shirt", "Sky"],
+    ["crochet", "Tide Crochet Shirt", "shirt", "Teal"],
+    ["flannel", "Highland Flannel", "shirt", "Burgundy"],
+    ["suede", "Shearling Trucker", "jacket", "Chestnut"],
+    ["moto", "Circuit Leather Racer", "jacket", "Oxblood"],
     ["varsity", "Letterman Jacket", "jacket", "Forest", "Marine"],
-    ["bomber", "Flight Bomber", "jacket", "Olive"],
-    ["track", "Circuit Track Jacket", "jacket", "Cobalt"],
     ["trucker", "Archive Denim Jacket", "jacket", "Denim"],
     ["skate", "Baggy Skate Jeans", "jeans", "Denim"],
     ["cargo", "Utility Cargo Pants", "trousers", "Olive"],
-    ["jorts", "Longline Denim Shorts", "shorts", "Denim"],
-    ["linen", "Pleated Linen Pants", "trousers", "Sand"],
+    ["banker", "Regent Pinstripe Suit", "suit", "Navy"],
+    ["linenSuit", "Capri Linen Suit", "suit", "Sand"],
+    ["grove", "Grove Three-Piece", "suit", "Forest"],
+    ["check", "Windowpane Suit", "suit", "Espresso"],
+    ["tux", "Shawl Collar Tuxedo", "suit", "Black"],
     ["runner", "Field Suede Runners", "sneakers", "Forest"],
-    ["shades", "Orbit Sunglasses", "sunglasses", "Black"],
+    ["court", "Court Canvas High", "sneakers", "Burgundy"],
+    ["loafers", "Penny Loafers", "loafers", "Espresso"],
+    ["chelsea", "Chelsea Boots", "boots", "Black"],
   ],
   women: [
-    ["cherry", "Cherry Baby Tee", "t-shirt", "Pink"],
-    ["star", "Star Rib Crop", "t-shirt", "Cherry", "Plum"],
-    ["ringer", "Tennis Club Ringer", "t-shirt", "White"],
-    ["wings", "Butterfly Wash Tee", "t-shirt", "Ink"],
-    ["zip", "Cropped Zip Hoodie", "hoodie", "Lavender", "Pink"],
-    ["club", "Club 98 Hoodie", "hoodie", "Burgundy", "Plum"],
-    ["cardigan", "Rosebud Cardigan", "shirt", "Cream"],
-    ["bow", "Bow Tie Blouse", "shirt", "Lemon"],
+    ["orchard", "Orchard Baby Tee", "t-shirt", "Pink"],
+    ["seven", "Wave Seven Jersey", "t-shirt", "Aqua"],
+    ["luna", "Luna Botanical Tee", "t-shirt", "Ink"],
+    ["breton", "Breton Bow Tee", "t-shirt", "Cherry"],
+    ["eyelet", "Eyelet Collar Blouse", "blouse", "Cream"],
+    ["silk", "Berry Bow Blouse", "blouse", "Berry"],
+    ["picnic", "Gingham Peplum", "blouse", "Sky"],
+    ["willow", "Willow Print Blouse", "blouse", "Sage"],
+    ["biker", "Asymmetric Biker", "jacket", "Black"],
+    ["petal", "Sakura Satin Bomber", "jacket", "Pink"],
     ["trucker", "Cropped Denim Jacket", "jacket", "Denim"],
     ["varsity", "Campus Varsity Jacket", "jacket", "Burgundy", "Plum"],
-    ["track", "Ribbon Track Jacket", "jacket", "Chocolate"],
-    ["bomber", "Swallow Bomber", "jacket", "Teal"],
     ["wide", "Wide Leg Denim", "jeans", "Denim"],
-    ["cargo", "Parachute Cargo Pants", "trousers", "Olive"],
     ["pleats", "Pleated Check Skirt", "skirt", "Plaid"],
-    ["cutoffs", "Cuffed Denim Shorts", "shorts", "Denim"],
     ["gingham", "Picnic Check Dress", "dress", "Cherry"],
+    ["porcelain", "Porcelain Garden Midi", "dress", "Sky"],
+    ["wrap", "Emerald Wrap Dress", "dress", "Emerald"],
+    ["polo", "Marigold Knit Dress", "dress", "Marigold"],
+    ["indigo", "Belted Denim Set", "set", "Indigo"],
+    ["tweed", "Bouclé Skirt Set", "set", "Cream"],
+    ["sprint", "Orchid Track Set", "set", "Plum"],
+    ["linenSet", "Pistachio Linen Set", "set", "Pistachio"],
+    ["daisy", "Daisy Chore Set", "set", "Rust"],
     ["runner", "Petal Mesh Runners", "sneakers", "Silver"],
     ["boots", "Lace Up Boots", "boots", "Black"],
-    ["shades", "Orbit Sunglasses", "sunglasses", "Black"],
+    ["ballet", "Bow Ballet Flats", "flats", "Oxblood"],
+    ["platform", "Platform Mary Janes", "platform", "Chocolate"],
   ],
 };
 
 const slots = {
-  jacket: "outerwear", jeans: "lower", trousers: "lower", shorts: "lower", skirt: "lower",
-  sneakers: "footwear", boots: "footwear", sunglasses: "accessory", dress: "fullbody",
+  "t-shirt": "upper", shirt: "upper", blouse: "upper", jacket: "outerwear",
+  jeans: "lower", trousers: "lower", skirt: "lower", suit: "fullbody", set: "fullbody",
+  dress: "fullbody", sneakers: "footwear", loafers: "footwear", boots: "footwear",
+  flats: "footwear", platform: "footwear",
 };
 
 export const COLLECTION = Object.fromEntries(
@@ -67,26 +83,37 @@ export const COLLECTION = Object.fromEntries(
     pieces.map(([key, label, category, ...supportedColors]) => {
       const id = gender + "_" + key;
       return [id, {
-        id, label, category, gender, slot: slots[category] || "upper",
-        supportedColors, defaultColor: supportedColors[0], preview: true,
+        id, label, category, gender, slot: slots[category], preview: true,
+        supportedColors, defaultColor: supportedColors[0],
       }];
     })
   )
 );
 
-// Alternate a featured design with a familiar staple on each side of the room.
+// The two halves of this order are the left and right rails.
 export const DISPLAY_ORDER = {
-  men: ["falcon", "rugby", "zip", "track", "shirt", "bomber", "polo", "league", "crane", "hoodie", "jacket",
-    "skate", "varsity", "cargo", "trails", "trousers", "racing", "trucker", "jeans", "jorts", "linen", "shorts", "tshirt"],
-  women: ["cherry", "varsity", "zip", "ringer", "blouse", "track", "star", "hoodie", "cardigan", "bow", "jacket", "dress",
-    "wide", "gingham", "bomber", "pleats", "trousers", "trucker", "club", "cargo", "cutoffs", "tshirt", "shorts", "wings", "jeans"],
+  men: [
+    "cranes", "crochet", "moto", "banker", "cargo", "riviera", "oxford", "varsity",
+    "check", "shorts", "safari", "trousers", "jacket",
+    "linenSuit", "suede", "football", "skate", "shirt", "harbor", "grove", "jeans",
+    "flannel", "trucker", "tshirt", "tux",
+    "runner", "court", "sneakers", "loafers", "chelsea",
+  ],
+  women: [
+    "orchard", "silk", "trucker", "porcelain", "jeans", "sprint", "luna", "eyelet",
+    "varsity", "wrap", "pleats", "daisy", "tshirt", "shorts", "jacket",
+    "indigo", "petal", "breton", "gingham", "willow", "wide", "tweed", "seven",
+    "blouse", "polo", "biker", "picnic", "trousers", "linenSet", "dress",
+    "runner", "boots", "sneakers", "ballet", "platform",
+  ],
 };
 
 export const PRESETS = {
-  "Urban Streetwear": { men: ["falcon", "skate", "runner", "shades"], women: ["wings", "cargo", "boots", "shades"] },
-  "Korean Casual": { men: ["crane", "linen", "sneakers"], women: ["cardigan", "wide", "sneakers"] },
-  "Retro Sportswear": { men: ["polo", "jeans", "track", "runner"], women: ["ringer", "pleats", "runner"] },
-  "Y2K": { men: ["league", "jorts", "sneakers", "shades"], women: ["star", "wide", "runner", "shades"] },
-  "Minimal Luxury": { men: ["shirt", "trousers", "sneakers"], women: ["blouse", "trousers", "sneakers"] },
-  "Everyday Casual": { men: ["trails", "cargo", "runner"], women: ["gingham", "sneakers"] },
+  "Urban Streetwear": { men: ["cranes", "skate", "court"], women: ["luna", "wide", "boots"] },
+  "Korean Casual": { men: ["crochet", "trousers", "sneakers"], women: ["eyelet", "wide", "sneakers"] },
+  "Retro Sportswear": { men: ["football", "shorts", "runner"], women: ["sprint", "runner"] },
+  "Y2K": { men: ["riviera", "skate", "moto", "court"], women: ["seven", "pleats", "runner"] },
+  "Minimal Luxury": { men: ["linenSuit", "loafers"], women: ["linenSet", "ballet"] },
+  "Everyday Casual": { men: ["harbor", "cargo", "runner"], women: ["breton", "jeans", "sneakers"] },
+  "Evening Edit": { men: ["tux", "chelsea"], women: ["wrap", "platform"] },
 };

@@ -2,12 +2,15 @@ import { COLLECTION, DISPLAY_ORDER, FASHION_SWATCHES } from "./collection.js";
 
 export const STUDIO_CATEGORIES = [
   { key: "all", label: "All", genders: ["men", "women"] },
-  { key: "upper", label: "Tops", genders: ["men", "women"] },
-  { key: "outerwear", label: "Outerwear", genders: ["men", "women"] },
+  { key: "tees", label: "Tees", genders: ["men", "women"] },
+  { key: "shirts", label: "Shirts", genders: ["men"] },
+  { key: "blouses", label: "Blouses", genders: ["women"] },
+  { key: "outerwear", label: "Jackets", genders: ["men", "women"] },
   { key: "lower", label: "Bottoms", genders: ["men", "women"] },
+  { key: "suits", label: "Suits", genders: ["men"] },
+  { key: "sets", label: "Matching Sets", genders: ["women"] },
   { key: "fullbody", label: "Dresses", genders: ["women"] },
   { key: "footwear", label: "Footwear", genders: ["men", "women"] },
-  { key: "accessory", label: "Accessories", genders: ["men", "women"] },
 ];
 
 export const COLOR_SWATCHES = {
@@ -20,7 +23,7 @@ export const COLOR_SWATCHES = {
   Champagne: { name: "Champagne", hex: "#cbb293" },
 };
 
-export const GARMENT_MANIFEST = {
+export const TRY_ON_ASSETS = {
   ...COLLECTION,
   // --- MEN ---
   men_tshirt: {
@@ -119,7 +122,7 @@ export const GARMENT_MANIFEST = {
     id: "women_blouse",
     productSlug: "champagne-draped-blouse",
     label: "Champagne Silk Blouse",
-    category: "shirt",
+    category: "blouse",
     slot: "upper",
     gender: "women",
     supportedColors: ["Champagne", "Ivory", "Obsidian", "Ice Blue"],
@@ -197,14 +200,18 @@ export const GARMENT_MANIFEST = {
   },
 };
 
+// Keep shop-only try-on links available without adding extra pieces to the rails.
+export const GARMENT_MANIFEST = Object.fromEntries(
+  Object.entries(TRY_ON_ASSETS).filter(([, item]) => item.category !== "hoodie")
+);
+
 export const DEFAULT_OUTFITS = {
   men: {
-    upper: "men_tshirt",
-    lower: "men_trousers",
+    upper: "men_cranes",
+    lower: "men_jeans",
     outerwear: null,
     footwear: "men_sneakers",
     fullbody: null,
-    accessory: null,
   },
   women: {
     upper: "women_blouse",
@@ -212,21 +219,18 @@ export const DEFAULT_OUTFITS = {
     outerwear: null,
     footwear: "women_sneakers",
     fullbody: null,
-    accessory: null,
   },
 };
 
+const categoryKeys = {
+  "t-shirt": "tees", shirt: "shirts", blouse: "blouses",
+  suit: "suits", set: "sets", dress: "fullbody",
+};
+
 export function getGarmentsForGender(gender, category = "all") {
-  const order = DISPLAY_ORDER[gender];
-  return Object.values(GARMENT_MANIFEST)
-    .filter(item => item.gender === gender && (category === "all" || item.slot === category))
-    .sort((a, b) => {
-      const rank = item => {
-        const index = order.indexOf(item.id.slice(gender.length + 1));
-        return index < 0 ? order.length : index;
-      };
-      return rank(a) - rank(b);
-    });
+  return DISPLAY_ORDER[gender]
+    .map(key => GARMENT_MANIFEST[gender + "_" + key])
+    .filter(item => category === "all" || (categoryKeys[item.category] || item.slot) === category);
 }
 
 export function studioPhoto(id, color, onRail = false) {
