@@ -1,0 +1,322 @@
+{% extends "admin/base_site.html" %}
+{% load xaku_admin_tags %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard xf-dashboard-page{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% xaku_dashboard_stats as stats %}
+
+<div class="xf-dash">
+  <!-- Welcome & Quick Actions -->
+  <section class="xf-hero-bar">
+    <div>
+      <p class="xf-hero-kicker">Welcome back</p>
+      <h1 class="xf-hero-title">Manage your clothes, stock, orders &amp; messages</h1>
+      <p class="xf-hero-sub">
+        New clothes you add appear in the <strong>Shop</strong> right away. They do not appear in the interactive <strong>Try-On Studio</strong>.
+      </p>
+    </div>
+    <div class="xf-quick-actions">
+      <a href="{% url 'admin:main_product_add' %}" class="xf-btn xf-btn-primary">+ Add New Clothing</a>
+      <a href="{% url 'admin:main_promotion_add' %}" class="xf-btn xf-btn-secondary">+ Add Promotion (%)</a>
+      <a href="{% url 'admin:main_productvariant_changelist' %}" class="xf-btn xf-btn-secondary">Manage Stock</a>
+      <a href="{% url 'admin:main_order_changelist' %}" class="xf-btn xf-btn-secondary">Orders</a>
+      <a href="{% url 'admin:main_contactmessage_changelist' %}" class="xf-btn xf-btn-secondary">
+        Messages
+        {% if stats.unread_messages_count %}
+          <span class="xf-btn-badge">{{ stats.unread_messages_count }}</span>
+        {% endif %}
+      </a>
+      <a href="http://localhost:5173/shop" target="_blank" rel="noopener" class="xf-btn xf-btn-ghost">Open Shop ↗</a>
+    </div>
+  </section>
+
+  <!-- Summary KPI Cards -->
+  <section class="xf-kpi-grid" aria-label="Store overview">
+    <a href="{% url 'admin:main_product_changelist' %}?active__exact=1" class="xf-kpi-card">
+      <span class="xf-kpi-label">Active Clothes</span>
+      <strong class="xf-kpi-value">{{ stats.active_count }}</strong>
+      <span class="xf-kpi-meta">{{ stats.shop_only_count }} shop only · {{ stats.studio_count }} in try-on</span>
+    </a>
+
+    <a href="{% url 'admin:main_productvariant_changelist' %}" class="xf-kpi-card">
+      <span class="xf-kpi-label">Total Stock Units</span>
+      <strong class="xf-kpi-value">{{ stats.total_stock }}</strong>
+      <span class="xf-kpi-meta">Click to edit sizes &amp; quantities</span>
+    </a>
+
+    <a href="{% url 'admin:main_productvariant_changelist' %}?stock_level={% if stats.out_of_stock_count %}out{% else %}low{% endif %}" class="xf-kpi-card {% if stats.out_of_stock_count %}xf-kpi-alert{% elif stats.low_stock_count %}xf-kpi-warn{% endif %}">
+      <span class="xf-kpi-label">Low / Sold Out</span>
+      <strong class="xf-kpi-value">{{ stats.alert_count }}</strong>
+      <span class="xf-kpi-meta">{{ stats.out_of_stock_count }} sold out · {{ stats.low_stock_count }} low (1–5 left)</span>
+    </a>
+
+    <a href="{% url 'admin:main_order_changelist' %}" class="xf-kpi-card">
+      <span class="xf-kpi-label">Orders To Handle</span>
+      <strong class="xf-kpi-value">{{ stats.open_orders_count }}</strong>
+      <span class="xf-kpi-meta">${{ stats.total_revenue|floatformat:2 }} total sales</span>
+    </a>
+
+    <a href="{% url 'admin:main_contactmessage_changelist' %}?status__exact=new" class="xf-kpi-card {% if stats.unread_messages_count %}xf-kpi-champagne{% endif %}">
+      <span class="xf-kpi-label">Unread Messages</span>
+      <strong class="xf-kpi-value">{{ stats.unread_messages_count }}</strong>
+      <span class="xf-kpi-meta">{{ stats.total_messages_count }} total from Contact page</span>
+    </a>
+  </section>
+
+  <!-- Main Workspace Panels -->
+  <div class="xf-two-col">
+    <!-- Left: Low Stock Watchlist -->
+    <section class="xf-panel">
+      <div class="xf-panel-head">
+        <div>
+          <h2>Low Stock &amp; Sold Out</h2>
+          <p>Click any row to update how many pieces you have left.</p>
+        </div>
+        <a href="{% url 'admin:main_productvariant_changelist' %}" class="xf-link-more">View all stock →</a>
+      </div>
+
+      {% if stats.low_stock_variants %}
+        <div class="xf-table-wrap">
+          <table class="xf-clean-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Color / Size</th>
+                <th class="xf-right">Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in stats.low_stock_variants %}
+                <tr>
+                  <td>
+                    <a href="{% url 'admin:main_productvariant_change' v.pk %}" class="xf-row-title">{{ v.product.name }}</a>
+                  </td>
+                  <td class="xf-muted">{{ v.color_name }} / {{ v.size }}</td>
+                  <td class="xf-right">
+                    {% if v.stock_quantity == 0 %}
+                      <span class="xf-pill xf-pill-danger">Out (0)</span>
+                    {% else %}
+                      <span class="xf-pill xf-pill-warn">{{ v.stock_quantity }} left</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="xf-empty">
+          <strong>All stocked up.</strong> Every size and color currently has more than 5 units available.
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Right: Customer Contact Messages -->
+    <section class="xf-panel">
+      <div class="xf-panel-head">
+        <div>
+          <h2>Customer Messages</h2>
+          <p>Questions sent from your website&rsquo;s Contact page.</p>
+        </div>
+        <a href="{% url 'admin:main_contactmessage_changelist' %}" class="xf-link-more">Open inbox →</a>
+      </div>
+
+      {% if stats.recent_messages %}
+        <ul class="xf-feed">
+          {% for msg in stats.recent_messages %}
+            <li>
+              <a href="{% url 'admin:main_contactmessage_change' msg.pk %}" class="xf-feed-item">
+                <div class="xf-feed-top">
+                  <strong>{{ msg.name }}</strong>
+                  <span class="xf-pill {% if msg.status == 'new' %}xf-pill-champagne{% elif msg.status == 'replied' %}xf-pill-ok{% else %}xf-pill-neutral{% endif %}">
+                    {{ msg.get_status_display }}
+                  </span>
+                </div>
+                <p class="xf-feed-body">{{ msg.message|truncatechars:100 }}</p>
+                <span class="xf-feed-meta">{{ msg.topic|default:"General" }} · {{ msg.created_at|date:"M d, H:i" }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="xf-empty">
+          <strong>No messages yet.</strong> When a customer submits the Contact page, their message will show up here right away.
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Active Promotions -->
+  <section class="xf-panel">
+    <div class="xf-panel-head">
+      <div>
+        <h2>Active Promotions &amp; Discounts ({{ stats.open_promotions_count }})</h2>
+        <p>Percentage discounts currently live in your shop. Click <strong>Close</strong> to end one right away.</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <a href="{% url 'admin:main_promotion_add' %}" class="xf-link-more">+ New % discount</a>
+        <a href="{% url 'admin:main_promotion_changelist' %}" class="xf-link-more">Manage all →</a>
+      </div>
+    </div>
+
+    {% if stats.active_promotions %}
+      <div class="xf-table-wrap">
+        <table class="xf-clean-table">
+          <thead>
+            <tr>
+              <th>Promotion</th>
+              <th>Discount</th>
+              <th>Applies To</th>
+              <th class="xf-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for promo in stats.active_promotions %}
+              <tr>
+                <td><a href="{% url 'admin:main_promotion_change' promo.pk %}" class="xf-row-title">{{ promo.name }}</a></td>
+                <td><span class="xf-pill xf-pill-champagne">{{ promo.discount_percent }}% OFF</span></td>
+                <td class="xf-muted">
+                  {% if promo.scope == 'products' %}
+                    {{ promo.products.count }} selected item(s)
+                  {% else %}
+                    {{ promo.get_scope_display }}
+                  {% endif %}
+                </td>
+                <td class="xf-right">
+                  <a href="{% url 'admin:main_promotion_toggle' promo.pk %}?next=/admin/" class="xf-row-action xf-action-close">Close Promotion</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="xf-empty">
+        <strong>No active promotions.</strong> Create a percentage discount like <em>20% off Men&rsquo;s</em> whenever you want to run a sale.
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Recent Orders -->
+  <section class="xf-panel">
+    <div class="xf-panel-head">
+      <div>
+        <h2>Recent Orders</h2>
+        <p>Latest customer checkouts and delivery status.</p>
+      </div>
+      <a href="{% url 'admin:main_order_changelist' %}" class="xf-link-more">View all orders →</a>
+    </div>
+
+    {% if stats.recent_orders %}
+      <div class="xf-table-wrap">
+        <table class="xf-clean-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Payment</th>
+              <th>Date</th>
+              <th class="xf-right">Total</th>
+              <th class="xf-right">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in stats.recent_orders %}
+              <tr>
+                <td><a href="{% url 'admin:main_order_change' o.pk %}" class="xf-row-title">#{{ o.id }}</a></td>
+                <td>{{ o.shipping_name|default:o.user.email }}</td>
+                <td class="xf-muted">{{ o.get_payment_method_display }}</td>
+                <td class="xf-muted">{{ o.date_added|date:"M d, Y" }}</td>
+                <td class="xf-right xf-num">${{ o.total|floatformat:2 }}</td>
+                <td class="xf-right">
+                  <span class="xf-pill {% if o.status == 30 %}xf-pill-ok{% elif o.status == 20 %}xf-pill-champagne{% else %}xf-pill-neutral{% endif %}">
+                    {{ o.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="xf-empty">
+        <strong>No orders yet.</strong> New customer orders will appear here as soon as someone checks out.
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Simple Task-Based Menu -->
+  <section class="xf-menu-section">
+    <h2 class="xf-section-label">Store Sections</h2>
+    <div class="xf-menu-grid">
+      <div class="xf-menu-card">
+        <h3>Clothing &amp; Stock</h3>
+        <a href="{% url 'admin:main_product_changelist' %}">
+          <strong>Clothing Items</strong>
+          <span>Add, edit, hide, or delete clothes</span>
+        </a>
+        <a href="{% url 'admin:main_productvariant_changelist' %}">
+          <strong>Size &amp; Color Stock</strong>
+          <span>Change how many pieces are left</span>
+        </a>
+        <a href="{% url 'admin:main_promotion_changelist' %}">
+          <strong>Promotions &amp; Discounts</strong>
+          <span>Set % sales and close them anytime</span>
+        </a>
+        <a href="{% url 'admin:main_productimage_changelist' %}">
+          <strong>Product Photos</strong>
+          <span>Manage uploaded clothing pictures</span>
+        </a>
+        <a href="{% url 'admin:main_producttag_changelist' %}">
+          <strong>Style Tags</strong>
+          <span>Labels for grouping similar clothes</span>
+        </a>
+      </div>
+
+      <div class="xf-menu-card">
+        <h3>Orders &amp; Delivery</h3>
+        <a href="{% url 'admin:main_order_changelist' %}">
+          <strong>Customer Orders</strong>
+          <span>Track payments and delivery progress</span>
+        </a>
+        <a href="{% url 'admin:main_address_changelist' %}">
+          <strong>Delivery Addresses</strong>
+          <span>Saved customer shipping locations</span>
+        </a>
+      </div>
+
+      <div class="xf-menu-card">
+        <h3>Customers &amp; Messages</h3>
+        <a href="{% url 'admin:main_contactmessage_changelist' %}">
+          <strong>Contact Messages</strong>
+          <span>Read inquiries from the Contact page</span>
+        </a>
+        <a href="{% url 'admin:main_wishlistitem_changelist' %}">
+          <strong>Saved Items</strong>
+          <span>See which clothes customers favorite</span>
+        </a>
+        <a href="{% url 'admin:main_basket_changelist' %}">
+          <strong>Shopping Bags</strong>
+          <span>Active customer carts</span>
+        </a>
+      </div>
+
+      <div class="xf-menu-card">
+        <h3>Accounts &amp; Access</h3>
+        <a href="{% url 'admin:main_user_changelist' %}">
+          <strong>Users &amp; Staff</strong>
+          <span>Manage customer and admin logins</span>
+        </a>
+        <a href="{% url 'admin:auth_group_changelist' %}">
+          <strong>Permission Groups</strong>
+          <span>Control what staff accounts can edit</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from main import models
+from main.services.pricing import apply_discount, get_best_promotion
 
 
 def build_media_url(request, field_file):
@@ -54,9 +55,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
-    effective_price = serializers.DecimalField(
-        max_digits=8, decimal_places=2, read_only=True
-    )
+    effective_price = serializers.SerializerMethodField()
 
     class Meta:
         model = models.ProductVariant
@@ -71,6 +70,19 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "effective_price",
         )
 
+    def get_effective_price(self, obj):
+        promos = self.context.get("_active_promotions")
+        if promos is None:
+            promos = list(
+                models.Promotion.objects.filter(is_active=True).prefetch_related("products")
+            )
+            self.context["_active_promotions"] = promos
+        promo = get_best_promotion(obj.product, promos)
+        amount = obj.base_price
+        if promo:
+            amount = apply_discount(amount, promo.discount_percent)
+        return f"{amount:.2f}"
+
 
 class ProductTagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -79,6 +91,8 @@ class ProductTagSerializer(serializers.ModelSerializer):
 
 
 class ProductListSerializer(serializers.ModelSerializer):
+    price = serializers.SerializerMethodField()
+    compare_at_price = serializers.SerializerMethodField()
     images = serializers.SerializerMethodField()
     primary_image = serializers.SerializerMethodField()
     secondary_image = serializers.SerializerMethodField()
@@ -86,6 +100,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     available_sizes = serializers.SerializerMethodField()
     total_stock = serializers.SerializerMethodField()
     discount_percent = serializers.SerializerMethodField()
+    promotion_name = serializers.SerializerMethodField()
     detail_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -97,6 +112,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "price",
             "compare_at_price",
             "discount_percent",
+            "promotion_name",
             "gender",
             "category",
             "collection",
@@ -112,6 +128,33 @@ class ProductListSerializer(serializers.ModelSerializer):
             "total_stock",
             "detail_url",
         )
+
+    def _active_promotion(self, obj):
+        promos = self.context.get("_active_promotions")
+        if promos is None:
+            promos = list(
+                models.Promotion.objects.filter(is_active=True).prefetch_related("products")
+            )
+            self.context["_active_promotions"] = promos
+        return get_best_promotion(obj, promos)
+
+    def get_price(self, obj):
+        promo = self._active_promotion(obj)
+        if promo:
+            return f"{apply_discount(obj.price, promo.discount_percent):.2f}"
+        return f"{obj.price:.2f}"
+
+    def get_compare_at_price(self, obj):
+        promo = self._active_promotion(obj)
+        if promo:
+            return f"{obj.price:.2f}"
+        if obj.compare_at_price is not None:
+            return f"{obj.compare_at_price:.2f}"
+        return None
+
+    def get_promotion_name(self, obj):
+        promo = self._active_promotion(obj)
+        return promo.name if promo else ""
 
     def _ordered_images(self, obj):
         return list(obj.productimage_set.all())
@@ -169,6 +212,9 @@ class ProductListSerializer(serializers.ModelSerializer):
         return sum(v.stock_quantity for v in variants)
 
     def get_discount_percent(self, obj):
+        promo = self._active_promotion(obj)
+        if promo:
+            return promo.discount_percent
         if obj.compare_at_price and obj.compare_at_price > obj.price:
             pct = ((obj.compare_at_price - obj.price) / obj.compare_at_price) * Decimal("100")
             return int(round(pct))

@@ -11,6 +11,7 @@ const MAX_MESSAGE = 600;
 
 export function ContactPage() {
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [topic, setTopic] = useState("Sizing & Fit");
   const [message, setMessage] = useState("");
   const [sentMessage, setSentMessage] = useState("");
@@ -23,6 +24,7 @@ export function ContactPage() {
         data.detail || "Thanks for reaching out — we've received your message."
       );
       setName("");
+      setEmail("");
       setMessage("");
       setError("");
     },
@@ -35,8 +37,12 @@ export function ContactPage() {
     e.preventDefault();
     setSentMessage("");
     setError("");
-    const composed = `[${topic}] ${message.trim()}`.slice(0, MAX_MESSAGE);
-    mutation.mutate({ name: name.trim(), message: composed });
+    mutation.mutate({
+      name: name.trim(),
+      email: email.trim(),
+      topic,
+      message: message.trim().slice(0, MAX_MESSAGE),
+    });
   };
 
   return (
@@ -74,7 +80,7 @@ export function ContactPage() {
               />
               <div>
                 <p className="text-ivory font-medium">
-                  concierge@xakufashion.com
+                  concierge@xakuraiifashion.com
                 </p>
                 <p className="text-xs text-titanium mt-0.5">
                   Typical reply within one business day
@@ -149,14 +155,24 @@ export function ContactPage() {
               })}
             </div>
 
-            <Input
-              id="contact-name"
-              label="Your name"
-              placeholder="Sokha Chan"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                id="contact-name"
+                label="Your name"
+                placeholder="Sokha Chan"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Input
+                id="contact-email"
+                type="email"
+                label="Email (optional)"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">

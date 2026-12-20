@@ -1,8 +1,12 @@
+import logging
+
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from main import forms
+from main import forms, models
+
+logger = logging.getLogger(__name__)
 
 
 class ContactAPIView(APIView):
@@ -16,7 +20,27 @@ class ContactAPIView(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        form.send_mail()
+
+        topic, message_body = form.parsed_topic_and_message()
+        saved = models.ContactMessage.objects.create(
+            name=form.cleaned_data["name"].strip(),
+            email=(form.cleaned_data.get("email") or "").strip(),
+            topic=topic,
+            message=message_body,
+        )
+
+        try:
+            form.send_mail()
+        except Exception as exc:
+            logger.warning(
+                "Saved contact message #%s, but email notification failed: %s",
+                saved.id,
+                exc,
+            )
+
         return Response(
-            {"detail": "Thanks for reaching out — we've received your message."}
+            {
+                "id": saved.id,
+                "detail": "Thanks for reaching out — we've received your message.",
+            }
         )

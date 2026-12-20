@@ -19,7 +19,7 @@ class TestContactForm(TestCase):
             form.send_mail()
 
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, "XakuFashion Concierge Inquiry")
+        self.assertEqual(mail.outbox[0].subject, "Xakuraii Fashion Contact Message")
         self.assertEqual(mail.outbox[0].from_email, settings.DEFAULT_FROM_EMAIL)
         self.assertEqual(mail.outbox[0].to, [settings.CONTACT_EMAIL])
         self.assertGreaterEqual(len(cm.output), 1)

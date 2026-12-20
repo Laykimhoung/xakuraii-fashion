@@ -1,12 +1,12 @@
 from decimal import Decimal
 import logging
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.utils import timezone
 
 from . import exceptions
-from .services.pricing import calculate_shipping
+from .services.pricing import apply_discount, calculate_shipping, get_best_promotion
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,10 @@ class ProductTag(models.Model):
     slug = models.SlugField(max_length=48)
     description = models.TextField(blank=True)
     active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Style Tag"
+        verbose_name_plural = "Style Tags"
 
     objects = ProductTagManager()
 
@@ -79,8 +83,19 @@ class Product(models.Model):
     material_info = models.CharField(max_length=160, blank=True, default="")
     care_info = models.CharField(max_length=200, blank=True, default="")
     studio_asset_id = models.CharField(
-        max_length=64, blank=True, default="", db_index=True
+        max_length=64,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text=(
+            "Leave blank for regular shop items. New clothes added here appear "
+            "in the Shop automatically, but NOT in the Try-On Studio."
+        ),
     )
+
+    class Meta:
+        verbose_name = "Clothing Item"
+        verbose_name_plural = "Clothing Items"
 
     objects = ActiveManager()
 
@@ -104,12 +119,22 @@ class ProductVariant(models.Model):
     class Meta:
         unique_together = ("product", "size", "color_name")
         ordering = ["color_name", "id"]
+        verbose_name = "Size & Color Stock"
+        verbose_name_plural = "Size & Color Stock"
 
     @property
-    def effective_price(self):
+    def base_price(self):
         if self.price_override is not None:
             return self.price_override
         return self.product.price
+
+    @property
+    def effective_price(self):
+        amount = self.base_price
+        promo = get_best_promotion(self.product)
+        if promo:
+            return apply_discount(amount, promo.discount_percent)
+        return amount
 
     def __str__(self):
         return f"{self.product.name} ({self.color_name} / {self.size})"
@@ -134,6 +159,8 @@ class ProductImage(models.Model):
 
     class Meta:
         ordering = ["sort_order", "id"]
+        verbose_name = "Product Photo"
+        verbose_name_plural = "Product Photos"
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -186,6 +213,11 @@ class Address(models.Model):
     country = models.CharField(
         max_length=3, choices=SUPPORTED_COUNTRIES, default="cam"
     )
+
+    class Meta:
+        verbose_name = "Delivery Address"
+        verbose_name_plural = "Delivery Addresses"
+
     def __str__(self):
         return ", ".join(
             [
@@ -206,6 +238,10 @@ class Basket(models.Model):
         User, on_delete=models.CASCADE, blank=True, null=True
     )
     status = models.IntegerField(choices=STATUSES, default=OPEN)
+
+    class Meta:
+        verbose_name = "Shopping Bag"
+        verbose_name_plural = "Shopping Bags"
 
     def is_empty(self):
         return self.basketline_set.all().count() == 0
@@ -265,7 +301,12 @@ class Basket(models.Model):
                         )
                     unit_price = variant.effective_price
                 else:
-                    unit_price = line.product.price
+                    promo = get_best_promotion(line.product)
+                    unit_price = (
+                        apply_discount(line.product.price, promo.discount_percent)
+                        if promo
+                        else line.product.price
+                    )
                 subtotal += unit_price * line.quantity
 
             shipping_cost = calculate_shipping(subtotal, delivery_method)
@@ -306,7 +347,16 @@ class Basket(models.Model):
                     locked_variants[line.variant_id] if line.variant_id else None
                 )
                 unit_price = (
-                    variant.effective_price if variant else line.product.price
+                    variant.effective_price
+                    if variant
+                    else (
+                        apply_discount(
+                            line.product.price,
+                            get_best_promotion(line.product).discount_percent,
+                        )
+                        if get_best_promotion(line.product)
+                        else line.product.price
+                    )
                 )
                 size_snapshot = variant.size if variant else ""
                 color_snapshot = variant.color_name if variant else ""
@@ -360,6 +410,9 @@ class BasketLine(models.Model):
     def unit_price(self):
         if self.variant is not None:
             return self.variant.effective_price
+        promo = get_best_promotion(self.product)
+        if promo:
+            return apply_discount(self.product.price, promo.discount_percent)
         return self.product.price
 
 class Order(models.Model):
@@ -412,6 +465,14 @@ class Order(models.Model):
     date_updated = models.DateTimeField(auto_now=True)
     date_added = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        verbose_name = "Customer Order"
+        verbose_name_plural = "Customer Orders"
+        ordering = ["-date_added"]
+
+    def __str__(self):
+        return f"Order #{self.id}"
+
 class OrderLine(models.Model):
     NEW = 10
     PROCESSING = 20
@@ -434,6 +495,11 @@ class OrderLine(models.Model):
     status = models.IntegerField(choices=STATUSES, default=NEW)
 
 
+    class Meta:
+        verbose_name = "Order Item"
+        verbose_name_plural = "Order Items"
+
+
 class WishlistItem(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="wishlist_items"
@@ -446,6 +512,91 @@ class WishlistItem(models.Model):
     class Meta:
         unique_together = ("user", "product")
         ordering = ["-created_at"]
+        verbose_name = "Saved Item"
+        verbose_name_plural = "Saved Items"
 
     def __str__(self):
         return f"{self.user.email} -> {self.product.name}"
+
+
+class ContactMessage(models.Model):
+    STATUS_NEW = "new"
+    STATUS_READ = "read"
+    STATUS_REPLIED = "replied"
+    STATUS_CHOICES = (
+        (STATUS_NEW, "Unread"),
+        (STATUS_READ, "Read"),
+        (STATUS_REPLIED, "Replied"),
+    )
+
+    name = models.CharField(max_length=100)
+    email = models.EmailField(blank=True, default="")
+    topic = models.CharField(max_length=60, blank=True, default="")
+    message = models.TextField(max_length=1000)
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, default=STATUS_NEW
+    )
+    staff_note = models.TextField(
+        blank=True,
+        default="",
+        help_text="Internal note for staff (not shown to customers).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Contact Message"
+        verbose_name_plural = "Contact Messages"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} — {self.topic or 'General'}"
+
+
+class Promotion(models.Model):
+    SCOPE_ALL = "all"
+    SCOPE_MEN = "men"
+    SCOPE_WOMEN = "women"
+    SCOPE_PRODUCTS = "products"
+    SCOPE_CHOICES = (
+        (SCOPE_ALL, "All clothing"),
+        (SCOPE_MEN, "Men's clothing"),
+        (SCOPE_WOMEN, "Women's clothing"),
+        (SCOPE_PRODUCTS, "Selected clothing items"),
+    )
+
+    name = models.CharField(
+        max_length=120,
+        help_text='Example: "Weekend 20% Off" or "Khmer New Year Sale"',
+    )
+    discount_percent = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(90)],
+        help_text="Enter a percentage from 1 to 90 (e.g. 20 for 20% off).",
+    )
+    scope = models.CharField(
+        max_length=16,
+        choices=SCOPE_CHOICES,
+        default=SCOPE_ALL,
+        help_text="Choose which clothes receive this discount.",
+    )
+    products = models.ManyToManyField(
+        Product,
+        blank=True,
+        related_name="promotions",
+        help_text='Only used when "Applies to" is set to "Selected clothing items".',
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name="Open / Active",
+        help_text="Turn off (or click Close) to end this promotion immediately.",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Promotion / Discount"
+        verbose_name_plural = "Promotions & Discounts"
+        ordering = ["-is_active", "-discount_percent", "-updated_at"]
+
+    def __str__(self):
+        state = "Open" if self.is_active else "Closed"
+        return f"{self.name} ({self.discount_percent}% off · {state})"

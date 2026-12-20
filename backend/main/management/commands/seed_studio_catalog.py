@@ -120,6 +120,30 @@ NEW_ARRIVAL_IDS = {
     "women_tweed",
 }
 
+SEED_PROMOTIONS = (
+    {
+        "name": "Studio Essentials 10% Off",
+        "discount_percent": 10,
+        "scope": models.Promotion.SCOPE_PRODUCTS,
+        "is_active": True,
+        "asset_ids": ("men_tshirt", "men_jacket", "women_dress", "women_blouse"),
+    },
+    {
+        "name": "Weekend Menswear 20% Off",
+        "discount_percent": 20,
+        "scope": models.Promotion.SCOPE_MEN,
+        "is_active": False,
+        "asset_ids": (),
+    },
+    {
+        "name": "Seasonal Womenswear 15% Off",
+        "discount_percent": 15,
+        "scope": models.Promotion.SCOPE_WOMEN,
+        "is_active": False,
+        "asset_ids": (),
+    },
+)
+
 
 def load_studio_manifest(repo_root: Path):
     """Read exact studio garments and swatches from the frontend JS modules."""
@@ -264,9 +288,29 @@ class Command(BaseCommand):
                     new_order += 1
                     images += 1
             models.ProductVariant.objects.bulk_create(variants)
+            promos_created = self.seed_promotions()
         self.stdout.write(self.style.SUCCESS(
-            f"Added {products} products, {len(variants)} variants and {images} rail photos."
+            f"Added {products} products, {len(variants)} variants, {images} rail photos and {promos_created} promotions."
         ))
+
+    @staticmethod
+    def seed_promotions():
+        created_count = 0
+        for spec in SEED_PROMOTIONS:
+            promo, created = models.Promotion.objects.get_or_create(
+                name=spec["name"],
+                defaults={
+                    "discount_percent": spec["discount_percent"],
+                    "scope": spec["scope"],
+                    "is_active": spec["is_active"],
+                },
+            )
+            if created:
+                created_count += 1
+                if spec["asset_ids"]:
+                    items = models.Product.objects.filter(studio_asset_id__in=spec["asset_ids"])
+                    promo.products.set(items)
+        return created_count
 
     @staticmethod
     def create_product(item, idx, used):
