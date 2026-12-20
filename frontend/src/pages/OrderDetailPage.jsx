@@ -38,8 +38,8 @@ export function OrderDetailPage() {
   return (
     <div className="max-w-250 mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-8">
       {justConfirmed && (
-        <div className="bg-obsidian text-ivory p-6 flex items-start gap-4 border border-ice/30">
-          <CheckCircle2 className="w-6 h-6 text-ice shrink-0 mt-0.5" />
+        <div className="bg-obsidian text-ivory p-6 flex items-start gap-4 border border-champagne/45">
+          <CheckCircle2 className="w-6 h-6 text-champagne shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h2 className="font-editorial text-2xl">
               Thank you. Your order is confirmed.
@@ -135,7 +135,7 @@ export function OrderDetailPage() {
           ))}
         </ul>
 
-        <div className="px-6 py-5 border-t border-obsidian/12 space-y-2 text-sm">
+        <div className="px-6 py-5 border-t border-obsidian/12 space-y-2 text-sm tabular-nums">
           <div className="flex justify-between text-titanium-dark">
             <span>Subtotal</span>
             <span>${order.subtotal}</span>

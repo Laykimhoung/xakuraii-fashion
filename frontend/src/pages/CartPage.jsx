@@ -11,11 +11,14 @@ export function CartPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
       <div className="border-b border-obsidian/12 pb-5 mb-8 flex items-end justify-between">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-            WEARSPACE Atelier
-          </p>
-          <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+            <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+              XakuFashion Atelier
+            </p>
+          </div>
+          <h1 className="font-editorial text-4xl font-normal text-obsidian leading-[1.05]">
             Shopping Bag
           </h1>
         </div>
@@ -129,11 +132,11 @@ export function CartPage() {
             ))}
           </div>
 
-          <aside className="lg:col-span-4 bg-ivory-elevated border border-obsidian/12 p-6 h-fit space-y-5">
+          <aside className="lg:col-span-4 bg-ivory-elevated border border-obsidian/12 p-6 sm:p-7 h-fit space-y-5 lg:sticky lg:top-24">
             <h2 className="font-editorial text-2xl text-obsidian">
               Order Summary
             </h2>
-            <div className="space-y-2.5 text-sm border-b border-obsidian/10 pb-4">
+            <div className="space-y-2.5 text-sm border-b border-obsidian/10 pb-4 tabular-nums">
               <div className="flex justify-between text-titanium-dark">
                 <span>Subtotal ({cart.item_count} items)</span>
                 <span>${cart.subtotal}</span>
@@ -147,7 +150,7 @@ export function CartPage() {
                 </span>
               </div>
             </div>
-            <div className="flex justify-between font-semibold text-base text-obsidian">
+            <div className="flex justify-between font-semibold text-base text-obsidian tabular-nums">
               <span>Estimated Total</span>
               <span>${cart.total}</span>
             </div>

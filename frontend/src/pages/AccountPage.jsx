@@ -114,16 +114,19 @@ export function AccountPage() {
   return (
     <div className="max-w-280 mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-8">
       <div className="border-b border-obsidian/12 pb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-            Client Account
-          </p>
-          <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+            <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+              Client Account
+            </p>
+          </div>
+          <h1 className="font-editorial text-4xl font-normal text-obsidian leading-[1.06]">
             {user.first_name
               ? `${user.first_name} ${user.last_name}`.trim()
               : user.email}
           </h1>
-          <p className="text-xs text-titanium-dark mt-1">{user.email}</p>
+          <p className="text-xs text-titanium-dark pt-0.5">{user.email}</p>
         </div>
 
         <Button
@@ -151,10 +154,10 @@ export function AccountPage() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-4 py-2 text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+            className={`px-4 py-2 text-xs uppercase tracking-[0.12em] transition-[background-color,color,border-color] duration-150 cursor-pointer border-b-2 ${
               tab === t.id
-                ? "bg-obsidian text-ivory"
-                : "text-titanium-dark hover:text-obsidian hover:bg-ivory-muted"
+                ? "bg-obsidian text-ivory border-champagne"
+                : "text-titanium-dark border-transparent hover:text-obsidian hover:bg-ivory-muted"
             }`}
           >
             {t.label}

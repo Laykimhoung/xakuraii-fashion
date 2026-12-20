@@ -32,12 +32,15 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16 sm:py-24">
-      <div className="border border-obsidian/15 bg-ivory-elevated p-8 space-y-6">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-            WEARSPACE Client
-          </p>
-          <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
+      <div className="border border-obsidian/12 bg-ivory-elevated p-8 sm:p-10 space-y-6">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+            <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+              XakuFashion Client
+            </p>
+          </div>
+          <h1 className="font-editorial text-4xl font-normal text-obsidian leading-[1.05]">
             Create Account
           </h1>
         </div>
@@ -98,7 +101,7 @@ export function RegisterPage() {
           Already registered?{" "}
           <Link
             to={`/login${nextUrl !== "/account" ? `?next=${encodeURIComponent(nextUrl)}` : ""}`}
-            className="text-obsidian underline underline-offset-4"
+            className="text-obsidian underline decoration-champagne decoration-2 underline-offset-4"
           >
             Sign in
           </Link>

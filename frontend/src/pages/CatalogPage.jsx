@@ -302,14 +302,29 @@ export function CatalogPage({ fixedGender = null }) {
     </div>
   );
 
+  const activeFilters = [
+    gender && !fixedGender ? { key: "gender", label: `Gender: ${gender}` } : null,
+    category ? { key: "category", label: `Category: ${category}` } : null,
+    collection ? { key: "collection", label: `Capsule: ${collection}` } : null,
+    size ? { key: "size", label: `Size: ${size}` } : null,
+    color ? { key: "color", label: `Color: ${color}` } : null,
+    minPrice ? { key: "min_price", label: `Min: $${minPrice}` } : null,
+    maxPrice ? { key: "max_price", label: `Max: $${maxPrice}` } : null,
+    inStock ? { key: "in_stock", label: "In stock" } : null,
+    studioOnly ? { key: "has_3d", label: "Studio compatible" } : null,
+  ].filter(Boolean);
+
   return (
-    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-14">
+    <div className="max-w-360 mx-auto px-4 sm:px-8 py-10 sm:py-16">
       <div className="border-b border-obsidian/12 pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-            WEARSPACE Catalog
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian mt-1 capitalize">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+            <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+              XakuFashion Catalog
+            </p>
+          </div>
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05] capitalize">
             {headingTitle}
           </h1>
         </div>
@@ -321,14 +336,14 @@ export function CatalogPage({ fixedGender = null }) {
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Filter by keyword..."
             aria-label="Filter products by keyword"
-            className="bg-ivory-elevated border border-obsidian/20 px-3.5 py-2 text-xs w-52 focus:border-obsidian outline-none"
+            className="bg-ivory-elevated border border-obsidian/18 px-3.5 py-2 text-xs w-52 focus:border-obsidian focus:bg-ivory transition-colors outline-none"
           />
 
           <select
             value={ordering}
             onChange={(e) => updateFilter("ordering", e.target.value)}
             aria-label="Sort products"
-            className="bg-ivory-elevated border border-obsidian/20 px-3 py-2 text-xs outline-none cursor-pointer"
+            className="bg-ivory-elevated border border-obsidian/18 px-3 py-2 text-xs focus:border-obsidian outline-none cursor-pointer"
           >
             <option value="featured">Sort: Featured</option>
             <option value="newest">Sort: Newest</option>
@@ -340,7 +355,7 @@ export function CatalogPage({ fixedGender = null }) {
           <button
             type="button"
             onClick={() => setFiltersOpen(!filtersOpen)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-obsidian/20 bg-ivory-elevated text-xs uppercase tracking-widest cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-obsidian/18 bg-ivory-elevated text-xs uppercase tracking-widest cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
@@ -349,7 +364,7 @@ export function CatalogPage({ fixedGender = null }) {
       </div>
 
       {filtersOpen && (
-        <div className="lg:hidden mb-8 border border-obsidian/15 bg-ivory-elevated p-5">
+        <div className="lg:hidden mb-8 border border-obsidian/12 bg-ivory-elevated p-5 animate-slide-down">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-[0.14em] font-semibold">
               Refine Selection
@@ -358,6 +373,7 @@ export function CatalogPage({ fixedGender = null }) {
               type="button"
               onClick={() => setFiltersOpen(false)}
               aria-label="Close filters"
+              className="p-1 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -366,16 +382,38 @@ export function CatalogPage({ fixedGender = null }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <aside className="hidden lg:block lg:col-span-3 pr-4 border-r border-obsidian/10">
-          {filterPanel}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <aside className="hidden lg:block lg:col-span-3 pr-5 border-r border-obsidian/10">
+          <div className="sticky top-24">{filterPanel}</div>
         </aside>
 
         <div className="lg:col-span-9">
-          <div className="mb-5 flex items-center justify-between text-xs text-titanium-dark">
-            <span>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-titanium-dark tabular-nums">
               Showing {products.length} of {totalCount} pieces
             </span>
+            {activeFilters.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeFilters.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => updateFilter(f.key, "")}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-champagne/30 border border-champagne-deep/30 text-[11px] text-obsidian hover:bg-champagne/55 transition-colors cursor-pointer"
+                  >
+                    <span>{f.label}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="ml-1 text-[11px] uppercase tracking-[0.12em] text-titanium-dark hover:text-obsidian underline underline-offset-4 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
           </div>
 
           {isError ? (

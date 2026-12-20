@@ -25,14 +25,17 @@ export function ContactPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-8 py-14 sm:py-20 space-y-8">
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-          Client Concierge
-        </p>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian mt-1">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2.5">
+          <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+            Client Concierge
+          </p>
+        </div>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05]">
           Atelier Inquiries
         </h1>
-        <p className="text-sm text-titanium-dark mt-2">
+        <p className="text-sm text-titanium-dark pt-1 leading-relaxed">
           Questions regarding garment sizing, availability, or private
           styling appointments are handled directly by our client team.
         </p>
@@ -73,7 +76,7 @@ export function ContactPage() {
 
         {error && <p className="text-xs text-red-700">{error}</p>}
         {sentMessage && (
-          <p className="text-xs text-obsidian bg-ice/40 border border-ice p-3">
+          <p className="text-xs text-obsidian bg-champagne/25 border border-champagne p-3.5">
             {sentMessage}
           </p>
         )}

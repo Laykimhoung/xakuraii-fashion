@@ -29,11 +29,14 @@ export function WishlistPage() {
 
   return (
     <div className="max-w-360 mx-auto px-4 sm:px-8 py-12 sm:py-16">
-      <div className="border-b border-obsidian/12 pb-5 mb-8">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-          Saved Pieces
-        </p>
-        <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
+      <div className="border-b border-obsidian/12 pb-5 mb-8 space-y-1.5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+            Saved Pieces
+          </p>
+        </div>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-obsidian leading-[1.05]">
           Wishlist
         </h1>
       </div>

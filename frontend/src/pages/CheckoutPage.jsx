@@ -152,11 +152,14 @@ export function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
-      <div className="border-b border-obsidian/12 pb-5 mb-10">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-          WEARSPACE Atelier
-        </p>
-        <h1 className="font-editorial text-4xl font-normal text-obsidian mt-1">
+      <div className="border-b border-obsidian/12 pb-5 mb-10 space-y-1.5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-5 h-px bg-champagne" aria-hidden="true" />
+          <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
+            XakuFashion Atelier
+          </p>
+        </div>
+        <h1 className="font-editorial text-4xl font-normal text-obsidian leading-[1.05]">
           Checkout
         </h1>
       </div>
@@ -186,7 +189,7 @@ export function CheckoutPage() {
                       }}
                       className={`w-full text-left p-4 border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         active
-                          ? "border-obsidian bg-ivory-elevated"
+                          ? "border-obsidian bg-champagne/18"
                           : "border-obsidian/15 bg-transparent hover:border-obsidian/40"
                       }`}
                     >
@@ -401,8 +404,8 @@ export function CheckoutPage() {
                   onClick={() => setDeliveryMethod(opt.id)}
                   className={`p-4 border text-left transition-colors cursor-pointer ${
                     deliveryMethod === opt.id
-                      ? "border-obsidian bg-ivory-elevated"
-                      : "border-obsidian/15"
+                      ? "border-obsidian bg-champagne/18"
+                      : "border-obsidian/15 hover:border-obsidian/40"
                   }`}
                 >
                   <div className="flex justify-between items-center text-sm font-medium">
@@ -439,8 +442,8 @@ export function CheckoutPage() {
                   onClick={() => setPaymentMethod(pm.id)}
                   className={`p-4 border text-left transition-colors cursor-pointer ${
                     paymentMethod === pm.id
-                      ? "border-obsidian bg-ivory-elevated"
-                      : "border-obsidian/15"
+                      ? "border-obsidian bg-champagne/18"
+                      : "border-obsidian/15 hover:border-obsidian/40"
                   }`}
                 >
                   <p className="text-sm font-medium text-obsidian">{pm.title}</p>

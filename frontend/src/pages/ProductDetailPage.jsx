@@ -178,12 +178,13 @@ export function ProductDetailPage() {
         </div>
 
         {/* Product Info & Purchasing Controls */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-24 space-y-6">
           <div className="border-b border-obsidian/12 pb-5 space-y-2">
             <p className="text-[11px] uppercase tracking-[0.16em] text-titanium-dark">
-              {product.collection || "WEARSPACE Atelier"} · {product.category}
+              {product.collection || "XakuFashion Atelier"} — {product.category}
             </p>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian">
+            <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-obsidian leading-[1.08]">
               {product.name}
             </h1>
             <PriceDisplay
@@ -217,10 +218,10 @@ export function ProductDetailPage() {
                         setQuantity(1);
                         setSelectionError("");
                       }}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border cursor-pointer ${
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-[border-color,background-color] duration-150 cursor-pointer ${
                         active
-                          ? "border-obsidian bg-ivory-elevated font-medium"
-                          : "border-obsidian/15 bg-transparent text-titanium-dark"
+                          ? "border-obsidian bg-champagne/25 text-obsidian font-medium"
+                          : "border-obsidian/15 bg-transparent text-titanium-dark hover:border-obsidian/45"
                       }`}
                     >
                       <span
@@ -348,7 +349,7 @@ export function ProductDetailPage() {
 
             {product.studio_asset_id && (
               <Button
-                variant="ice"
+                variant="champagne"
                 size="md"
                 className="w-full"
                 onClick={() =>
@@ -373,7 +374,7 @@ export function ProductDetailPage() {
                   <span className="uppercase tracking-[0.12em] text-titanium-dark block mb-0.5">
                     Fabrication
                   </span>
-                  <p className="text-obsidian">{product.material_info}</p>
+                  <p className="text-obsidian leading-relaxed">{product.material_info}</p>
                 </div>
               )}
               {product.care_info && (
@@ -381,11 +382,12 @@ export function ProductDetailPage() {
                   <span className="uppercase tracking-[0.12em] text-titanium-dark block mb-0.5">
                     Care
                   </span>
-                  <p className="text-obsidian">{product.care_info}</p>
+                  <p className="text-obsidian leading-relaxed">{product.care_info}</p>
                 </div>
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
 
