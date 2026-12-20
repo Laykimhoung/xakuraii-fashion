@@ -9,8 +9,8 @@ const HomePage = lazy(() =>
 const CatalogPage = lazy(() =>
   import("./pages/CatalogPage").then((m) => ({ default: m.CatalogPage }))
 );
-const CollectionsPage = lazy(() =>
-  import("./pages/CollectionsPage").then((m) => ({ default: m.CollectionsPage }))
+const OutfitsPage = lazy(() =>
+  import("./pages/OutfitsPage").then((m) => ({ default: m.OutfitsPage }))
 );
 const ProductDetailPage = lazy(() =>
   import("./pages/ProductDetailPage").then((m) => ({
@@ -76,7 +76,8 @@ export default function App() {
               <Route path="/shop" element={<CatalogPage />} />
               <Route path="/men" element={<CatalogPage fixedGender="men" />} />
               <Route path="/women" element={<CatalogPage fixedGender="women" />} />
-              <Route path="/collections" element={<CollectionsPage />} />
+              <Route path="/outfits" element={<OutfitsPage />} />
+              <Route path="/collections" element={<Navigate to="/outfits" replace />} />
               <Route path="/collections/:slug" element={<CatalogPage />} />
               <Route path="/product/:slug" element={<ProductDetailPage />} />
               <Route path="/cart" element={<CartPage />} />

@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/men", label: "Men" },
   { to: "/women", label: "Women" },
-  { to: "/collections", label: "Collections" },
+  { to: "/outfits", label: "Outfits" },
   { to: "/shop", label: "Shop" },
 ];
 

@@ -13,8 +13,8 @@ export function Footer() {
             <span className="text-champagne">Fashion</span>
           </Link>
           <p className="text-sm text-titanium max-w-sm leading-relaxed">
-            Small-batch tailoring grounded in proportion and tactile cloth, paired
-            with an interactive styling studio for trying complete silhouettes.
+            Modern everyday clothing designed for comfort and easy styling —
+            try complete outfits on before you buy in our interactive studio.
           </p>
         </div>
 
@@ -41,10 +41,10 @@ export function Footer() {
             </li>
             <li>
               <Link
-                to="/collections"
+                to="/outfits"
                 className="hover:text-champagne transition-colors duration-150"
               >
-                Collections
+                Outfits
               </Link>
             </li>
             <li>
@@ -52,7 +52,7 @@ export function Footer() {
                 to="/shop"
                 className="hover:text-champagne transition-colors duration-150"
               >
-                All Pieces
+                Shop All
               </Link>
             </li>
           </ul>
@@ -92,7 +92,7 @@ export function Footer() {
                 to="/contact"
                 className="hover:text-champagne transition-colors duration-150"
               >
-                Concierge
+                Contact Us
               </Link>
             </li>
           </ul>
@@ -103,16 +103,16 @@ export function Footer() {
             Styling Studio
           </h3>
           <p className="text-xs text-titanium leading-relaxed">
-            Preview curated garment combinations on male and female mannequins
-            directly from the homepage. Always confirm your tailored size before
-            adding pieces to your bag.
+            Preview outfit combinations on men&rsquo;s and women&rsquo;s
+            mannequins right from the homepage. Pick your size on the product
+            page before adding items to your bag.
           </p>
         </div>
       </div>
 
       <div className="border-t border-titanium/15">
         <div className="max-w-360 mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-titanium">
-          <span>XakuFashion — Modern Luxury Atelier</span>
+          <span>© {new Date().getFullYear()} XakuFashion</span>
           <span className="flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-ivory" aria-hidden="true" />
             <span className="inline-block w-2 h-2 rounded-full bg-obsidian border border-titanium/40" aria-hidden="true" />

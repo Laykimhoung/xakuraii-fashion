@@ -81,10 +81,10 @@ export function HomePage() {
       {/* New Arrivals */}
       <section className="max-w-360 mx-auto px-4 sm:px-8 py-16 sm:py-24">
         <SectionHeader
-          label="Latest Releases"
+          label="Just In"
           title="New Arrivals"
           actionTo="/shop?ordering=newest"
-          actionLabel="Explore all"
+          actionLabel="Shop all"
         />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
@@ -121,8 +121,8 @@ export function HomePage() {
                 Men&rsquo;s Collection
               </h2>
               <p className="text-sm text-ivory/75 max-w-sm leading-relaxed">
-                Structured virgin wool outerwear, heavyweight cotton jersey, and
-                tailored wide-straight trousers.
+                Tailored jackets, heavyweight tees, relaxed trousers, and
+                everyday footwear built to mix and match.
               </p>
               <div className="pt-3">
                 <Link to="/men">
@@ -154,8 +154,8 @@ export function HomePage() {
                 Women&rsquo;s Collection
               </h2>
               <p className="text-sm text-ivory/75 max-w-sm leading-relaxed">
-                Draped mulberry silk blouses, architectural blazers, and fluid
-                column silhouettes.
+                Soft blouses, structured jackets, matching sets, and clean
+                dresses made for effortless dressing.
               </p>
               <div className="pt-3">
                 <Link to="/women">
@@ -173,10 +173,10 @@ export function HomePage() {
       <section className="bg-ivory-elevated border-y border-obsidian/10 py-16 sm:py-24">
         <div className="max-w-360 mx-auto px-4 sm:px-8">
           <SectionHeader
-            label="Atelier Curated"
-            title="Featured Pieces"
+            label="Editor's Picks"
+            title="Featured Styles"
             actionTo="/shop"
-            actionLabel="View full catalog"
+            actionLabel="View all"
           />
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7">
@@ -195,10 +195,10 @@ export function HomePage() {
       {collections.length > 0 && (
         <section className="max-w-360 mx-auto px-4 sm:px-8 py-16 sm:py-24">
           <SectionHeader
-            label="Seasonal Capsules"
+            label="Curated Edits"
             title="Collections"
-            actionTo="/collections"
-            actionLabel="All capsules"
+            actionTo="/shop"
+            actionLabel="Shop all"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -221,7 +221,7 @@ export function HomePage() {
                 <div className="p-6 sm:p-7 space-y-2.5 flex-1 flex flex-col justify-between">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.16em] text-titanium-dark tabular-nums">
-                      {col.product_count} Pieces
+                      {col.product_count} {col.product_count === 1 ? "Item" : "Items"}
                     </p>
                     <h3 className="font-editorial text-2xl sm:text-3xl text-obsidian mt-1 leading-tight">
                       {col.name}
@@ -231,7 +231,7 @@ export function HomePage() {
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-obsidian pt-4 border-t border-obsidian/8 mt-4">
-                    <span>Explore capsule</span>
+                    <span>Shop collection</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </span>
                 </div>
@@ -250,17 +250,26 @@ export function HomePage() {
                 <div className="flex items-center gap-2.5">
                   <span className="w-5 h-px bg-champagne" aria-hidden="true" />
                   <p className="text-[11px] uppercase tracking-[0.18em] text-champagne">
-                    Complete Ensembles
+                    Complete Outfits
                   </p>
                 </div>
                 <h2 className="font-editorial text-3xl sm:text-[2.65rem] font-normal leading-[1.06]">
                   Shop the Look
                 </h2>
               </div>
-              <p className="text-sm text-titanium max-w-md leading-relaxed">
-                Load any curated ensemble straight onto the studio mannequin to
-                compare layering, silhouette, and color pairings.
-              </p>
+              <div className="space-y-2 sm:text-right">
+                <p className="text-sm text-titanium max-w-md leading-relaxed">
+                  Load any outfit right onto the studio mannequin to preview how
+                  the pieces layer and pair in different colors.
+                </p>
+                <Link
+                  to="/outfits"
+                  className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-champagne hover:text-ivory transition-colors"
+                >
+                  <span>See all outfits</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
@@ -317,7 +326,7 @@ export function HomePage() {
                   <div className="pt-4 border-t border-titanium/15 flex items-center justify-between gap-3">
                     <div>
                       <span className="text-[10px] uppercase tracking-[0.14em] text-titanium block">
-                        Ensemble Total
+                        Full Outfit
                       </span>
                       <span className="text-lg font-medium text-ivory tabular-nums">
                         ${look.total_price}
@@ -354,42 +363,42 @@ export function HomePage() {
             <div className="flex items-center gap-2.5">
               <span className="w-5 h-px bg-champagne" aria-hidden="true" />
               <p className="text-[11px] uppercase tracking-[0.18em] text-titanium-dark">
-                The Atelier
+                About XakuFashion
               </p>
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl font-normal text-obsidian leading-[1.06] tracking-tight">
-              Designed for proportion, clarity, and tactile permanence.
+              Clean design, great fit, and outfits you can try before buying.
             </h2>
             <p className="text-base text-titanium-dark leading-relaxed max-w-xl">
-              XakuFashion pairs considered garment construction with an
-              interactive styling showroom. Every featured piece in the studio
-              maps directly to physical inventory cut from organic Japanese
-              cotton, virgin wool, and mulberry silk.
+              XakuFashion brings everyday wardrobe staples together with an
+              interactive styling studio. Mix tops, bottoms, jackets, and shoes
+              in real time — then order your exact size with fast local
+              delivery across Cambodia.
             </p>
 
             <dl className="grid grid-cols-3 gap-4 pt-4 border-t border-obsidian/12 max-w-lg">
               <div>
                 <dt className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-                  Materials
+                  Try-On
                 </dt>
                 <dd className="text-sm font-medium text-obsidian mt-1">
-                  Wool &amp; Silk
+                  Interactive Studio
                 </dd>
               </div>
               <div>
                 <dt className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-                  Showroom
+                  Shipping
                 </dt>
                 <dd className="text-sm font-medium text-obsidian mt-1">
-                  Live Try-On
+                  Free over $50
                 </dd>
               </div>
               <div>
                 <dt className="text-[10px] uppercase tracking-[0.14em] text-titanium-dark">
-                  Dispatch
+                  Payment
                 </dt>
                 <dd className="text-sm font-medium text-obsidian mt-1">
-                  Courier Delivery
+                  Cash on Delivery
                 </dd>
               </div>
             </dl>
@@ -397,12 +406,12 @@ export function HomePage() {
             <div className="pt-2 flex flex-wrap gap-3">
               <Link to="/shop">
                 <Button variant="primary" size="lg">
-                  Browse Collection
+                  Shop All
                 </Button>
               </Link>
               <Link to="/contact">
                 <Button variant="secondary" size="lg">
-                  Contact Concierge
+                  Contact Us
                 </Button>
               </Link>
             </div>
