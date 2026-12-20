@@ -7,7 +7,11 @@ export function warmPhoto(src, priority = "low") {
     const image = new Image();
     image.fetchPriority = priority;
     image.src = src;
-    entry = { image, ready: image.decode().catch(() => recent.delete(src)) };
+    const ready = image.decode().then(() => image).catch(() => {
+      recent.delete(src);
+      return image.naturalWidth ? image : null;
+    });
+    entry = { image, ready };
   }
   recent.delete(src);
   recent.set(src, entry);

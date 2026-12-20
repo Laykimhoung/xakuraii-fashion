@@ -21,7 +21,7 @@
   user-select: none;
   container-type: size;
 }
-.interior, .room, .rails, .model, .model-exposure, .model-exposure span {
+.interior, .room, .rails, .model, .model-exposure {
   position: absolute;
   inset: 0;
 }
@@ -184,8 +184,6 @@ button:is(:hover,:focus-visible) .piece-caption { opacity: 1 }
   background: radial-gradient(ellipse, #29251f9e, transparent 70%);
 }
 .model-exposure { filter: drop-shadow(0 1px 1px #18191d38) drop-shadow(3px 5px 4px #28232330) }
-.model-exposure span { overflow: hidden }
-.model-exposure img { height: 100%; width: 300%; max-width: none; position: absolute }
 .studio-title, .camera {
   position: absolute;
   top: clamp(16px, 4cqh, 42px);

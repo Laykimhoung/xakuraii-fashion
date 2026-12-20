@@ -12,6 +12,7 @@ import {
 } from "../src/features/studio/config/assetManifest.js";
 import { PRESETS, COLLECTION, FASHION_SWATCHES } from "../src/features/studio/config/collection.js";
 import { rackPages } from "../src/features/studio/scenes/racks.js";
+import { drawDress, dressFits } from "../src/features/studio/scenes/dressFit.js";
 import { MASTERS, outfitLayers } from "../src/features/studio/config/masters.js";
 import { useStudioStore } from "../src/features/studio/store/useStudioStore.js";
 
@@ -30,6 +31,8 @@ function checkPhoto(url, gender) {
 test("Each color has a wardrobe photo and matching fitted exposures", () => {
   for (const { id, gender, supportedColors, defaultColor } of Object.values(TRY_ON_ASSETS)) {
     assert.ok(supportedColors.includes(defaultColor));
+    assert.ok(supportedColors.length >= 3, id);
+    assert.equal(new Set(supportedColors).size, supportedColors.length, id);
     for (const name of supportedColors) {
       const color = COLOR_SWATCHES[name];
       checkPhoto(studioPhoto(id, color, true));
@@ -58,10 +61,10 @@ test("Dresses, jackets and separates stay independent across gender switches", (
   assert.equal(state().outfits.men.lower, "men_shorts");
 });
 
-test("Studio samples have independent swatches and no price or catalog slug", () => {
-  assert.equal(Object.keys(COLLECTION).length, 50);
+test("The collection defines fabric colors and leaves pricing to Django", () => {
+  assert.equal(Object.keys(COLLECTION).length, 62);
   for (const item of Object.values(COLLECTION)) {
-    assert.equal(item.preview, true);
+    assert.ok(!item.preview);
     assert.equal(item.productSlug, undefined);
     assert.equal(item.price, undefined);
     for (const color of item.supportedColors) assert.ok(FASHION_SWATCHES[color], color);
@@ -74,7 +77,7 @@ for (const gender of ["men", "women"]) {
     state().selectGender(gender);
     state().resetOutfit();
     const items = getGarmentsForGender(gender);
-    assert.equal(items.length, gender === "men" ? 30 : 35);
+    assert.equal(items.length, gender === "men" ? 35 : 42);
     for (const { id, slot } of items) {
       const previous = state().outfits[gender];
       state().equipGarment(id);
@@ -141,7 +144,7 @@ test("Every footwear style uses a single fitted photo across all hems and views"
   for (const [gender, master] of Object.entries(MASTERS)) {
     checkPhoto(master.src, gender);
     const shoes = getGarmentsForGender(gender, "footwear");
-    assert.equal(shoes.length, 5);
+    assert.equal(shoes.length, 6);
     const hems = getGarmentsForGender(gender).filter(g => ["lower", "fullbody"].includes(g.slot));
     for (const shoe of shoes) for (const hem of hems) for (const view of ["front", "side", "back"]) {
       const outfit = { footwear: shoe.id, [hem.slot]: hem.id, upper: hem.slot === "lower" ? gender + "_tshirt" : null };
@@ -154,7 +157,7 @@ test("Every footwear style uses a single fitted photo across all hems and views"
   }
 });
 
-test("All 65 rack designs appear once, five per category, independent of color", () => {
+test("All 77 rack designs appear once, independent of color", () => {
   const seen = new Set();
   for (const [gender, labels] of Object.entries({
     men: ["Tees", "Shirts", "Jackets", "Bottoms", "Suits", "Footwear"],
@@ -164,7 +167,7 @@ test("All 65 rack designs appear once, five per category, independent of color",
     assert.deepEqual(filters.map(c => c.label), labels);
     for (const filter of filters) {
       const items = getGarmentsForGender(gender, filter.key);
-      assert.equal(items.length, 5);
+      assert.equal(items.length, gender === "men" && filter.key === "tees" ? 5 : 6);
       for (const item of items) {
         assert.equal(item.gender, gender);
         assert.ok(!seen.has(item.id));
@@ -172,7 +175,7 @@ test("All 65 rack designs appear once, five per category, independent of color",
       }
     }
   }
-  assert.equal(seen.size, 65);
+  assert.equal(seen.size, 77);
   assert.deepEqual(seen, new Set(Object.keys(GARMENT_MANIFEST)));
 });
 
@@ -231,6 +234,43 @@ test("Breaking any complete look restores just the missing defaults, including t
           assert.ok(layers.every(layer => !layer.src.includes(look.id + "-")));
         }
       }
+    }
+  }
+});
+
+test("All dress colors use the same tailored fit without shifting the neckline or hem", () => {
+  const dresses = getGarmentsForGender("women", "fullbody");
+  const { width, height } = MASTERS.women;
+  const colors = useStudioStore.getState().selectedColors;
+  for (const { id, supportedColors } of dresses) {
+    assert.ok(dressFits[id], id);
+    const outfit = { fullbody: id, footwear: "women_sneakers" };
+    for (const view of ["front", "side", "back", "left"]) {
+      for (const name of supportedColors) {
+        const layers = outfitLayers(outfit, { ...colors, [id]: COLOR_SWATCHES[name] }, view);
+        const dress = layers.find(layer => layer.dress === id);
+        assert.equal(dress.src, studioPhoto(id, { name }));
+        assert.equal(layers[1].src, studioPhoto(outfit.footwear, colors[outfit.footwear]));
+      }
+
+      const offset = view === "front" ? 0 : view === "back" ? width * 2 : width;
+      let narrowed = false;
+      const context = {
+        clearRect() {},
+        drawImage(_, x, y, w, h, left, top, fittedWidth, fittedHeight) {
+          assert.ok(x >= offset && x + w <= offset + width);
+          assert.equal(top, y);
+          assert.equal(fittedHeight, h);
+          if (y === 0) {
+            assert.ok(h > MASTERS.women.front.neck[1]);
+            assert.equal(left, 0);
+            assert.equal(fittedWidth, width);
+          }
+          if (y === 235 && fittedWidth < w) narrowed = true;
+        },
+      };
+      drawDress({ width, height, getContext: () => context }, {}, id, view);
+      assert.ok(narrowed, id + " " + view);
     }
   }
 });

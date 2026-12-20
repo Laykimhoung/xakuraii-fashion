@@ -78,6 +78,15 @@ class XakuFashionAPITests(APITestCase):
         self.assertEqual(len(res_studio.data["results"]), 1)
         self.assertEqual(res_studio.data["results"][0]["slug"], "monolith-heavy-tee")
 
+    def test_color_and_size_require_the_same_in_stock_variant(self):
+        models.ProductVariant.objects.create(
+            product=self.product_studio, size="XL", color_name="Forest",
+            color_hex="#214538", sku="XF-M-TEE-FOR-XL", stock_quantity=2,
+        )
+        url = reverse("api_product_list")
+        self.assertEqual(self.client.get(url, {"color": "Obsidian", "size": "XL"}).data["count"], 0)
+        self.assertEqual(self.client.get(url, {"color": "Forest", "size": "XL"}).data["count"], 1)
+
     def test_studio_catalog_returns_only_studio_products(self):
         res = self.client.get(reverse("api_studio_catalog"))
         self.assertEqual(res.status_code, 200)

@@ -30,8 +30,8 @@ export const MASTERS = {
 };
 
 const shortSleeves = {
-  men: ["cranes", "football", "riviera", "harbor", "safari", "crochet", "tshirt"],
-  women: ["orchard", "seven", "luna", "breton", "eyelet", "picnic", "porcelain", "polo", "tshirt", "gingham", "dress"],
+  men: ["schooner", "honey", "cranes", "football", "harbor", "safari", "crochet", "tshirt"],
+  women: ["iris", "regatta", "scarlet", "orchard", "seven", "luna", "breton", "eyelet", "picnic", "porcelain", "polo", "tshirt", "gingham", "dress"],
 };
 
 export function showsLegs(item) {
@@ -59,11 +59,24 @@ export function outfitLayers(outfit, colors, view, reveal = false) {
   if (lower) layers.push({ src: photo(lower) });
   // Expose the neck and only the portion of arm the sleeve leaves visible.
   layers.push(section(0, master.collarEnd, master.collarInset));
-  const exposedArm = body === "women_dress" ? master.armStart : Math.max(master.armStart, 170);
-  layers.push(section(short ? exposedArm : master.wristY - 18, master.legStart - 2));
+  const exposedArm = body === "women_dress" ? master.armStart : body === "women_scarlet" ? 138 : Math.max(master.armStart, 170);
+  const armStart = short ? exposedArm : master.wristY - 18;
+  const arms = section(armStart, master.legStart - 2);
+  if (hem.category === "dress" && short && (view === "front" || view === "back")) {
+    // Hide the residual inner edges of the arm mask that wider skirts covered.
+    const top = 100 * armStart / master.height;
+    const end = 100 * (master.legStart - 2) / master.height;
+    arms.clip = `polygon(0 ${top}%, 100% ${top}%, 100% ${end}%, 73% ${end}%,
+      73% 44%, 69% 33%, 31% 33%, 27% 44%, 27% ${end}%, 0 ${end}%)`;
+  }
+  layers.push(arms);
   if (outerwear?.endsWith("_jacket") && view === "front") {
     layers.push({ src: photo(upper), clip: "inset(13% 40% 74%)" });
   }
-  layers.push({ src: photo(body) });
+  if (hem.category === "dress") {
+    layers.push({ src: photo(body), dress: body });
+  } else {
+    layers.push({ src: photo(body) });
+  }
   return layers;
 }

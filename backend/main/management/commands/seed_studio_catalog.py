@@ -1,6 +1,5 @@
 import json
 import re
-import shutil
 import subprocess
 from decimal import Decimal
 from io import BytesIO
@@ -37,26 +36,6 @@ CATEGORY_MAP = {
     "boots": "sneakers",
     "flats": "sneakers",
     "platform": "sneakers",
-}
-
-CATEGORY_FOLDERS = {
-    "t-shirt": "t-shirts",
-    "shirt": "shirts",
-    "blouse": "blouses",
-    "hoodie": "hoodies",
-    "jacket": "jackets",
-    "jeans": "jeans",
-    "trousers": "trousers",
-    "shorts": "shorts",
-    "skirt": "skirts",
-    "suit": "suits",
-    "set": "sets",
-    "dress": "dresses",
-    "sneakers": "footwear",
-    "loafers": "footwear",
-    "boots": "footwear",
-    "flats": "footwear",
-    "platform": "footwear",
 }
 
 BASE_PRICES = {
@@ -129,8 +108,10 @@ FEATURED_IDS = {
 }
 
 NEW_ARRIVAL_IDS = {
+    "men_schooner", "men_honey", "men_pitlane", "men_cord", "men_sharkskin", "men_workboot",
+    "women_iris", "women_regatta", "women_quilt", "women_flare", "women_tailored",
+    "women_tennis", "women_scarlet",
     "men_tshirt",
-    "men_riviera",
     "men_suede",
     "men_linenSuit",
     "women_orchard",
@@ -142,16 +123,23 @@ NEW_ARRIVAL_IDS = {
 
 def load_studio_manifest(repo_root: Path):
     """Read exact studio garments and swatches from the frontend JS modules."""
-    script = (
-        'import { GARMENT_MANIFEST, COLOR_SWATCHES } '
-        'from "./src/features/studio/config/assetManifest.js"; '
-        'console.log(JSON.stringify({ GARMENT_MANIFEST, COLOR_SWATCHES }));'
-    )
+    script = """
+        import { TRY_ON_ASSETS, COLOR_SWATCHES, studioPhoto }
+          from "./src/features/studio/config/assetManifest.js";
+        for (const item of Object.values(TRY_ON_ASSETS)) {
+          item.photos = item.supportedColors.map(name => ({
+            name, hex: COLOR_SWATCHES[name].hex,
+            rail: studioPhoto(item.id, {name}, true),
+            worn: studioPhoto(item.id, {name}),
+          }));
+        }
+        console.log(JSON.stringify(Object.values(TRY_ON_ASSETS)));
+    """
     proc = subprocess.run(
         ["node", "--input-type=module", "-e", script],
         cwd=repo_root / "frontend",
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     )
     return json.loads(proc.stdout)
@@ -161,17 +149,6 @@ def make_jpeg_bytes(img: Image.Image, quality: int = 92) -> bytes:
     buf = BytesIO()
     img.convert("RGB").save(buf, "JPEG", quality=quality, optimize=True)
     return buf.getvalue()
-
-
-def slice_views(sprite: Image.Image) -> dict:
-    """Slice a 3-column studio sprite sheet into front, side, and back RGBA panels."""
-    panel_w = sprite.width // 3
-    h = sprite.height
-    return {
-        "front": sprite.crop((0, 0, panel_w, h)),
-        "side": sprite.crop((panel_w, 0, panel_w * 2, h)),
-        "back": sprite.crop((panel_w * 2, 0, sprite.width, h)),
-    }
 
 
 def render_rail_photo(rail_img: Image.Image, max_w_ratio: float = 0.72, max_h_ratio: float = 0.74) -> Image.Image:
@@ -190,65 +167,6 @@ def render_rail_photo(rail_img: Image.Image, max_w_ratio: float = 0.72, max_h_ra
     y = (CANVAS_H - nh) // 2
     canvas.paste(resized, (x, y), resized if resized.mode == "RGBA" else None)
     return canvas
-
-
-def composite_on_master_panel(
-    master_panel: Image.Image,
-    garment_panel: Image.Image,
-    slot: str,
-) -> Image.Image:
-    """Composite one sliced garment view onto the matching mannequin view and frame at 3:4."""
-    comp = Image.new("RGBA", master_panel.size, (*STUDIO_BG, 255))
-    comp.alpha_composite(master_panel)
-    layer = (
-        garment_panel
-        if garment_panel.size == master_panel.size
-        else garment_panel.resize(master_panel.size, Image.LANCZOS)
-    )
-    comp.alpha_composite(layer)
-
-    pw, ph = master_panel.size
-    g_bbox = garment_panel.getbbox()
-    m_bbox = master_panel.getbbox() or (0, 0, pw, ph)
-
-    if slot == "footwear" and g_bbox:
-        gx0, gy0, gx1, gy1 = g_bbox
-        cx = (gx0 + gx1) / 2
-        cy = (gy0 + gy1) / 2 - (gy1 - gy0) * 0.12
-        crop_h = max((gy1 - gy0) * 2.2, ph * 0.30)
-        crop_w = crop_h * 0.75
-    elif slot in ("upper", "outerwear") and g_bbox:
-        gx0, gy0, gx1, gy1 = g_bbox
-        cx = (gx0 + gx1) / 2
-        cy = (gy0 + gy1) / 2 - (gy1 - gy0) * 0.05
-        crop_h = max((gy1 - gy0) * 1.48, ph * 0.56)
-        crop_w = crop_h * 0.75
-    elif slot == "lower" and g_bbox:
-        gx0, gy0, gx1, gy1 = g_bbox
-        cx = (gx0 + gx1) / 2
-        cy = (gy0 + gy1) / 2
-        crop_h = max((gy1 - gy0) * 1.30, ph * 0.60)
-        crop_w = crop_h * 0.75
-    else:
-        mx0, my0, mx1, my1 = m_bbox
-        cx = (mx0 + mx1) / 2
-        cy = (my0 + my1) / 2
-        crop_h = (my1 - my0) * 1.08
-        crop_w = crop_h * 0.75
-
-    x0 = int(round(cx - crop_w / 2))
-    y0 = int(round(cy - crop_h / 2))
-    x1 = int(round(cx + crop_w / 2))
-    y1 = int(round(cy + crop_h / 2))
-
-    cropped = Image.new("RGB", (max(1, x1 - x0), max(1, y1 - y0)), STUDIO_BG)
-    src_x0, src_y0 = max(0, x0), max(0, y0)
-    src_x1, src_y1 = min(pw, x1), min(ph, y1)
-    if src_x1 > src_x0 and src_y1 > src_y0:
-        region = comp.crop((src_x0, src_y0, src_x1, src_y1)).convert("RGB")
-        cropped.paste(region, (src_x0 - x0, src_y0 - y0))
-
-    return cropped.resize((CANVAS_W, CANVAS_H), Image.LANCZOS)
 
 
 def choose_sizes(raw_category: str, gender: str):
@@ -280,183 +198,88 @@ def unique_slug(raw_label: str, fallback: str, used: set) -> str:
 
 
 class Command(BaseCommand):
-    help = "Replace all old fashion products with the 65 studio try-on garments and seamless multi-angle photos."
+    help = "Add missing studio products, color variants and rail photos without resetting existing data."
 
     def handle(self, *args, **options):
-        repo_root = Path(settings.BASE_DIR).parent
-        studio_root = repo_root / "frontend" / "public" / "studio"
-        data = load_studio_manifest(repo_root)
-        manifest = data["GARMENT_MANIFEST"]
-        swatches = data["COLOR_SWATCHES"]
-
-        masters = {
-            "men": slice_views(Image.open(studio_root / "base" / "master-men.webp").convert("RGBA")),
-            "women": slice_views(Image.open(studio_root / "base" / "master-women.webp").convert("RGBA")),
-        }
-
-        img_dir = Path(settings.MEDIA_ROOT) / "product-images"
-        thumb_dir = Path(settings.MEDIA_ROOT) / "product-thumbnails"
+        root = Path(settings.BASE_DIR).parent
+        public = root / "frontend" / "public"
+        manifest = load_studio_manifest(root)
+        for item in manifest:
+            for photo in item["photos"]:
+                for key in ("rail", "worn"):
+                    path = public / photo[key].lstrip("/")
+                    if not path.is_file():
+                        raise FileNotFoundError(path)
 
         with transaction.atomic():
-            self.stdout.write("Clearing existing catalog, baskets, orders, and wishlists...")
-            models.OrderLine.objects.all().delete()
-            models.Order.objects.all().delete()
-            models.BasketLine.objects.all().delete()
-            models.WishlistItem.objects.all().delete()
-            models.ProductImage.objects.all().delete()
-            models.ProductVariant.objects.all().delete()
-            deleted_count, _ = models.Product.objects.all().delete()
-            self.stdout.write(f"Deleted {deleted_count} existing products.")
-
-            for folder in (img_dir, thumb_dir):
-                if folder.exists():
-                    shutil.rmtree(folder)
-                folder.mkdir(parents=True, exist_ok=True)
-
-            used_slugs = set(models.Product.objects.values_list("slug", flat=True))
-            tag_studio, _ = models.ProductTag.objects.get_or_create(
+            used = set(models.Product.objects.values_list("slug", flat=True))
+            tag, _ = models.ProductTag.objects.get_or_create(
                 slug="studio-try-on",
                 defaults={"name": "Studio Try-On", "description": "Available in the interactive styling studio."},
             )
+            products = images = 0
+            variants = []
+            for idx, item in enumerate(manifest):
+                asset, category, gender = item["id"], item["category"], item["gender"]
+                try:
+                    product = models.Product.objects.get(studio_asset_id=asset)
+                except models.Product.DoesNotExist:
+                    product = self.create_product(item, idx, used)
+                    product.tags.add(tag)
+                    products += 1
 
-            created_products = 0
-            created_variants = 0
-            created_images = 0
+                existing = set(product.variants.values_list("color_name", "size"))
+                gallery = list(product.productimage_set.all())
+                new_order = max((image.sort_order for image in gallery), default=-1) + 1
+                asset_code = re.sub(r"[^A-Z0-9]", "", asset.upper())[:14]
+                for photo in item["photos"]:
+                    name = photo["name"]
+                    color_code = re.sub(r"[^A-Z0-9]", "", name.upper())[:4]
+                    for size in choose_sizes(category, gender):
+                        if (name, size) in existing:
+                            continue
+                        variants.append(models.ProductVariant(
+                            product=product, size=size, color_name=name, color_hex=photo["hex"],
+                            sku=f"XF-{asset_code}-{color_code}-{size}",
+                            stock_quantity=8 + ((idx + len(size)) % 12),
+                        ))
 
-            for idx, (asset_id, item) in enumerate(manifest.items()):
-                gender = item["gender"]
-                raw_cat = item["category"]
-                db_cat = CATEGORY_MAP.get(raw_cat, "general")
-                folder = CATEGORY_FOLDERS.get(raw_cat, "base")
-                label = item["label"]
-                colors = list(item["supportedColors"])
-                default_color = item.get("defaultColor") or colors[0]
-                ordered_colors = [default_color] + [c for c in colors if c != default_color]
+                    # Earlier imports used "Front" alone for single-color pieces.
+                    tone = name.lower().replace(" ", "")
+                    prefix = f"{asset}-{tone}-front"
+                    if any(Path(image.image.name).stem.startswith(prefix) for image in gallery):
+                        continue
+                    is_shoe = item["slot"] == "footwear"
+                    with Image.open(public / photo["rail"].lstrip("/")) as rail:
+                        card = render_rail_photo(rail.convert("RGBA"), .68 if is_shoe else .72, .56 if is_shoe else .76)
+                    image = models.ProductImage(
+                        product=product, alt_text=f"{product.name} — {name}",
+                        view_type="front", sort_order=new_order,
+                    )
+                    try:
+                        image.image.save(f"{prefix}.jpg", ContentFile(make_jpeg_bytes(card)))
+                    finally:
+                        # The thumbnail signal opens the saved original for reading.
+                        image.image.close()
+                    new_order += 1
+                    images += 1
+            models.ProductVariant.objects.bulk_create(variants)
+        self.stdout.write(self.style.SUCCESS(
+            f"Added {products} products, {len(variants)} variants and {images} rail photos."
+        ))
 
-                slug = unique_slug(item.get("productSlug") or label, asset_id, used_slugs)
-                base_price = BASE_PRICES.get(raw_cat, Decimal("160.00"))
-                price = base_price + Decimal((idx % 4) * 2)
-                compare_at = price + Decimal("8.00") if idx % 7 == 0 else None
-
-                collection = choose_collection(raw_cat, asset_id, idx)
-                material = MATERIALS.get(raw_cat, "Refined atelier-grade woven fabric.")
-                care = CARE_INFO.get(raw_cat, "Follow garment care label.")
-
-                description = (
-                    f"{label} from our {collection}. Designed to pair cleanly across "
-                    f"the XakuFashion wardrobe and ready to preview directly in the "
-                    f"interactive styling studio."
-                )
-
-                product = models.Product.objects.create(
-                    name=label,
-                    slug=slug,
-                    description=description,
-                    price=price,
-                    compare_at_price=compare_at,
-                    gender=gender,
-                    category=db_cat,
-                    collection=collection,
-                    active=True,
-                    in_stock=True,
-                    is_featured=asset_id in FEATURED_IDS,
-                    is_new_arrival=asset_id in NEW_ARRIVAL_IDS,
-                    material_info=material,
-                    care_info=care,
-                    studio_asset_id=asset_id,
-                )
-                product.tags.add(tag_studio)
-                created_products += 1
-
-                # Variants strictly for the real supportedColors of this studio garment
-                sizes = choose_sizes(raw_cat, gender)
-                for color_name in ordered_colors:
-                    hex_code = swatches.get(color_name, {}).get("hex", "#18191D")
-                    color_code = re.sub(r"[^A-Z0-9]", "", color_name.upper())[:4] or "STD"
-                    asset_code = re.sub(r"[^A-Z0-9]", "", asset_id.upper())[:14]
-                    for size in sizes:
-                        sku = f"XF-{asset_code}-{color_code}-{size}"
-                        stock = 8 + ((idx + len(size)) % 12)
-                        models.ProductVariant.objects.create(
-                            product=product,
-                            size=size,
-                            color_name=color_name,
-                            color_hex=hex_code,
-                            sku=sku,
-                            stock_quantity=stock,
-                        )
-                        created_variants += 1
-
-                # Gallery order:
-                # 0: Clean hanger/studio cutout (default color) -> ProductCard primary
-                # 1: On-model Front view -> ProductCard hover + left rail
-                # 2: On-model Back view -> left rail
-                # 3: On-model Side view -> left rail
-                # 4+: Extra colorways' clean hanger/studio cutouts (only when >1 color)
-                sort_order = 0
-                is_footwear = item["slot"] == "footwear"
-                rail_w = 0.68 if is_footwear else 0.72
-                rail_h = 0.56 if is_footwear else 0.76
-                has_multi_color = len(ordered_colors) > 1
-
-                for c_idx, color_name in enumerate(ordered_colors):
-                    tone = color_name.lower().replace(" ", "")
-                    rail_path = studio_root / folder / f"rail-{asset_id}-{tone}.webp"
-                    fitted_path = studio_root / folder / f"{asset_id}-{tone}.webp"
-
-                    if rail_path.exists():
-                        rail_img = Image.open(rail_path).convert("RGBA")
-                        jpg_bytes = make_jpeg_bytes(render_rail_photo(rail_img, rail_w, rail_h))
-                        alt = (
-                            f"{label} — {color_name} (Front)"
-                            if has_multi_color and c_idx == 0
-                            else f"{label} — {color_name}"
-                            if has_multi_color
-                            else f"{label} — Front"
-                        )
-                        pi = models.ProductImage(
-                            product=product,
-                            alt_text=alt,
-                            view_type="front",
-                            sort_order=sort_order,
-                        )
-                        pi.image.save(
-                            f"{asset_id}-{tone}-front.jpg",
-                            ContentFile(jpg_bytes),
-                            save=True,
-                        )
-                        sort_order += 1
-                        created_images += 1
-
-                    if c_idx == 0 and fitted_path.exists() and item["slot"] != "lower":
-                        views = slice_views(Image.open(fitted_path).convert("RGBA"))
-                        for view_key, view_label, view_type in (
-                            ("front", "On Model", "editorial"),
-                            ("back", "Back View", "back"),
-                            ("side", "Side View", "detail"),
-                        ):
-                            comp = composite_on_master_panel(
-                                masters[gender][view_key],
-                                views[view_key],
-                                item["slot"],
-                            )
-                            pi_view = models.ProductImage(
-                                product=product,
-                                alt_text=f"{label} — {view_label}",
-                                view_type=view_type,
-                                sort_order=sort_order,
-                            )
-                            pi_view.image.save(
-                                f"{asset_id}-{tone}-model-{view_key}.jpg",
-                                ContentFile(make_jpeg_bytes(comp)),
-                                save=True,
-                            )
-                            sort_order += 1
-                            created_images += 1
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Done! Created {created_products} studio products, "
-                f"{created_variants} variants, and {created_images} seamless multi-angle images."
-            )
+    @staticmethod
+    def create_product(item, idx, used):
+        asset, category, label = item["id"], item["category"], item["label"]
+        price = BASE_PRICES[category] + Decimal((idx % 4) * 2)
+        collection = choose_collection(category, asset, idx)
+        return models.Product.objects.create(
+            name=label, studio_asset_id=asset,
+            slug=unique_slug(item.get("productSlug") or label, asset, used),
+            description=f"{label} from our {collection} collection. Try it on in the styling studio.",
+            price=price, compare_at_price=price + Decimal("8.00") if idx % 7 == 0 else None,
+            gender=item["gender"], category=CATEGORY_MAP[category], collection=collection,
+            active=True, in_stock=True, is_featured=asset in FEATURED_IDS,
+            is_new_arrival=asset in NEW_ARRIVAL_IDS,
+            material_info=MATERIALS.get(category, ""), care_info=CARE_INFO.get(category, ""),
         )

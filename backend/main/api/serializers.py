@@ -18,6 +18,19 @@ def build_media_url(request, field_file):
     return url
 
 
+def variant_thumbnail(request, product, color):
+    images = list(product.productimage_set.all())
+    if not images:
+        return ""
+    image = images[0]
+    if product.studio_asset_id and color:
+        tone = color.lower().replace(" ", "")
+        prefix = f"{product.studio_asset_id}-{tone}-front"
+        image = next((photo for photo in images
+                      if photo.image.name.split("/")[-1].startswith(prefix)), image)
+    return build_media_url(request, image.thumbnail or image.image)
+
+
 class ProductImageSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     thumbnail_url = serializers.SerializerMethodField()
@@ -101,7 +114,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         )
 
     def _ordered_images(self, obj):
-        return list(obj.productimage_set.all().order_by("sort_order", "id"))
+        return list(obj.productimage_set.all())
 
     def get_images(self, obj):
         return ProductImageSerializer(
@@ -298,12 +311,7 @@ class OrderSerializer(serializers.ModelSerializer):
             key = (line.product_id, line.variant_id or 0, line.size_snapshot, line.color_snapshot)
             unit_price = line.unit_price if line.unit_price is not None else line.product.price
             if key not in grouped:
-                images = list(line.product.productimage_set.all().order_by("sort_order", "id"))
-                image_url = (
-                    build_media_url(request, images[0].thumbnail or images[0].image)
-                    if images
-                    else ""
-                )
+                image_url = variant_thumbnail(request, line.product, line.color_snapshot)
                 grouped[key] = {
                     "product_id": line.product_id,
                     "product_name": line.product.name,

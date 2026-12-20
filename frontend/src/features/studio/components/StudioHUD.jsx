@@ -72,7 +72,7 @@ function Rail({ page, select, catalog, move, direction }) {
       {clothes.length > 0 && <div className="clothes-rod" />}
       <AnimatePresence key={activeGender + activeCategory} initial={false} custom={direction}>
         {items.map(item => {
-          const product = item.preview ? null : catalog[item.id];
+          const product = catalog[item.id];
           const shoe = shelfItems.includes(item);
           const shoePosition = anchor >= 0 ? (anchor + 0.5) / clothes.length
             : (shelfItems.indexOf(item) + 0.5) / shelfItems.length;
@@ -95,7 +95,6 @@ function Rail({ page, select, catalog, move, direction }) {
                 whileHover={reduceMotion ? {} : { rotate: shoe ? 0 : [0, -3, 1.5, 0], scale: 1.07 }}
                 transition={{ duration: 0.5, ease: "easeOut" }} />
               <span className="piece-caption">{worn && <Check size={13} />}{label}
-                {item.preview && <span>Preview only</span>}
                 {product && <span>${Number(product.price)}</span>}
               </span>
             </motion.button>
@@ -122,19 +121,18 @@ function OutfitDock({ catalog, onOpen, cancel }) {
   const outfit = outfits[activeGender];
   const ids = [outfit.outerwear, outfit.fullbody, outfit.upper, outfit.lower, outfit.footwear].filter(Boolean);
   const focused = TRY_ON_ASSETS[focusedAssetId];
-  const product = focused.preview ? null : catalog[focused.id];
+  const product = catalog[focused.id];
   const color = selectedColors[focused.id];
   const swatches = focused.supportedColors.filter(name =>
     !product?.available_colors?.length || product.available_colors.some(c => c.name === name));
-  const total = ids.every(id => !TRY_ON_ASSETS[id].preview && catalog[id]) && ids.reduce((sum, id) => sum + Number(catalog[id]?.price || 0), 0);
+  const total = ids.every(id => catalog[id]) && ids.reduce((sum, id) => sum + Number(catalog[id]?.price || 0), 0);
   return (
     <div className="outfit-dock">
       <div className="piece-details">
         <div aria-live="polite">
           <div className="piece-name">
-            {product ? <Link to={product.detail_url}>{product.name}</Link> : focused.label}
+            {product ? <Link to={`${product.detail_url}?color=${encodeURIComponent(color.name)}`}>{product.name}</Link> : focused.label}
           </div>
-          {focused.preview && <span className="piece-price">Preview only</span>}
           {product && <span className="piece-price">${product.price}{!product.in_stock && " · Unavailable"}</span>}
         </div>
         <div className="colors">

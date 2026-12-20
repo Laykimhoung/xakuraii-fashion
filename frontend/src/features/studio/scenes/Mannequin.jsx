@@ -1,3 +1,4 @@
+import { OutfitPhoto } from "./OutfitPhoto";
 import { warmPhoto } from "./photoCache";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -88,13 +89,7 @@ export function Mannequin({ modelRef }) {
             role="img" aria-label={`${activeGender === "men" ? "Male" : "Female"} mannequin, ${current.view} view`}
             initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, zIndex: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}>
-            {current.layers.map(({ src, clip }) => (
-              <span key={src + clip} style={{ clipPath: clip }}>
-                <img alt="" fetchPriority="high" draggable="false" src={src}
-                  style={{ left: [0, -100, -200, -100][angles.indexOf(current.view)] + "%",
-                    transform: current.view === "left" ? "scaleX(-1)" : undefined }} />
-              </span>
-            ))}
+            <OutfitPhoto layers={current.layers} view={current.view} priority="high" />
           </motion.div>
         </AnimatePresence>
       </motion.div>

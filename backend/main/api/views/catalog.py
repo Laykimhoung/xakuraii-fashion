@@ -54,14 +54,15 @@ class ProductListAPIView(APIView):
             qs = qs.filter(tags__slug=tag)
 
         size = request.query_params.get("size")
-        if size:
-            qs = qs.filter(variants__size__iexact=size, variants__stock_quantity__gt=0)
-
         color = request.query_params.get("color")
-        if color:
-            qs = qs.filter(
-                variants__color_name__iexact=color, variants__stock_quantity__gt=0
-            )
+        if size or color:
+            # A single variant must satisfy both filters and have stock.
+            variant = {"variants__stock_quantity__gt": 0}
+            if size:
+                variant["variants__size__iexact"] = size
+            if color:
+                variant["variants__color_name__iexact"] = color
+            qs = qs.filter(**variant)
 
         min_price = request.query_params.get("min_price")
         if min_price:

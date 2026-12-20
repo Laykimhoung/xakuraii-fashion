@@ -33,7 +33,7 @@ export const TRY_ON_ASSETS = {
     category: "t-shirt",
     slot: "upper",
     gender: "men",
-    supportedColors: ["Obsidian", "Ivory", "Titanium", "Champagne"],
+    supportedColors: ["Obsidian", "Ivory", "Titanium", "Champagne", "Forest"],
     defaultColor: "Obsidian",
   },
   men_shirt: {
@@ -43,7 +43,7 @@ export const TRY_ON_ASSETS = {
     category: "shirt",
     slot: "upper",
     gender: "men",
-    supportedColors: ["Ivory", "Obsidian", "Titanium", "Ice Blue"],
+    supportedColors: ["Ivory", "Obsidian", "Titanium", "Ice Blue", "Sky"],
     defaultColor: "Ivory",
   },
   men_hoodie: {
@@ -53,7 +53,7 @@ export const TRY_ON_ASSETS = {
     category: "hoodie",
     slot: "upper",
     gender: "men",
-    supportedColors: ["Titanium", "Obsidian", "Ivory", "Champagne"],
+    supportedColors: ["Titanium", "Obsidian", "Ivory", "Champagne", "Plum"],
     defaultColor: "Titanium",
   },
   men_jacket: {
@@ -63,7 +63,7 @@ export const TRY_ON_ASSETS = {
     category: "jacket",
     slot: "outerwear",
     gender: "men",
-    supportedColors: ["Obsidian", "Titanium", "Champagne"],
+    supportedColors: ["Obsidian", "Titanium", "Champagne", "Burgundy", "Forest"],
     defaultColor: "Obsidian",
   },
   men_jeans: {
@@ -73,7 +73,7 @@ export const TRY_ON_ASSETS = {
     category: "jeans",
     slot: "lower",
     gender: "men",
-    supportedColors: ["Obsidian", "Titanium", "Ivory"],
+    supportedColors: ["Obsidian", "Titanium", "Ivory", "Indigo", "Forest"],
     defaultColor: "Obsidian",
   },
   men_trousers: {
@@ -83,7 +83,7 @@ export const TRY_ON_ASSETS = {
     category: "trousers",
     slot: "lower",
     gender: "men",
-    supportedColors: ["Obsidian", "Ivory", "Titanium", "Champagne"],
+    supportedColors: ["Obsidian", "Ivory", "Titanium", "Champagne", "Marine"],
     defaultColor: "Obsidian",
   },
   men_shorts: {
@@ -93,7 +93,7 @@ export const TRY_ON_ASSETS = {
     category: "shorts",
     slot: "lower",
     gender: "men",
-    supportedColors: ["Titanium", "Obsidian", "Ivory"],
+    supportedColors: ["Titanium", "Obsidian", "Ivory", "Sage", "Denim"],
     defaultColor: "Titanium",
   },
   men_sneakers: {
@@ -103,7 +103,7 @@ export const TRY_ON_ASSETS = {
     category: "sneakers",
     slot: "footwear",
     gender: "men",
-    supportedColors: ["Ivory", "Obsidian", "Titanium", "Ice Blue"],
+    supportedColors: ["Ivory", "Obsidian", "Titanium", "Ice Blue", "Pink"],
     defaultColor: "Ivory",
   },
 
@@ -115,7 +115,7 @@ export const TRY_ON_ASSETS = {
     category: "t-shirt",
     slot: "upper",
     gender: "women",
-    supportedColors: ["Ivory", "Obsidian", "Champagne", "Ice Blue"],
+    supportedColors: ["Ivory", "Obsidian", "Champagne", "Ice Blue", "Pink"],
     defaultColor: "Ivory",
   },
   women_blouse: {
@@ -125,7 +125,7 @@ export const TRY_ON_ASSETS = {
     category: "blouse",
     slot: "upper",
     gender: "women",
-    supportedColors: ["Champagne", "Ivory", "Obsidian", "Ice Blue"],
+    supportedColors: ["Champagne", "Ivory", "Obsidian", "Ice Blue", "Lavender"],
     defaultColor: "Champagne",
   },
   women_hoodie: {
@@ -135,7 +135,7 @@ export const TRY_ON_ASSETS = {
     category: "hoodie",
     slot: "upper",
     gender: "women",
-    supportedColors: ["Titanium", "Ivory", "Obsidian", "Champagne"],
+    supportedColors: ["Titanium", "Ivory", "Obsidian", "Champagne", "Sage"],
     defaultColor: "Titanium",
   },
   women_jacket: {
@@ -145,7 +145,7 @@ export const TRY_ON_ASSETS = {
     category: "jacket",
     slot: "outerwear",
     gender: "women",
-    supportedColors: ["Obsidian", "Ivory", "Champagne", "Titanium"],
+    supportedColors: ["Obsidian", "Ivory", "Champagne", "Titanium", "Berry"],
     defaultColor: "Obsidian",
   },
   women_jeans: {
@@ -155,7 +155,7 @@ export const TRY_ON_ASSETS = {
     category: "jeans",
     slot: "lower",
     gender: "women",
-    supportedColors: ["Obsidian", "Titanium", "Ivory"],
+    supportedColors: ["Obsidian", "Titanium", "Ivory", "Indigo", "Plum"],
     defaultColor: "Obsidian",
   },
   women_trousers: {
@@ -165,7 +165,7 @@ export const TRY_ON_ASSETS = {
     category: "trousers",
     slot: "lower",
     gender: "women",
-    supportedColors: ["Ivory", "Obsidian", "Champagne", "Titanium"],
+    supportedColors: ["Ivory", "Obsidian", "Champagne", "Titanium", "Sage"],
     defaultColor: "Ivory",
   },
   women_shorts: {
@@ -175,7 +175,7 @@ export const TRY_ON_ASSETS = {
     category: "shorts",
     slot: "lower",
     gender: "women",
-    supportedColors: ["Champagne", "Ivory", "Obsidian"],
+    supportedColors: ["Champagne", "Ivory", "Obsidian", "Sky", "Sage"],
     defaultColor: "Champagne",
   },
   women_sneakers: {
@@ -185,7 +185,7 @@ export const TRY_ON_ASSETS = {
     category: "sneakers",
     slot: "footwear",
     gender: "women",
-    supportedColors: ["Ivory", "Ice Blue", "Obsidian", "Champagne"],
+    supportedColors: ["Ivory", "Ice Blue", "Obsidian", "Champagne", "Pink"],
     defaultColor: "Ivory",
   },
   women_dress: {
@@ -195,7 +195,7 @@ export const TRY_ON_ASSETS = {
     category: "dress",
     slot: "fullbody",
     gender: "women",
-    supportedColors: ["Obsidian", "Champagne", "Ivory"],
+    supportedColors: ["Obsidian", "Champagne", "Ivory", "Red", "Emerald"],
     defaultColor: "Obsidian",
   },
 };

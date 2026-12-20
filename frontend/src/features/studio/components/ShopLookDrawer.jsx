@@ -30,7 +30,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
 
     return ids.map((assetId) => {
       const manifest = TRY_ON_ASSETS[assetId];
-      const product = manifest.preview ? null : studioCatalogMap?.[assetId] || null;
+      const product = studioCatalogMap?.[assetId] || null;
       const colorName =
         selectedColors[assetId]?.name || manifest?.defaultColor || "";
       const colorVariants =
@@ -177,7 +177,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
 
                   {product && (
                     <Link
-                      to={product.detail_url}
+                      to={`${product.detail_url}?color=${encodeURIComponent(colorName)}`}
                       onClick={onClose}
                       className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest text-titanium-dark hover:text-obsidian mt-1.5"
                     >
@@ -190,7 +190,7 @@ export function ShopLookDrawer({ open, onClose, studioCatalogMap }) {
 
               {!product ? (
                 <p className="text-xs text-titanium-dark">
-                  {manifest.preview ? "Studio preview only. Excluded from your bag." : "Product details unavailable."}
+                  Product details unavailable.
                 </p>
               ) : isUnavailable ? (
                 <p className="text-xs text-red-700">

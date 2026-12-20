@@ -11,7 +11,7 @@ manifest = subprocess.check_output(
       import { TRY_ON_ASSETS, studioPhoto } from "./src/features/studio/config/assetManifest.js";
       import { MASTERS, showsLegs } from "./src/features/studio/config/masters.js";
       const layers = Object.values(TRY_ON_ASSETS).flatMap(item =>
-        item.supportedColors.map(name => ({ gender: item.gender, slot: item.slot,
+        item.supportedColors.map(name => ({ id: item.id, category: item.category, gender: item.gender, slot: item.slot,
           openCoat: item.id.endsWith("_jacket"), bare: showsLegs(item), src: studioPhoto(item.id, { name }) })));
       console.log(JSON.stringify({ masters: MASTERS, layers }));
     """], cwd=FRONTEND, text=True
@@ -76,6 +76,19 @@ for gender, model in data["masters"].items():
                         check(all(max(master.getpixel((x, y)), layer.getpixel((x, y))) > 90
                                   for y in range(neck_y - 19, model["chestY"])),
                               angle, url, "neckline", offset)
+                # A narrow strip down the neck misses gaps on either side of a crew collar.
+                if item["category"] == "t-shirt" and angle != "side":
+                    center = start + width // 2
+                    gaps = 0
+                    for y in range(neck_y + 12, model["shoulderY"] + 6):
+                        occupied = [x for x in range(center - 50, center + 51)
+                                    if max(layer.getpixel((x, y)), master.getpixel((x, y))) > 90]
+                        if occupied:
+                            gaps += occupied[-1] - occupied[0] + 1 - len(occupied)
+                    check(gaps <= 10, angle, url, "collar gaps", gaps)
+                if angle == "front" and item["id"].endswith("_trucker"):
+                    check(any(layer.getpixel((start + neck_x, y)) > 90
+                              for y in range(neck_y, neck_y + 46)), angle, url, "low denim collar")
                 if angle == "front":
                     if item["openCoat"]:
                         coats.append((url, layer))

@@ -115,12 +115,7 @@ def serialize_cart(request, basket):
         if not is_available:
             has_unavailable = True
 
-        images = list(product.productimage_set.all().order_by("sort_order", "id"))
-        thumb = ""
-        if images:
-            thumb = serializers.build_media_url(
-                request, images[0].thumbnail or images[0].image
-            )
+        thumb = serializers.variant_thumbnail(request, product, variant.color_name if variant else "")
 
         items.append(
             {
