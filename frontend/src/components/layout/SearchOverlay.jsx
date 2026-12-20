@@ -66,7 +66,7 @@ export function SearchOverlay() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search coats, pleated trousers, sneakers, capsules..."
               aria-label="Search products"
-              className="flex-1 bg-transparent text-base sm:text-lg text-obsidian placeholder:text-titanium outline-none"
+              className="flex-1 bg-transparent text-base sm:text-lg text-obsidian placeholder:text-titanium outline-none focus:outline-none focus-visible:outline-none focus-visible:shadow-none"
             />
             <button
               type="button"

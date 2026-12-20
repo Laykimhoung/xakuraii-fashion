@@ -63,15 +63,10 @@ export function Navbar() {
 
           <Link
             to="/"
-            className="group flex items-center gap-2.5 text-obsidian shrink-0"
+            className="flex items-center shrink-0 font-editorial text-xl sm:text-2xl font-medium tracking-[0.06em] leading-none"
           >
-            <span
-              className="inline-block w-2.5 h-2.5 border border-obsidian bg-champagne rotate-45 transition-transform duration-200 group-hover:rotate-90"
-              aria-hidden="true"
-            />
-            <span className="font-editorial text-xl sm:text-2xl font-medium tracking-[0.06em] leading-none">
-              XakuFashion
-            </span>
+            <span className="text-obsidian">Xaku</span>
+            <span className="text-champagne-deep">Fashion</span>
           </Link>
         </div>
 
