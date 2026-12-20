@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/favicon.svg" alt="Xakuraii Fashion Logo" width="112" />
+<img src="frontend/public/favicon.svg" alt="Xakuraii Fashion Logo" width="130" />
 
 # Xakuraii Fashion
 
