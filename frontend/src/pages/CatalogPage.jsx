@@ -110,7 +110,6 @@ export function CatalogPage({ fixedGender = null }) {
               { value: "", label: "All" },
               { value: "men", label: "Men" },
               { value: "women", label: "Women" },
-              { value: "unisex", label: "Unisex" },
             ].map((opt) => (
               <button
                 key={opt.label}
