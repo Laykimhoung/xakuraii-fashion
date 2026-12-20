@@ -9,8 +9,11 @@
   --color-obsidian-soft: #26282e;
   --color-titanium: #a9adb4;
   --color-titanium-dark: #5c6068;
-  --color-ice: #bdeeff;
   --color-champagne: #e0c9a6;
+  --color-champagne-muted: #f2e8d8;
+  --color-champagne-deep: #b89868;
+  /* Legacy token retained only for compatibility */
+  --color-ice: #bdeeff;
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -22,6 +25,7 @@
     color: var(--ws-obsidian);
     font-family: var(--ws-font-sans);
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -42,8 +46,93 @@
   :focus-visible {
     outline: 2px solid var(--ws-obsidian);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(189, 238, 255, 0.65);
+    box-shadow: 0 0 0 4px rgba(224, 201, 166, 0.55);
   }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--ws-obsidian);
+  }
+
+  /* Keep native search inputs aligned with the monochrome palette */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+}
+
+/* Tactile overlay and panel entrances */
+@keyframes xaku-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes xaku-drawer-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xaku-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xaku-slide-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xaku-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: xaku-fade-in 220ms var(--ease-out) both;
+}
+
+.animate-drawer-in {
+  animation: xaku-drawer-in 320ms var(--ease-drawer) both;
+}
+
+.animate-modal-in {
+  animation: xaku-modal-in 220ms var(--ease-out) both;
+}
+
+.animate-slide-down {
+  animation: xaku-slide-down 240ms var(--ease-out) both;
+}
+
+.animate-toast-in {
+  animation: xaku-toast-in 240ms var(--ease-out) both;
 }
 
 /* Subtle custom scrollbar */
@@ -62,7 +151,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ws-titanium-dark);
+  background: var(--ws-obsidian-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

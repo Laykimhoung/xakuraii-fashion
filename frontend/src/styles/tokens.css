@@ -1,5 +1,5 @@
 :root {
-  /* Official WEARSPACE Color Tokens */
+  /* Official XakuFashion Color Tokens */
   --ws-ivory: #f4f3ef;
   --ws-ivory-elevated: #faf9f6;
   --ws-ivory-muted: #e9e7e0;
@@ -10,8 +10,12 @@
   --ws-titanium: #a9adb4;
   --ws-titanium-dark: #5c6068;
 
-  --ws-ice: #bdeeff;
   --ws-champagne: #e0c9a6;
+  --ws-champagne-muted: #f2e8d8;
+  --ws-champagne-deep: #b89868;
+
+  /* Retained strictly for the existing styling studio CSS */
+  --ws-ice: #bdeeff;
 
   /* Typography */
   --ws-font-display: "Cormorant Garamond", Georgia, serif;
@@ -19,4 +23,6 @@
 
   /* Motion */
   --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
