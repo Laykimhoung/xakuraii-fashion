@@ -16,9 +16,9 @@ from rest_framework.views import APIView
 from . import api_serializers, exceptions, forms, models
 
 
-FREE_SHIPPING_THRESHOLD = Decimal("250.00")
-STANDARD_SHIPPING_FEE = Decimal("15.00")
-EXPRESS_SHIPPING_FEE = Decimal("28.00")
+FREE_SHIPPING_THRESHOLD = Decimal("50.00")
+STANDARD_SHIPPING_FEE = Decimal("2.50")
+EXPRESS_SHIPPING_FEE = Decimal("5.00")
 
 
 def _get_or_create_open_basket(request, create=False):
@@ -447,9 +447,9 @@ class CollectionsAPIView(APIView):
             grouped.setdefault(name, []).append(p)
 
         descriptions = {
-            "Monolith FW26": "Architectural outerwear, structured wool tailoring, and muted ivory silhouettes built for spatial layering.",
-            "Atelier Core": "Essential precision-cut garments crafted from heavyweight organic cotton, silk, and Italian technical jersey.",
-            "Nocturne Capsule": "Monochromatic obsidian evening tailoring balanced with crisp ice-blue and champagne accents.",
+            "Monolith FW26": "Structured outerwear, tailored wool suiting, and crisp silhouettes built for effortless layering.",
+            "Atelier Core": "Essential everyday garments cut from heavyweight cotton jersey, Oxford cloth, and crisp poplin.",
+            "Nocturne Capsule": "Evening tailoring, draped dresses, and deep monochrome tones finished with warm champagne accents.",
         }
 
         collections = []
@@ -463,7 +463,7 @@ class CollectionsAPIView(APIView):
                     "name": name,
                     "slug": name.lower().replace(" ", "-"),
                     "description": descriptions.get(
-                        name, "Curated seasonal garments from the WEARSPACE studio."
+                        name, "Curated seasonal garments from the XakuFashion studio."
                     ),
                     "product_count": len(items),
                     "cover_image": cover,
@@ -471,28 +471,28 @@ class CollectionsAPIView(APIView):
                 }
             )
 
-        # Curated Shop-The-Look ensembles linking real 3D studio outfits
+        # Curated Shop-The-Look ensembles linking real studio outfits
         by_asset = {p.studio_asset_id: p for p in products if p.studio_asset_id}
         looks = []
         look_defs = [
             {
                 "id": "look-monolith-men",
                 "title": "Look 01 — Monolith Tailored Layer",
-                "subtitle": "Men's 3D Studio Ensemble",
+                "subtitle": "Men's Studio Ensemble",
                 "gender": "men",
                 "asset_ids": ["men_jacket", "men_tshirt", "men_trousers", "men_sneakers"],
             },
             {
                 "id": "look-atelier-women",
                 "title": "Look 02 — Champagne Draped Silhouette",
-                "subtitle": "Women's 3D Studio Ensemble",
+                "subtitle": "Women's Studio Ensemble",
                 "gender": "women",
                 "asset_ids": ["women_jacket", "women_blouse", "women_trousers", "women_sneakers"],
             },
             {
                 "id": "look-nocturne-women",
                 "title": "Look 03 — Nocturne Column Dress",
-                "subtitle": "Women's Evening Architecture",
+                "subtitle": "Women's Evening Edit",
                 "gender": "women",
                 "asset_ids": ["women_dress", "women_jacket", "women_sneakers"],
             },

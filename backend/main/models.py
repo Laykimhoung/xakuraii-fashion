@@ -38,11 +38,15 @@ class Product(models.Model):
     CATEGORY_CHOICES = (
         ("t-shirt", "T-Shirts"),
         ("shirt", "Shirts & Blouses"),
+        ("blouse", "Blouses"),
         ("hoodie", "Hoodies & Knitwear"),
         ("jacket", "Outerwear & Jackets"),
         ("jeans", "Denim & Jeans"),
         ("trousers", "Trousers"),
         ("shorts", "Shorts"),
+        ("skirt", "Skirts"),
+        ("suit", "Suits"),
+        ("set", "Matching Sets"),
         ("sneakers", "Footwear"),
         ("dress", "Dresses"),
         ("accessories", "Accessories"),
@@ -268,11 +272,11 @@ class Basket(models.Model):
                 subtotal += unit_price * line.quantity
 
             if delivery_method == "express":
-                shipping_cost = Decimal("28.00")
-            elif subtotal >= Decimal("250.00"):
+                shipping_cost = Decimal("5.00")
+            elif subtotal >= Decimal("50.00"):
                 shipping_cost = Decimal("0.00")
             else:
-                shipping_cost = Decimal("15.00")
+                shipping_cost = Decimal("2.50")
 
             total = subtotal + shipping_cost
             initial_status = (

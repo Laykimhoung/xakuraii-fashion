@@ -117,7 +117,9 @@ class ProductListSerializer(serializers.ModelSerializer):
         images = self._ordered_images(obj)
         if len(images) < 2:
             return ""
-        return build_media_url(self.context.get("request"), images[1].image)
+        on_model = next((im for im in images if im.view_type == "editorial"), None)
+        chosen = on_model or images[1]
+        return build_media_url(self.context.get("request"), chosen.image)
 
     def get_available_colors(self, obj):
         seen = {}

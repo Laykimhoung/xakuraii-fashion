@@ -170,8 +170,8 @@ class WearspaceAPITests(APITestCase):
         self.assertEqual(checkout_res.status_code, 201)
         order = checkout_res.data["order"]
         self.assertEqual(order["subtotal"], "275.00")
-        self.assertEqual(order["shipping_cost"], "28.00")
-        self.assertEqual(order["total"], "303.00")
+        self.assertEqual(order["shipping_cost"], "5.00")
+        self.assertEqual(order["total"], "280.00")
         self.assertEqual(order["status"], models.Order.PAID)
 
         self.var_m.refresh_from_db()
