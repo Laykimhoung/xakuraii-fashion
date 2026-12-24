@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/favicon.svg" alt="Xakuraii Fashion Logo" width="130" />
+<img src="frontend/public/favicon.svg" alt="Xakuraii Fashion Logo" width="150" />
 
 # Xakuraii Fashion
 
@@ -78,8 +78,6 @@ Defined centrally in [`frontend/src/styles/tokens.css`](frontend/src/styles/toke
 | **Obsidian** | `#18191D` | Primary typography, dark editorial panels, footer, and main buttons |
 | **Titanium** | `#A9ADB4` | Borders, secondary metallic accents (`#5C6068` for AA text contrast on Ivory) |
 | **Champagne** | `#E0C9A6` | Selected states, premium accents, and stacked two-tone brand mark |
-
-Brand mark assets: [`frontend/public/favicon.svg`](frontend/public/favicon.svg) (Obsidian `X` + Champagne `F` for light surfaces) and [`frontend/public/logo-light.svg`](frontend/public/logo-light.svg) (Ivory `X` + Champagne `F` for dark surfaces).
 
 ---
 
@@ -241,14 +239,6 @@ Full documentation index: **[docs/README.md](docs/README.md)**
 | **[docs/api-reference.md](docs/api-reference.md)** | REST API endpoints, serializers, filters, and authentication flows |
 | **[docs/studio-guide.md](docs/studio-guide.md)** | Try-On Studio layers, swatches, views, and Django product mapping |
 | **[docs/setup-and-testing.md](docs/setup-and-testing.md)** | Local setup guide, environment configuration, and verification steps |
-
----
-
-## Known Limitations
-
-- **Academic Payment Simulation:** For university demonstration safety, checkout supports **Cash on Delivery** and **Simulated Studio Pay**—no real card numbers are collected or processed.
-- **Try-On Studio Scope:** Regular items added through Django Admin appear only in the Shop; the interactive Try-On Studio only displays garments backed by pre-fitted studio mannequin layers.
-- **Standard Mannequin Previews:** Outfit previews visualize layering and color combinations on standard men's and women's mannequins rather than individualized body-fit prediction.
 
 ---
 
